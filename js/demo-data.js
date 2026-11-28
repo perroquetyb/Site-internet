@@ -55,6 +55,6 @@ window.PERROQUET_DEMO = (() => {
       c('sans-alcool', 'Perruche Dorée', 'Mango Mule', 'Mangue, jus de citron, miel, Schweppes Tonic', 6),
       c('sans-alcool', 'Perruche Splendide', 'Apple Rose', 'Jus de framboise, jus de pomme, Schweppes Lemon', 6)
     ],
-    reglages: { wifi_ssid: 'Perroquet-Plus', wifi_pwd: 'Bienvenueauperroquet', wifi_sec: 'WPA' }
+    reglages: { wifi_ssid: '', wifi_pwd: '', wifi_sec: 'WPA' }
   };
 })();
