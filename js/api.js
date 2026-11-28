@@ -1,0 +1,140 @@
+// Couche de données : Supabase si configuré, sinon mode démo (localStorage).
+window.CATEGORIES = [
+  { id: 'cafe', titre: 'Café', titreCarte: 'CAFÉ' },
+  { id: 'sans-alcool', titre: 'Sans alcool', titreCarte: 'SANS ALCOOL' },
+  { id: 'bieres', titre: 'Bières', titreCarte: 'BIÈRES' },
+  { id: 'aperitifs', titre: 'Apéritifs', titreCarte: 'APÉRITIFS & LIQUEURS' },
+  { id: 'spiritueux', titre: 'Spiritueux', titreCarte: 'SPIRITUEUX' },
+  { id: 'vins', titre: 'Vins', titreCarte: 'VINS' }
+];
+
+window.SECTIONS = [
+  { id: 'iles', titre: 'CLASSIQUES DES ÎLES', alcool: true },
+  { id: 'tropicaux', titre: 'TROPICAUX & ENSOLEILLÉS', alcool: true },
+  { id: 'sud', titre: 'SUD-AMÉRICAIN', alcool: true },
+  { id: 'signatures', titre: 'SIGNATURES', alcool: true },
+  { id: 'sans-alcool', titre: 'SANS ALCOOL', alcool: false }
+];
+
+window.esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+));
+
+window.formatPrix = (v) => (v === null || v === undefined || v === '')
+  ? '—'
+  : Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+window.newId = () => (crypto.randomUUID ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+      const r = Math.random() * 16 | 0;
+      return (ch === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    }));
+
+window.Api = (() => {
+  const cfg = window.PERROQUET_CONFIG || {};
+  const live = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
+  const sb = live ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+  const LS = 'perroquet-demo-v1';
+  const LS_AUTH = 'perroquet-demo-auth';
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* idem */ } }
+  };
+
+  function demo() {
+    const s = store.get(LS);
+    if (s) { try { return JSON.parse(s); } catch (e) { /* données corrompues */ } }
+    return JSON.parse(JSON.stringify(window.PERROQUET_DEMO));
+  }
+  function saveDemo(d) { store.set(LS, JSON.stringify(d)); }
+
+  const byOrdre = (a, b) => (a.ordre ?? 0) - (b.ordre ?? 0);
+  const check = ({ data, error }) => { if (error) throw error; return data; };
+
+  async function list(table) {
+    if (!live) return demo()[table].slice().sort(byOrdre);
+    return check(await sb.from(table).select('*').order('ordre'));
+  }
+
+  async function saveTable(table, rows, deletedIds) {
+    rows = rows.map((r, i) => ({ ...r, ordre: i + 1 }));
+    if (!live) {
+      const d = demo();
+      d[table] = rows;
+      saveDemo(d);
+      return;
+    }
+    if (deletedIds.length) check(await sb.from(table).delete().in('id', deletedIds));
+    if (rows.length) check(await sb.from(table).upsert(rows));
+  }
+
+  async function reglages() {
+    if (!live) return { ...window.PERROQUET_DEMO.reglages, ...Object.fromEntries(Object.entries(demo().reglages || {}).filter(([, v]) => v !== '')) };
+    const rows = check(await sb.from('reglages').select('cle, valeur'));
+    return Object.fromEntries(rows.map((r) => [r.cle, r.valeur]));
+  }
+
+  async function saveReglages(obj) {
+    if (!live) { const d = demo(); d.reglages = { ...d.reglages, ...obj }; saveDemo(d); return; }
+    check(await sb.from('reglages').upsert(Object.entries(obj).map(([cle, valeur]) => ({ cle, valeur }))));
+  }
+
+  // Réduit la photo (1200 px max, JPEG) avant envoi.
+  function compress(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const max = 1200;
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * k);
+        cv.height = Math.round(img.height * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        cv.toBlob((b) => b ? resolve(b) : reject(new Error('Image illisible')), 'image/jpeg', 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible')); };
+      img.src = url;
+    });
+  }
+
+  async function uploadPhoto(file) {
+    const blob = await compress(file);
+    if (!live) {
+      return new Promise((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.readAsDataURL(blob);
+      });
+    }
+    const path = newId() + '.jpg';
+    check(await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' }));
+    return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+  }
+
+  async function session() {
+    if (!live) return store.get(LS_AUTH) ? { demo: true } : null;
+    return (await sb.auth.getSession()).data.session;
+  }
+  async function login(email, password) {
+    if (!live) { store.set(LS_AUTH, '1'); return; }
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  }
+  async function logout() {
+    if (!live) { store.del(LS_AUTH); return; }
+    await sb.auth.signOut();
+  }
+
+  return {
+    live,
+    produits: () => list('produits'),
+    cocktails: () => list('cocktails'),
+    saveProduits: (rows, del) => saveTable('produits', rows, del),
+    saveCocktails: (rows, del) => saveTable('cocktails', rows, del),
+    reglages, saveReglages, uploadPhoto, session, login, logout
+  };
+})();

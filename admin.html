@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace gérant – Le Perroquet</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f140e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+
+  <!-- Connexion -->
+  <form class="login" id="login" hidden>
+    <a class="btn back" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      Retour au site
+    </a>
+    <img class="logo-img" src="img/logo.png" alt="" width="285" height="670" style="height:140px;align-self:center;margin-bottom:12px">
+    <h1>LE PERROQUET</h1>
+    <p style="margin:0 0 8px;text-align:center;color:var(--dim)">Espace gérant</p>
+    <div class="field"><label for="email">E-mail</label><input class="inp" id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Mot de passe</label><input class="inp" id="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn gold" type="submit">Se connecter</button>
+    <div class="note err" id="login-err" hidden></div>
+    <div class="note" id="demo-note" hidden>Mode démo : Supabase n'est pas encore configuré. N'importe quel e-mail et mot de passe fonctionnent, et les modifications restent dans ce navigateur.</div>
+  </form>
+
+  <!-- Espace gérant -->
+  <div class="admin" id="app" hidden>
+    <header class="admin-head">
+      <div><div class="t1">LE PERROQUET</div><div class="t2">Espace gérant</div></div>
+      <button class="btn" id="logout" style="min-height:44px;font-size:14px">Déconnexion</button>
+    </header>
+    <nav class="tabs" aria-label="Espace gérant" style="margin-top:16px">
+      <button class="tab on" data-panel="prix" aria-pressed="true">Prix</button>
+      <button class="tab" data-panel="wifi" aria-pressed="false">Wifi</button>
+    </nav>
+
+    <section id="panel-prix">
+      <div class="note ok" role="status" id="status">Les prix enregistrés sont visibles immédiatement sur le site.</div>
+      <div class="cats" id="cats"></div>
+      <div id="list"></div>
+      <button class="add" id="add"></button>
+    </section>
+
+    <section id="panel-wifi" hidden>
+      <h2>WIFI DU BAR</h2>
+      <div class="field"><label for="ssid">Nom du réseau (SSID)</label><input class="inp" id="ssid" type="text" autocomplete="off"></div>
+      <div class="field"><label for="pwd">Mot de passe</label>
+        <div style="display:flex;gap:8px">
+          <input class="inp" id="pwd" type="password" autocomplete="off">
+          <button class="icon-btn" id="toggle-pwd" type="button" aria-label="Afficher le mot de passe" style="width:48px;height:48px;flex:none">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8c47e" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field"><label for="sec">Sécurité</label>
+        <select class="inp" id="sec">
+          <option value="WPA">WPA / WPA2 (le plus courant)</option>
+          <option value="WPA3">WPA3</option>
+          <option value="nopass">Aucun mot de passe</option>
+        </select>
+      </div>
+      <p style="font-size:13px;color:var(--dim);line-height:1.5">Ces informations sont au dos de la box ou dans son interface.</p>
+      <button class="btn gold" id="save-wifi" style="width:100%;min-height:52px;font-size:16px">Enregistrer et générer le QR code wifi</button>
+      <div class="note" id="wifi-status" role="status" hidden></div>
+
+      <h2>APERÇU DU CHEVALET</h2>
+      <a href="chevalet.html" class="preview" aria-label="Voir le chevalet en grand" style="text-decoration:none;color:var(--text)">
+        <figure><div class="qrbox" id="qr-wifi"></div><figcaption>① Wifi</figcaption></figure>
+        <figure><div class="qrbox" id="qr-site"></div><figcaption>② Carte</figcaption></figure>
+      </a>
+      <div class="duo" style="margin-top:12px">
+        <a class="btn" href="chevalet.html?print=1">Télécharger PDF</a>
+        <a class="btn" href="chevalet.html?print=1">Imprimer</a>
+      </div>
+      <p style="font-size:13px;color:var(--dim)">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
+      <div class="note">Mot de passe changé sur la box ? Mettez-le à jour ici puis réimprimez les chevalets : l'ancien QR ne fonctionnera plus.</div>
+    </section>
+  </div>
+</div>
+
+<div class="savebar" id="savebar" hidden><div><button class="btn gold" id="save">Enregistrer les modifications</button></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/demo-data.js?v=2"></script>
+<script src="js/api.js?v=2"></script>
+<script src="js/qr.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

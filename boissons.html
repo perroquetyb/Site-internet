@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La carte – Le Perroquet, Mâcon</title>
+<meta name="description" content="La carte du Perroquet à Mâcon : café, softs, bières, apéritifs, spiritueux, vins et cocktails, avec ou sans alcool.">
+<meta name="theme-color" content="#140c08">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/carte.css?v=2">
+</head>
+<body>
+<div class="auras" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div></div>
+<div id="halo" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><div class="flyer" id="flyer"><img src="img/logo.png" alt=""></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Le Perroquet, retour à l'accueil" style="text-decoration:none"><img src="img/logo.png" alt=""><span>LE PERROQUET</span></a>
+    <nav class="tabs" aria-label="Cartes">
+      <a class="tab on" href="#boissons" data-t="boissons" aria-current="page">Boissons</a>
+      <a class="tab" href="#cocktails" data-t="cocktails">Cocktails</a>
+      <a class="tab" href="#sans-alcool" data-t="sans-alcool">Sans alcool</a>
+      <span class="ind" id="ind" aria-hidden="true"></span>
+    </nav>
+  </div>
+  <div class="prog" aria-hidden="true"><i></i></div>
+</header>
+
+<main class="wrap">
+  <div class="hero" id="hero" aria-hidden="true"><div class="hero-in">
+    <div class="hero-logo"><span class="ring"></span><span class="ring r2"></span><img src="img/logo.png" alt=""></div>
+    <p>La carte</p>
+    <span class="cue"></span>
+  </div></div>
+  <div id="carte"><p class="msg">Chargement de la carte…</p></div>
+  <p class="legal">L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-name" hidden>
+  <div class="lb-top"><span id="lb-count"></span><button class="lb-btn" id="lb-close" aria-label="Fermer">✕</button></div>
+  <div class="lb-stage">
+    <div class="lb-photo" id="lb-photo"></div>
+    <button class="lb-btn lb-prev" id="lb-prev" aria-label="Cocktail précédent">‹</button>
+    <button class="lb-btn lb-next" id="lb-next" aria-label="Cocktail suivant">›</button>
+  </div>
+  <div class="lb-info"><div class="lb-name" id="lb-name"></div><div class="lb-sub" id="lb-sub"></div><div class="lb-desc" id="lb-desc"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/demo-data.js?v=2"></script>
+<script src="js/api.js?v=2"></script>
+<script src="js/carte.js?v=2"></script>
+</body>
+</html>
