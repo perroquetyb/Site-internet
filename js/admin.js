@@ -9,6 +9,16 @@
     cat: 'bieres', dirty: false, photoFor: null
   };
 
+  // Traduction automatique : l'anglais est (re)traduit si vide, ou si le français a changé
+  // alors que l'anglais n'a pas été retouché à la main. Sinon la correction du gérant est gardée.
+  async function autoEn(fr, en, fr0, en0) {
+    fr = String(fr || '').trim(); en = String(en || '').trim();
+    if (!fr) return '';
+    if (en && !(fr !== String(fr0 || '').trim() && en === String(en0 || '').trim())) return en;
+    const t = await Api.traduire(fr).catch(() => '');
+    return t || en;
+  }
+
   // ---------- Prix ----------
   const toInput = (v) => (v === null || v === undefined) ? '' : Number(v).toFixed(2).replace('.', ',');
   function parsePrix(s) {
@@ -81,7 +91,7 @@
                 <label class="sr-only" for="cn-${c.id}">Nom</label><input class="inp" id="cn-${c.id}" data-f="nom" value="${esc(c.nom)}" placeholder="Nom du cocktail">
                 <label class="sr-only" for="cc-${c.id}">Cocktail classique</label><input class="inp" id="cc-${c.id}" data-f="classique" value="${esc(c.classique)}" placeholder="Classique (ex. Mojito)">
                 <label class="sr-only" for="cd-${c.id}">Recette</label><textarea class="inp" id="cd-${c.id}" data-f="description" placeholder="Ingrédients">${esc(c.description)}</textarea>
-                <label class="sr-only" for="ce-${c.id}">Recette en anglais</label><textarea class="inp" id="ce-${c.id}" data-f="description_en" placeholder="Ingrédients en anglais (facultatif)">${esc(c.description_en || '')}</textarea>
+                <label class="sr-only" for="ce-${c.id}">Recette en anglais</label><textarea class="inp" id="ce-${c.id}" data-f="description_en" placeholder="Ingrédients en anglais (traduits automatiquement à l'enregistrement)">${esc(c.description_en || '')}</textarea>
                 <label class="sr-only" for="cs-${c.id}">Section</label>
                 <select class="inp" id="cs-${c.id}" data-f="section">${SECTIONS.map((x) => `<option value="${x.id}"${x.id === c.section ? ' selected' : ''}>${esc(x.titre)}</option>`).join('')}</select>
               </div>
@@ -185,9 +195,17 @@
     $('save').textContent = 'Enregistrement…';
     try {
       const clean = (rows) => rows.map(({ _open, ...r }) => r);
+      // Recettes : version anglaise remplie automatiquement.
+      const orig = state.origC || {};
+      for (const c of state.cocktails) {
+        const o = orig[c.id] || {};
+        c.description_en = await autoEn(c.description, c.description_en, o.d, o.e);
+      }
+      state.origC = Object.fromEntries(state.cocktails.map((c) => [c.id, { d: c.description, e: c.description_en }]));
       await Api.saveProduits(clean(state.produits), state.delP);
       await Api.saveCocktails(clean(state.cocktails), state.delC);
       state.delP = []; state.delC = [];
+      render();
       setDirty(false);
       status('Enregistré : les prix sont à jour sur le site.', 'ok');
     } catch (err) {
@@ -289,6 +307,7 @@
     $('i-wa').value = i.whatsapp || '';
     $('i-happy').value = i.happy_hour || '';
     $('i-happy-en').value = i.happy_hour_en || '';
+    $('i-message-en').value = i.message_en || '';
     $('i-cap').value = i.priv_capacite || '';
     $('i-form').value = i.priv_formules || '';
     $('i-form-en').value = i.priv_formules_en || '';
@@ -372,9 +391,17 @@
     const tel = $('i-tel').value.trim(), wa = $('i-wa').value.trim();
     const bad = [tel, wa].find(badNum);
     if (bad) return note('infos-status', `Numéro mal écrit : « ${bad} ».`, 'err');
+    note('infos-status', 'Enregistrement et traduction en anglais…', 'ok');
+    const o = infosCache || {};
     const obj = { horaires: readHoraires(), message: $('i-message').value.trim(), telephone: tel, whatsapp: wa,
-      happy_hour: $('i-happy').value.trim(), happy_hour_en: $('i-happy-en').value.trim(), cocktail_moment: $('i-moment').value,
-      priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim(), priv_formules_en: $('i-form-en').value.trim() };
+      happy_hour: $('i-happy').value.trim(), cocktail_moment: $('i-moment').value,
+      priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim() };
+    obj.message_en = await autoEn(obj.message, $('i-message-en').value, o.message, o.message_en);
+    obj.happy_hour_en = await autoEn(obj.happy_hour, $('i-happy-en').value, o.happy_hour, o.happy_hour_en);
+    obj.priv_formules_en = await autoEn(obj.priv_formules, $('i-form-en').value, o.priv_formules, o.priv_formules_en);
+    $('i-message-en').value = obj.message_en;
+    $('i-happy-en').value = obj.happy_hour_en;
+    $('i-form-en').value = obj.priv_formules_en;
     try {
       await Api.saveInfos(obj);
       infosCache = obj;
@@ -396,6 +423,10 @@
         </div>
         <label class="sr-only" for="et-${e.id}">Titre</label><input class="inp" id="et-${e.id}" data-e="titre" value="${esc(e.titre)}" placeholder="Titre (ex. : Les Jeudis Tropicaux)">
         <label class="sr-only" for="ed-${e.id}">Description</label><textarea class="inp" id="ed-${e.id}" data-e="description" placeholder="Description (facultatif)">${esc(e.description)}</textarea>
+        <details class="en-box"${e.titre_en ? '' : ''}><summary>En anglais (rempli automatiquement)</summary>
+          <label class="sr-only" for="ete-${e.id}">Titre en anglais</label><input class="inp" id="ete-${e.id}" data-e="titre_en" value="${esc(e.titre_en || '')}" placeholder="Traduit automatiquement à l'enregistrement">
+          <label class="sr-only" for="ede-${e.id}">Description en anglais</label><textarea class="inp" id="ede-${e.id}" data-e="description_en" placeholder="Traduite automatiquement à l'enregistrement">${esc(e.description_en || '')}</textarea>
+        </details>
       </div>`).join('') : '<p style="color:var(--dim)">Aucune soirée prévue.</p>';
   }
   $('events').addEventListener('input', (e) => {
@@ -422,10 +453,20 @@
   });
   $('save-events').addEventListener('click', async () => {
     if (ev.rows.some((r) => !r.titre.trim() || !r.jour)) return note('events-status', 'Chaque soirée doit avoir une date et un titre.', 'err');
+    note('events-status', 'Enregistrement et traduction en anglais…', 'ok');
     try {
-      const rows = ev.rows.map((r, i) => ({ id: r.id, jour: r.jour, heure: r.heure || '', titre: r.titre.trim(), description: (r.description || '').trim(), ordre: i + 1 }));
+      const orig = ev.orig || {};
+      for (const r of ev.rows) {
+        const o = orig[r.id] || {};
+        r.titre_en = await autoEn(r.titre, r.titre_en, o.titre, o.titre_en);
+        r.description_en = await autoEn(r.description, r.description_en, o.description, o.description_en);
+      }
+      const rows = ev.rows.map((r, i) => ({ id: r.id, jour: r.jour, heure: r.heure || '', titre: r.titre.trim(), description: (r.description || '').trim(),
+        titre_en: r.titre_en || '', description_en: r.description_en || '', ordre: i + 1 }));
       await Api.saveEvenements(rows, ev.del);
       ev.del = [];
+      ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }]));
+      renderEvents();
       note('events-status', 'Agenda enregistré : il est à jour sur le site.', 'ok');
     } catch (err) {
       console.error(err);
@@ -625,6 +666,7 @@
     status('Chargement…', '');
     try {
       [state.produits, state.cocktails] = await Promise.all([Api.produits(), Api.cocktails()]);
+      state.origC = Object.fromEntries(state.cocktails.map((c) => [c.id, { d: c.description, e: c.description_en }]));
       const r = await Api.reglages();
       $('ssid').value = r.wifi_ssid || '';
       $('pwd').value = r.wifi_pwd || '';
@@ -633,7 +675,7 @@
       const MAJ = "la mise à jour de la base (fichier maj-2) n'a peut-être pas été lancée.";
       try { showInfos(await Api.infos()); } catch (e) { console.error(e); showInfos({}); note('infos-status', 'Infos indisponibles : ' + MAJ, 'err'); }
       try { resa.rows = await Api.reservations(); renderResa(); } catch (e) { console.error(e); renderResa(); note('resa-status', "Réservations indisponibles : la mise à jour de la base (fichier maj-3) n'a peut-être pas été lancée.", 'err'); }
-      try { ev.rows = await Api.evenements(); renderEvents(); } catch (e) { console.error(e); renderEvents(); note('events-status', 'Agenda indisponible : ' + MAJ, 'err'); }
+      try { ev.rows = await Api.evenements(); ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }])); renderEvents(); } catch (e) { console.error(e); renderEvents(); note('events-status', 'Agenda indisponible : ' + MAJ, 'err'); }
       status(Api.live ? 'Les prix enregistrés sont visibles immédiatement sur le site.'
         : 'Mode démo : les modifications restent dans ce navigateur.', Api.live ? 'ok' : '');
     } catch (err) {

@@ -149,6 +149,33 @@ window.Api = (() => {
     return check(await sb.rpc('creneaux_reserves'));
   }
 
+  // Traduction automatique français → anglais (service gratuit MyMemory, sans compte).
+  // Seuls des textes publics y sont envoyés. Renvoie '' en cas d'échec : le site affiche alors le français.
+  async function traduire(texte) {
+    const fr = String(texte || '').trim();
+    if (!fr) return '';
+    // Le service accepte 500 caractères par appel : on découpe par phrases.
+    const morceaux = fr.match(/[^.!?\n]+[.!?]*\s*|\n/g) || [fr];
+    const paquets = [];
+    let cur = '';
+    for (const m of morceaux) {
+      if ((cur + m).length > 450 && cur) { paquets.push(cur); cur = ''; }
+      cur += m;
+    }
+    if (cur) paquets.push(cur);
+    const out = [];
+    for (const p of paquets) {
+      if (!p.trim()) { out.push(p); continue; }
+      const r = await fetch('https://api.mymemory.translated.net/get?langpair=fr|en&q=' + encodeURIComponent(p.trim()));
+      if (!r.ok) return '';
+      const j = await r.json();
+      const t = j && j.responseStatus === 200 && j.responseData ? String(j.responseData.translatedText || '') : '';
+      if (!t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t)) return '';
+      out.push(t + (/\s$/.test(p) ? ' ' : ''));
+    }
+    return out.join('').replace(/\s+\n/g, '\n').trim();
+  }
+
   // Réduit la photo (1200 px max, JPEG) avant envoi.
   function compress(file, max = 1200) {
     return new Promise((resolve, reject) => {
@@ -203,7 +230,7 @@ window.Api = (() => {
     saveProduits: (rows, del) => saveTable('produits', rows, del),
     saveCocktails: (rows, del) => saveTable('cocktails', rows, del),
     reglages, saveReglages, infos, saveInfos, evenements, saveEvenements, today,
-    reservations, saveReservation, deleteReservation, creneauxReserves, demandePrivatisation,
+    reservations, saveReservation, deleteReservation, creneauxReserves, demandePrivatisation, traduire,
     uploadPhoto, session, login, logout
   };
 })();

@@ -27,7 +27,8 @@
   if (st) { $('open').textContent = st.text; $('open').classList.toggle('on', st.open); $('open').classList.toggle('prive', !!st.prive); $('open').hidden = false; }
 
   // Message spécial
-  if (infos.message) { $('message').textContent = infos.message; $('message').hidden = false; }
+  const message = (lang === 'en' && infos.message_en) || infos.message;
+  if (message) { $('message').textContent = message; $('message').hidden = false; }
 
   // Happy hour
   const happy = (lang === 'en' && infos.happy_hour_en) || infos.happy_hour;
@@ -92,8 +93,8 @@
       const wd = d.toLocaleDateString(loc, { weekday: 'long' });
       const mon = d.toLocaleDateString(loc, { month: 'short' }).replace('.', '');
       return `<div class="event" id="soiree-${esc(e.jour)}"><div class="date"><b>${d.getDate()}</b><span>${esc(mon)}</span></div>
-        <div><div class="t">${esc(e.titre)}</div><div class="m">${esc(wd)}${e.heure ? ' · ' + esc(lang === 'en' ? e.heure : e.heure.replace(':', 'h')) : ''}</div>
-        ${e.description ? `<div class="d">${esc(e.description)}</div>` : ''}</div></div>`;
+        <div><div class="t">${esc((lang === 'en' && e.titre_en) || e.titre)}</div><div class="m">${esc(wd)}${e.heure ? ' · ' + esc(lang === 'en' ? e.heure : e.heure.replace(':', 'h')) : ''}</div>
+        ${e.description ? `<div class="d">${esc((lang === 'en' && e.description_en) || e.description)}</div>` : ''}</div></div>`;
     }).join('');
     $('agenda').hidden = false;
 
