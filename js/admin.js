@@ -731,6 +731,28 @@
     note('resa-status', `${rows.length} réservation${rows.length > 1 ? 's' : ''} exportée${rows.length > 1 ? 's' : ''}. Le fichier s'ouvre dans Excel ou Google Sheets.`, 'ok');
   });
 
+  // ---------- Sauvegarde complète ----------
+  $('backup').addEventListener('click', async () => {
+    note('backup-status', 'Préparation de la sauvegarde…', 'ok');
+    try {
+      const [produits, cocktails, infos, evenements, reservations, reglages] = await Promise.all([
+        Api.produits(), Api.cocktails(), Api.infos(), Api.evenements({ toutes: true }),
+        Api.reservations().catch(() => []), Api.reglages().catch(() => ({}))]);
+      const data = { site: 'leperroquet-macon.fr', date: new Date().toISOString(), produits, cocktails, infos, evenements, reservations, reglages };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = `sauvegarde-perroquet-${Api.today()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      const n = (x, mot) => `${x} ${mot}${x > 1 ? 's' : ''}`;
+      note('backup-status', `Sauvegarde téléchargée : ${n(produits.length, 'produit')}, ${n(cocktails.length, 'cocktail')}, ${n(evenements.length, 'soirée')}, ${n(reservations.length, 'réservation')}.`, 'ok');
+    } catch (err) {
+      console.error(err);
+      note('backup-status', 'La sauvegarde a échoué : ' + (err.message || err), 'err');
+    }
+  });
+
   // ---------- Connexion ----------
   async function start() {
     $('login').hidden = true;
