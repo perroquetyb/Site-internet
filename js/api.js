@@ -107,6 +107,35 @@ window.Api = (() => {
     if (rows.length) check(await sb.from('evenements').upsert(rows));
   }
 
+  // Réservations privées. La liste complète (avec le client) n'est lisible que par le gérant connecté ;
+  // le public ne reçoit que les créneaux confirmés (date + heures) via creneauxReserves().
+  const sortR = (a, b) => (a.jour + a.debut).localeCompare(b.jour + b.debut);
+  async function reservations() {
+    if (!live) return (demo().reservations || []).slice().sort(sortR);
+    return check(await sb.from('reservations').select('*').order('jour').order('debut'));
+  }
+  async function saveReservation(row) {
+    if (!live) {
+      const d = demo();
+      d.reservations = (d.reservations || []).filter((r) => r.id !== row.id).concat([{ cree_le: new Date().toISOString(), ...row }]);
+      saveDemo(d);
+      return;
+    }
+    check(await sb.from('reservations').upsert(row));
+  }
+  async function deleteReservation(id) {
+    if (!live) { const d = demo(); d.reservations = (d.reservations || []).filter((r) => r.id !== id); saveDemo(d); return; }
+    check(await sb.from('reservations').delete().eq('id', id));
+  }
+  async function creneauxReserves() {
+    const hier = new Date(today() + 'T12:00:00Z');
+    hier.setUTCDate(hier.getUTCDate() - 1);
+    const min = hier.toISOString().slice(0, 10);
+    if (!live) return (demo().reservations || []).filter((r) => r.statut === 'confirmee' && r.jour >= min)
+      .map(({ jour, debut, fin }) => ({ jour, debut, fin })).sort(sortR);
+    return check(await sb.rpc('creneaux_reserves'));
+  }
+
   // Réduit la photo (1200 px max, JPEG) avant envoi.
   function compress(file, max = 1200) {
     return new Promise((resolve, reject) => {
@@ -161,6 +190,7 @@ window.Api = (() => {
     saveProduits: (rows, del) => saveTable('produits', rows, del),
     saveCocktails: (rows, del) => saveTable('cocktails', rows, del),
     reglages, saveReglages, infos, saveInfos, evenements, saveEvenements, today,
+    reservations, saveReservation, deleteReservation, creneauxReserves,
     uploadPhoto, session, login, logout
   };
 })();

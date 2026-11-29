@@ -349,3 +349,23 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
   .page { min-height: calc(100vh - 48px); border-radius: 16px; overflow: clip; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
   .top { top: 0; }
 }
+
+/* Espace gérant : réservations privées */
+.resa-bilan { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: rgba(217, 180, 108, .08); border: 1px solid rgba(217, 180, 108, .25); font-size: 14px; color: var(--muted); }
+.resa-bilan .t { font-family: var(--serif); color: var(--gold); letter-spacing: .05em; margin-bottom: 4px; }
+.resa-bilan b { color: var(--text); }
+.resa-filtres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+details.resa { border: 1px solid rgba(217, 180, 108, .25); border-radius: 10px; margin: 10px 0; background: rgba(217, 180, 108, .04); }
+details.resa.annulee { opacity: .6; }
+details.resa > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; }
+details.resa > summary::-webkit-details-marker { display: none; }
+details.resa .rd { display: block; font-weight: 700; color: var(--text); }
+details.resa .rd::first-letter { text-transform: uppercase; }
+details.resa .ri { grid-column: 1; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+details.resa .badge { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.badge.attente { background: rgba(217, 180, 108, .15); color: var(--gold); }
+.badge.confirmee { background: rgba(110, 170, 110, .18); color: #bfe0b8; }
+.badge.annulee { background: rgba(200, 90, 80, .16); color: #f2c3bb; }
+details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margin-top: 4px; }
+.resa-form { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(217, 180, 108, .15); }
+.resa-form .duo { margin-top: 6px; }

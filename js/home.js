@@ -14,16 +14,16 @@
     return d;
   };
 
-  let infos = {}, events = [], cocktails = [];
+  let infos = {}, events = [], cocktails = [], resv = [];
   try {
-    [infos, events] = await Promise.all([Api.infos(), Api.evenements()]);
+    [infos, events, resv] = await Promise.all([Api.infos(), Api.evenements(), Api.creneauxReserves().catch(() => [])]);
     if (infos.cocktail_moment) cocktails = await Api.cocktails();
   } catch (e) {
     console.error(e);
   }
 
   // Ouvert / fermé
-  const st = I18N.status(infos.horaires);
+  const st = I18N.status(infos.horaires, resv);
   if (st) { $('open').textContent = st.text; $('open').classList.toggle('on', st.open); $('open').classList.toggle('prive', !!st.prive); $('open').hidden = false; }
 
   // Message spécial
@@ -58,7 +58,7 @@
 
   // Horaires
   if (st) {
-    $('hours').innerHTML = I18N.lines(infos.horaires)
+    $('hours').innerHTML = I18N.lines(infos.horaires, resv)
       .map((l) => `<tr${l.today ? ' class="today"' : ''}><td>${esc(l.label)}</td><td${l.prive ? ' class="prive"' : ''}>${esc(l.value)}</td></tr>`).join('');
     $('horaires').hidden = false;
   }

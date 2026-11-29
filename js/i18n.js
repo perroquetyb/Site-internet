@@ -51,8 +51,9 @@ window.I18N = (() => {
     'ouvre': 'opens',
     'à': 'at',
     'fermé': 'closed',
-    'Sur réservation privée': 'Private booking only',
-    'Réservation privée': 'Private booking',
+    'Établissement réservé': 'Private event',
+    'Disponible à la réservation': 'Available for private hire',
+    'dès': 'from',
     "jusqu'à": 'until',
     'Bonjour, je voudrais réserver une table au Perroquet.': 'Hello, I would like to book a table at Le Perroquet.',
     'Carte hors ligne : dernière version enregistrée.': 'Offline menu: last saved version.'
@@ -103,40 +104,61 @@ window.I18N = (() => {
       .formatToParts(new Date()).map((x) => [x.type, x.value]));
     return { d: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), m: Number(p.hour) * 60 + Number(p.minute) };
   }
+  // Dates au format AAAA-MM-JJ (heure de Paris).
+  const isoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  const addDays = (iso, n) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const dow = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
+  // Créneau réel d'une date : réservation confirmée (« reserve »), sinon horaire habituel :
+  // « open » (ouvert au public), « dispo » (sur réservation privée, pas encore réservé), ou null (fermé).
+  function effectif(h, resv, iso) {
+    const r = (resv || []).find((x) => x.jour === iso);
+    if (r) return { kind: 'reserve', o: r.debut, c: r.fin };
+    const x = h[String(dow(iso))];
+    if (!x) return null;
+    return { kind: x[2] === 'prive' ? 'dispo' : 'open', o: x[0], c: x[1] };
+  }
+  const dedans = (x, m) => { const o = min(x.o), c = min(x.c); return m >= o && (c <= o || m < c); };
+
   // Renvoie { open, prive, text } ou null si aucun horaire n'est saisi.
-  function status(json) {
+  function status(json, resv = []) {
     const h = parse(json);
-    if (!Object.keys(h).length) return null;
-    const { d, m } = nowParis();
-    const slot = (day) => h[String(day)];
-    const pub = (day) => { const x = slot(day); return x && x[2] !== 'prive' ? x : null; };
-    const now = (x) => x[2] === 'prive'
-      ? { open: false, prive: true, text: `${t('Sur réservation privée')} · ${t("jusqu'à")} ${fmt(x[1])}` }
-      : { open: true, text: `${t('Ouvert')} · ${t('ferme à')} ${fmt(x[1])}` };
-    const y = (d + 6) % 7;
-    const sy = slot(y);
-    if (sy && min(sy[1]) <= min(sy[0]) && m < min(sy[1])) return now(sy);
-    const s = slot(d);
-    if (s) {
-      const o = min(s[0]), c = min(s[1]);
-      if (m >= o && (c <= o || m < c)) return now(s);
-    }
-    const ps = pub(d);
-    if (ps && m < min(ps[0])) return { open: false, text: `${t('Fermé')} · ${t("ouvre aujourd'hui à")} ${fmt(ps[0])}` };
-    for (let k = 1; k <= 7; k++) {
-      const nd = (d + k) % 7, ns = pub(nd);
-      if (ns) return { open: false, text: `${t('Fermé')} · ${k === 1 ? t('ouvre demain à') : `${t('ouvre')} ${jour(nd)} ${t('à')}`} ${fmt(ns[0])}` };
+    if (!Object.keys(h).length && !resv.length) return null;
+    const { m } = nowParis();
+    const td = isoToday();
+    const msg = (x) => x.kind === 'reserve'
+      ? { open: false, prive: true, text: `${t('Établissement réservé')} · ${t("jusqu'à")} ${fmt(x.c)}` }
+      : { open: true, text: `${t('Ouvert')} · ${t('ferme à')} ${fmt(x.c)}` };
+    // Créneau de la veille qui déborde après minuit.
+    const ey = effectif(h, resv, addDays(td, -1));
+    if (ey && ey.kind !== 'dispo' && min(ey.c) <= min(ey.o) && m < min(ey.c)) return msg(ey);
+    const e = effectif(h, resv, td);
+    if (e && e.kind !== 'dispo' && dedans(e, m)) return msg(e);
+    if (e && e.kind === 'reserve' && m < min(e.o)) return { open: false, prive: true, text: `${t('Établissement réservé')} · ${t('dès')} ${fmt(e.o)}` };
+    if (e && e.kind === 'dispo' && (m < min(e.o) || dedans(e, m))) return { open: false, prive: true, text: t('Disponible à la réservation') };
+    for (let k = 0; k <= 7; k++) {
+      const iso = addDays(td, k), x = effectif(h, resv, iso);
+      if (!x || x.kind !== 'open' || (k === 0 && m >= min(x.o))) continue;
+      const quand = k === 0 ? t("ouvre aujourd'hui à") : k === 1 ? t('ouvre demain à') : `${t('ouvre')} ${jour(dow(iso))} ${t('à')}`;
+      return { open: false, text: `${t('Fermé')} · ${quand} ${fmt(x.o)}` };
     }
     return { open: false, text: t('Fermé') };
   }
-  // Liste lundi → dimanche pour affichage.
-  function lines(json) {
+  // Liste lundi → dimanche (prochaine occurrence de chaque jour) pour affichage.
+  function lines(json, resv = []) {
     const h = parse(json);
+    const td = isoToday(), d0 = dow(td);
+    const loc = lang === 'en' ? 'en-GB' : 'fr-FR';
     return ORDRE.map((d) => {
-      const x = h[String(d)];
-      const hours = x ? `${fmt(x[0])} – ${fmt(x[1])}` : '';
-      const prive = !!x && x[2] === 'prive';
-      return { d, label: jour(d), prive, value: !x ? t('fermé') : prive ? `${t('Réservation privée')} · ${hours}` : hours, today: d === nowParis().d };
+      const iso = addDays(td, (d - d0 + 7) % 7);
+      const x = effectif(h, resv, iso);
+      const hours = x ? `${fmt(x.o)} – ${fmt(x.c)}` : '';
+      let label = jour(d), value = t('fermé');
+      if (x && x.kind === 'reserve') {
+        label += ' ' + new Date(iso + 'T12:00:00').toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+        value = `${t('Établissement réservé')} · ${hours}`;
+      } else if (x && x.kind === 'dispo') value = t('Disponible à la réservation');
+      else if (x) value = hours;
+      return { d, label, value, prive: !!x && x.kind !== 'open', today: iso === td };
     });
   }
 

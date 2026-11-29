@@ -57,6 +57,7 @@ window.PERROQUET_DEMO = (() => {
     ],
     reglages: { wifi_ssid: '', wifi_pwd: '', wifi_sec: 'WPA' },
     infos: {},
-    evenements: []
+    evenements: [],
+    reservations: []
   };
 })();

@@ -207,7 +207,7 @@
       x.classList.toggle('on', x === b);
       x.setAttribute('aria-pressed', x === b);
     });
-    ['prix', 'infos', 'soirees', 'wifi', 'aide'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
+    ['prix', 'infos', 'soirees', 'resa', 'wifi', 'aide'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
     if (b.dataset.panel === 'infos') fillMoment();
     $('savebar').hidden = b.dataset.panel !== 'prix';
   }));
@@ -429,6 +429,182 @@
     }
   });
 
+  // ---------- Réservations privées ----------
+  const resa = { rows: [], vue: 'avenir', open: null };
+  const ETATS = { attente: 'En attente', confirmee: 'Confirmée', annulee: 'Annulée' };
+  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const hm = (x) => String(x || '').replace(':', 'h');
+  const dateFr = (iso, opts = { weekday: 'short', day: 'numeric', month: 'short' }) =>
+    iso ? new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', opts) : '';
+  const moisDe = (iso) => String(iso || '').slice(0, 7);
+  const moisFr = (ym) => { const [y, m] = ym.split('-'); return `${MOIS[+m - 1]} ${y}`; };
+  const intlTel = (n) => {
+    let d = String(n || '').replace(/[^\d+]/g, '');
+    if (!d) return '';
+    if (d.startsWith('00')) d = '+' + d.slice(2);
+    if (d.startsWith('0')) d = '+33' + d.slice(1);
+    return d.startsWith('+') ? d : '+' + d;
+  };
+
+  function filtres() {
+    const mois = $('resa-mois').value, st = $('resa-statut').value;
+    return resa.rows.filter((r) => (!mois || moisDe(r.jour) === mois) && (!st || r.statut === st));
+  }
+  function dansVue(r) {
+    const avenir = r.jour >= Api.today() && r.statut !== 'annulee';
+    return resa.vue === 'avenir' ? avenir : !avenir;
+  }
+  function fillMois() {
+    const cur = $('resa-mois').value;
+    const set = new Set(resa.rows.map((r) => moisDe(r.jour)).filter(Boolean));
+    set.add(moisDe(Api.today()));
+    const list = [...set].sort().reverse();
+    $('resa-mois').innerHTML = '<option value="">Tous les mois</option>'
+      + list.map((m) => `<option value="${m}"${m === cur ? ' selected' : ''}>${esc(moisFr(m))}</option>`).join('');
+  }
+  function bilan() {
+    const mois = $('resa-mois').value || moisDe(Api.today());
+    const r = saved().filter((x) => moisDe(x.jour) === mois);
+    const conf = r.filter((x) => x.statut === 'confirmee');
+    const pers = conf.reduce((s, x) => s + (Number(x.personnes) || 0), 0);
+    const att = r.filter((x) => x.statut === 'attente').length;
+    const ann = r.filter((x) => x.statut === 'annulee').length;
+    $('resa-bilan').innerHTML = `<div class="t">Bilan de ${esc(moisFr(mois))}</div>
+      <div class="n"><b>${conf.length}</b> confirmée${conf.length > 1 ? 's' : ''}${pers ? ` · <b>${pers}</b> personne${pers > 1 ? 's' : ''}` : ''}
+      · <b>${att}</b> en attente · <b>${ann}</b> annulée${ann > 1 ? 's' : ''}</div>`;
+  }
+  // Réservations actives (en attente ou confirmées) d'un même jour.
+  const memeJour = (r) => resa.rows.filter((x) => !x._nouveau && x.id !== r.id && x.jour === r.jour && x.statut !== 'annulee');
+  const saved = () => resa.rows.filter((x) => !x._nouveau);
+
+  function carte(r) {
+    const tel = intlTel(r.telephone);
+    const conflit = r.statut !== 'annulee' && memeJour(r).length;
+    const opt = (v) => `<option value="${v}"${v === r.statut ? ' selected' : ''}>${ETATS[v]}</option>`;
+    return `<details class="resa ${esc(r.statut)}" data-rid="${esc(r.id)}"${resa.open === r.id ? ' open' : ''}>
+      <summary>
+        <span class="rd">${esc(dateFr(r.jour) || 'Sans date')}</span>
+        <span class="ri">${esc(hm(r.debut))} – ${esc(hm(r.fin))}${r.client ? ' · ' + esc(r.client) : ''}${r.personnes ? ` · ${esc(r.personnes)} pers.` : ''}</span>
+        <span class="badge ${esc(r.statut)}">${ETATS[r.statut] || ''}</span>
+        ${conflit ? '<span class="warn">⚠ Autre réservation ce jour-là</span>' : ''}
+      </summary>
+      <div class="resa-form">
+        <div class="field"><label for="rj-${r.id}">Date</label><input class="inp" type="date" id="rj-${r.id}" data-r="jour" value="${esc(r.jour)}"></div>
+        <div class="duo">
+          <div class="field"><label for="rdb-${r.id}">Début</label><input class="inp" type="time" id="rdb-${r.id}" data-r="debut" value="${esc(r.debut)}"></div>
+          <div class="field"><label for="rf-${r.id}">Fin</label><input class="inp" type="time" id="rf-${r.id}" data-r="fin" value="${esc(r.fin)}"></div>
+        </div>
+        <div class="field"><label for="rc-${r.id}">Nom du client</label><input class="inp" id="rc-${r.id}" data-r="client" value="${esc(r.client)}" autocomplete="off"></div>
+        <div class="duo">
+          <div class="field"><label for="rt-${r.id}">Téléphone</label><input class="inp" type="tel" inputmode="tel" id="rt-${r.id}" data-r="telephone" value="${esc(r.telephone)}" autocomplete="off"></div>
+          <div class="field"><label for="rp-${r.id}">Personnes</label><input class="inp" type="number" min="1" inputmode="numeric" id="rp-${r.id}" data-r="personnes" value="${esc(r.personnes ?? '')}"></div>
+        </div>
+        <div class="field"><label for="rn-${r.id}">Note</label><textarea class="inp" id="rn-${r.id}" data-r="note" placeholder="Ex. : anniversaire, gâteau prévu, acompte reçu…">${esc(r.note)}</textarea></div>
+        <div class="field"><label for="rs-${r.id}">État</label><select class="inp" id="rs-${r.id}" data-r="statut">${opt('attente')}${opt('confirmee')}${opt('annulee')}</select></div>
+        ${tel ? `<div class="duo"><a class="btn" href="tel:${esc(tel)}">Appeler</a><a class="btn" href="https://wa.me/${esc(tel.slice(1))}" target="_blank" rel="noopener">WhatsApp</a></div>` : ''}
+        <div class="duo">
+          <button class="btn gold" type="button" data-rsave>Enregistrer</button>
+          <button class="btn" type="button" data-rdel>Supprimer</button>
+        </div>
+      </div>
+    </details>`;
+  }
+  function renderResa() {
+    fillMois();
+    bilan();
+    const list = filtres().filter(dansVue);
+    if (resa.vue === 'historique') list.reverse();
+    $('resa-list').innerHTML = list.length ? list.map(carte).join('')
+      : `<p style="color:var(--dim)">${resa.vue === 'avenir' ? 'Aucune réservation à venir.' : 'Aucune réservation dans l\'historique.'}</p>`;
+  }
+  $('resa-vue').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vue]');
+    if (!b) return;
+    resa.vue = b.dataset.vue;
+    $('resa-vue').querySelectorAll('[data-vue]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    renderResa();
+  });
+  $('resa-mois').addEventListener('change', renderResa);
+  $('resa-statut').addEventListener('change', renderResa);
+  $('resa-list').addEventListener('toggle', (e) => {
+    if (e.target.matches('details.resa') && e.target.open) resa.open = e.target.dataset.rid;
+  }, true);
+
+  function lire(card) {
+    const row = { ...resa.rows.find((x) => x.id === card.dataset.rid), id: card.dataset.rid };
+    delete row._nouveau;
+    card.querySelectorAll('[data-r]').forEach((el) => { row[el.dataset.r] = el.value.trim(); });
+    row.personnes = row.personnes ? Math.max(1, parseInt(row.personnes, 10) || 0) : null;
+    return row;
+  }
+  $('resa-list').addEventListener('click', async (e) => {
+    const card = e.target.closest('[data-rid]');
+    if (!card) return;
+    if (e.target.closest('[data-rsave]')) {
+      const row = lire(card);
+      if (!row.jour) return note('resa-status', 'Indiquez la date de la réservation.', 'err');
+      if (row.statut !== 'annulee') {
+        const autres = memeJour(row);
+        if (autres.length && !confirm(`Attention : il y a déjà ${autres.length > 1 ? autres.length + ' réservations' : 'une réservation'} le ${dateFr(row.jour, { weekday: 'long', day: 'numeric', month: 'long' })} (${autres.map((x) => (x.client || 'sans nom') + ', ' + ETATS[x.statut].toLowerCase()).join(' ; ')}). Enregistrer quand même ?`)) return;
+      }
+      try {
+        const { cree_le, ...data } = row;
+        await Api.saveReservation(data);
+        resa.rows = await Api.reservations();
+        resa.open = null;
+        renderResa();
+        note('resa-status', row.statut === 'confirmee'
+          ? `Réservation confirmée : le site affiche « Établissement réservé » le ${dateFr(row.jour, { weekday: 'long', day: 'numeric', month: 'long' })}.`
+          : 'Réservation enregistrée.', 'ok');
+      } catch (err) {
+        console.error(err);
+        note('resa-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+      }
+    } else if (e.target.closest('[data-rdel]')) {
+      const r = resa.rows.find((x) => x.id === card.dataset.rid);
+      if (r._nouveau) { resa.rows = resa.rows.filter((x) => x !== r); return renderResa(); }
+      if (!confirm(`Supprimer définitivement la réservation du ${dateFr(r.jour, { weekday: 'long', day: 'numeric', month: 'long' })}${r.client ? ' (' + r.client + ')' : ''} ?\nPour garder une trace, choisissez plutôt l'état « Annulée ».`)) return;
+      try {
+        await Api.deleteReservation(r.id);
+        resa.rows = resa.rows.filter((x) => x.id !== r.id);
+        renderResa();
+        note('resa-status', 'Réservation supprimée.', 'ok');
+      } catch (err) {
+        console.error(err);
+        note('resa-status', 'La suppression a échoué : ' + (err.message || err), 'err');
+      }
+    }
+  });
+  $('resa-add').addEventListener('click', () => {
+    if (resa.vue !== 'avenir') $('resa-vue').querySelector('[data-vue="avenir"]').click();
+    $('resa-mois').value = '';
+    $('resa-statut').value = '';
+    const r = { id: newId(), jour: Api.today(), debut: '18:00', fin: '01:00', client: '', telephone: '', personnes: null, note: '', statut: 'attente', _nouveau: true };
+    // La nouvelle fiche n'est enregistrée qu'au clic sur « Enregistrer ».
+    resa.rows.push(r);
+    resa.open = r.id;
+    renderResa();
+    const card = $('resa-list').querySelector(`[data-rid="${r.id}"]`);
+    if (card) { card.scrollIntoView({ block: 'center' }); card.querySelector('[data-r="jour"]').focus(); }
+  });
+
+  $('resa-export').addEventListener('click', () => {
+    const rows = filtres().filter((x) => !x._nouveau).sort((a, b) => (a.jour + a.debut).localeCompare(b.jour + b.debut));
+    if (!rows.length) return note('resa-status', 'Aucune réservation à exporter avec ces filtres.', 'err');
+    const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [['Date', 'Début', 'Fin', 'Client', 'Téléphone', 'Personnes', 'État', 'Note', 'Créée le']]
+      .concat(rows.map((r) => [r.jour, r.debut, r.fin, r.client, r.telephone, r.personnes ?? '', ETATS[r.statut] || r.statut, r.note,
+        r.cree_le ? new Date(r.cree_le).toLocaleString('fr-FR') : '']));
+    const csv = '﻿' + lines.map((l) => l.map(cell).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `reservations-perroquet-${$('resa-mois').value || 'toutes'}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    note('resa-status', `${rows.length} réservation${rows.length > 1 ? 's' : ''} exportée${rows.length > 1 ? 's' : ''}. Le fichier s'ouvre dans Excel ou Google Sheets.`, 'ok');
+  });
+
   // ---------- Connexion ----------
   async function start() {
     $('login').hidden = true;
@@ -445,6 +621,7 @@
       drawQr();
       const MAJ = "la mise à jour de la base (fichier maj-2) n'a peut-être pas été lancée.";
       try { showInfos(await Api.infos()); } catch (e) { console.error(e); showInfos({}); note('infos-status', 'Infos indisponibles : ' + MAJ, 'err'); }
+      try { resa.rows = await Api.reservations(); renderResa(); } catch (e) { console.error(e); renderResa(); note('resa-status', "Réservations indisponibles : la mise à jour de la base (fichier maj-3) n'a peut-être pas été lancée.", 'err'); }
       try { ev.rows = await Api.evenements(); renderEvents(); } catch (e) { console.error(e); renderEvents(); note('events-status', 'Agenda indisponible : ' + MAJ, 'err'); }
       status(Api.live ? 'Les prix enregistrés sont visibles immédiatement sur le site.'
         : 'Mode démo : les modifications restent dans ce navigateur.', Api.live ? 'ok' : '');
