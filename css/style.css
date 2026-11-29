@@ -369,3 +369,20 @@ details.resa .badge { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; pad
 details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margin-top: 4px; }
 .resa-form { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(217, 180, 108, .15); }
 .resa-form .duo { margin-top: 6px; }
+
+/* Page « Privatiser le bar » */
+.priv { padding: 24px 20px 40px; display: flex; flex-direction: column; background: radial-gradient(120% 40% at 50% 0%, #3a2416 0%, var(--bg) 60%); }
+.priv-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.priv h1 { margin: 26px 0 10px; font-family: var(--serif); font-size: 24px; letter-spacing: .08em; color: var(--gold); text-align: center; line-height: 1.25; }
+.priv h2 { font-family: var(--serif); font-size: 18px; letter-spacing: .1em; color: var(--gold); text-align: center; margin: 24px 0 10px; }
+.priv-intro { color: var(--muted); line-height: 1.6; text-align: center; margin: 0 0 6px; }
+.priv-dispo { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: rgba(217, 180, 108, .1); color: var(--gold); font-size: 14px; text-align: center; }
+.priv-warn { margin: 8px 0 0; padding: 10px 14px; border-radius: 8px; background: rgba(200, 90, 80, .16); color: #f2c3bb; font-size: 14px; }
+.priv-ok { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.priv-ok .check { flex: none; margin-top: 2px; }
+.priv-done p { color: var(--muted); line-height: 1.6; text-align: center; }
+.priv .legal { margin-top: 28px; }
+.priv .legal a { color: var(--dim); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); margin-top: 4px; }
+.tab.alert { color: var(--gold); font-weight: 700; }

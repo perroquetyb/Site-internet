@@ -127,6 +127,19 @@ window.Api = (() => {
     if (!live) { const d = demo(); d.reservations = (d.reservations || []).filter((r) => r.id !== id); saveDemo(d); return; }
     check(await sb.from('reservations').delete().eq('id', id));
   }
+  // Demande envoyée par un visiteur : crée une réservation « En attente » (le visiteur ne peut rien lire).
+  async function demandePrivatisation(d) {
+    if (!live) {
+      const x = demo();
+      x.reservations = (x.reservations || []).concat([{ id: newId(), jour: d.jour, debut: d.debut, fin: d.fin, client: d.client,
+        telephone: d.telephone, personnes: d.personnes, evenement: d.evenement, note: d.message, statut: 'attente', source: 'site',
+        cree_le: new Date().toISOString() }]);
+      saveDemo(x);
+      return 'ok';
+    }
+    return check(await sb.rpc('demande_privatisation', { p_jour: d.jour, p_debut: d.debut, p_fin: d.fin, p_personnes: d.personnes,
+      p_evenement: d.evenement, p_client: d.client, p_telephone: d.telephone, p_message: d.message, p_site: d.site || '' }));
+  }
   async function creneauxReserves() {
     const hier = new Date(today() + 'T12:00:00Z');
     hier.setUTCDate(hier.getUTCDate() - 1);
@@ -190,7 +203,7 @@ window.Api = (() => {
     saveProduits: (rows, del) => saveTable('produits', rows, del),
     saveCocktails: (rows, del) => saveTable('cocktails', rows, del),
     reglages, saveReglages, infos, saveInfos, evenements, saveEvenements, today,
-    reservations, saveReservation, deleteReservation, creneauxReserves,
+    reservations, saveReservation, deleteReservation, creneauxReserves, demandePrivatisation,
     uploadPhoto, session, login, logout
   };
 })();

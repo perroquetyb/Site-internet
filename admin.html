@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <div class="page">
@@ -101,6 +101,7 @@
     <section id="panel-resa" hidden>
       <h2>RÉSERVATIONS PRIVÉES</h2>
       <p class="hint">Une réservation <b>confirmée</b> affiche « Établissement réservé » sur le site ce jour-là. Les jours « Sur réservation privée » sans réservation confirmée affichent « Disponible à la réservation ». Le nom et le téléphone du client ne sont jamais visibles sur le site.</p>
+      <p class="hint">Les demandes envoyées par les clients depuis la page « Privatiser le bar » arrivent ici « En attente », marquées <b>Demande en ligne</b> ; le nombre de nouvelles demandes s'affiche sur l'onglet. Rappelez le client, puis passez la réservation en « Confirmée » ou « Annulée ».</p>
       <div class="resa-bilan" id="resa-bilan"></div>
       <div class="cats" id="resa-vue" role="group" aria-label="Affichage">
         <button class="cat on" type="button" data-vue="avenir" aria-pressed="true">À venir</button>
@@ -135,6 +136,7 @@
         <li><b>Mettre un cocktail ou un happy hour en avant</b> : onglet Infos, rubrique À la une. Laisser vide pour ne rien afficher.</li>
         <li><b>Ajouter une soirée</b> : onglet Soirées, « + Ajouter une soirée », remplir la date, l'heure, le titre et la description, puis « Enregistrer l'agenda ». Les soirées passées disparaissent seules.</li>
         <li><b>Noter une réservation privée</b> : onglet Résas, « + Ajouter une réservation », remplir la date, les heures, le client, son téléphone, le nombre de personnes, puis l'état et « Enregistrer ». En attente : rien ne change sur le site. Confirmée : le site affiche « Établissement réservé » ce jour-là, même un jour normalement ouvert. Annulée : l'affichage normal revient. Le nom et le téléphone du client ne sont jamais visibles sur le site.</li>
+        <li><b>Répondre à une demande en ligne</b> : les clients peuvent demander une privatisation depuis le site (bouton « Privatiser le bar » de l'accueil). Leur demande arrive dans l'onglet Résas, en « En attente », marquée « Demande en ligne » ; l'onglet affiche « Résas (1) » tant qu'elle n'est pas traitée. Rappeler le client, puis choisir « Confirmée » ou « Annulée ». Le client peut aussi prévenir par WhatsApp.</li>
         <li><b>Suivre les réservations</b> : onglet Résas, « À venir » ou « Historique », filtres par mois et par état, bilan du mois en haut. Un message prévient si deux réservations tombent le même jour. « Exporter » télécharge un fichier à ouvrir dans Excel ou Google Sheets. Pour garder une trace, préférer l'état « Annulée » à la suppression.</li>
         <li><b>Mettre une affiche</b> : onglet Soirées, « + Ajouter une affiche », vérifier la date « Afficher jusqu'au », puis « Enregistrer les affiches ». On peut en mettre plusieurs : sur l'accueil, elles défilent au doigt. La flèche ↑ change l'ordre, la poubelle en retire une.</li>
         <li><b>Changer le wifi</b> : onglet Wifi, saisir le nouveau nom et mot de passe, « Enregistrer », puis réimprimer les chevalets. L'ancien QR code ne marchera plus.</li>
@@ -216,9 +218,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=9"></script>
-<script src="js/api.js?v=9"></script>
+<script src="js/demo-data.js?v=10"></script>
+<script src="js/api.js?v=10"></script>
 <script src="js/qr.js"></script>
-<script src="js/admin.js?v=9"></script>
+<script src="js/admin.js?v=10"></script>
 </body>
 </html>

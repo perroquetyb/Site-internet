@@ -484,8 +484,9 @@
     return `<details class="resa ${esc(r.statut)}" data-rid="${esc(r.id)}"${resa.open === r.id ? ' open' : ''}>
       <summary>
         <span class="rd">${esc(dateFr(r.jour) || 'Sans date')}</span>
-        <span class="ri">${esc(hm(r.debut))} – ${esc(hm(r.fin))}${r.client ? ' · ' + esc(r.client) : ''}${r.personnes ? ` · ${esc(r.personnes)} pers.` : ''}</span>
+        <span class="ri">${esc(hm(r.debut))} – ${esc(hm(r.fin))}${r.client ? ' · ' + esc(r.client) : ''}${r.personnes ? ` · ${esc(r.personnes)} pers.` : ''}${r.evenement ? ' · ' + esc(r.evenement) : ''}</span>
         <span class="badge ${esc(r.statut)}">${ETATS[r.statut] || ''}</span>
+        ${r.source === 'site' ? `<span class="web">${r.statut === 'attente' ? '● Nouvelle demande' : 'Demande'} en ligne${r.cree_le ? ' · reçue le ' + esc(new Date(r.cree_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) : ''}</span>` : ''}
         ${conflit ? '<span class="warn">⚠ Autre réservation ce jour-là</span>' : ''}
       </summary>
       <div class="resa-form">
@@ -499,6 +500,7 @@
           <div class="field"><label for="rt-${r.id}">Téléphone</label><input class="inp" type="tel" inputmode="tel" id="rt-${r.id}" data-r="telephone" value="${esc(r.telephone)}" autocomplete="off"></div>
           <div class="field"><label for="rp-${r.id}">Personnes</label><input class="inp" type="number" min="1" inputmode="numeric" id="rp-${r.id}" data-r="personnes" value="${esc(r.personnes ?? '')}"></div>
         </div>
+        <div class="field"><label for="ro-${r.id}">Occasion</label><input class="inp" id="ro-${r.id}" data-r="evenement" value="${esc(r.evenement || '')}" placeholder="Ex. : anniversaire" autocomplete="off"></div>
         <div class="field"><label for="rn-${r.id}">Note</label><textarea class="inp" id="rn-${r.id}" data-r="note" placeholder="Ex. : anniversaire, gâteau prévu, acompte reçu…">${esc(r.note)}</textarea></div>
         <div class="field"><label for="rs-${r.id}">État</label><select class="inp" id="rs-${r.id}" data-r="statut">${opt('attente')}${opt('confirmee')}${opt('annulee')}</select></div>
         ${tel ? `<div class="duo"><a class="btn" href="tel:${esc(tel)}">Appeler</a><a class="btn" href="https://wa.me/${esc(tel.slice(1))}" target="_blank" rel="noopener">WhatsApp</a></div>` : ''}
@@ -510,6 +512,10 @@
     </details>`;
   }
   function renderResa() {
+    const nouvelles = saved().filter((r) => r.source === 'site' && r.statut === 'attente').length;
+    const tab = document.querySelector('[data-panel="resa"]');
+    tab.textContent = nouvelles ? `Résas (${nouvelles})` : 'Résas';
+    tab.classList.toggle('alert', !!nouvelles);
     fillMois();
     bilan();
     const list = filtres().filter(dansVue);
@@ -579,7 +585,7 @@
     if (resa.vue !== 'avenir') $('resa-vue').querySelector('[data-vue="avenir"]').click();
     $('resa-mois').value = '';
     $('resa-statut').value = '';
-    const r = { id: newId(), jour: Api.today(), debut: '18:00', fin: '01:00', client: '', telephone: '', personnes: null, note: '', statut: 'attente', _nouveau: true };
+    const r = { id: newId(), jour: Api.today(), debut: '18:00', fin: '01:00', client: '', telephone: '', personnes: null, evenement: '', note: '', statut: 'attente', _nouveau: true };
     // La nouvelle fiche n'est enregistrée qu'au clic sur « Enregistrer ».
     resa.rows.push(r);
     resa.open = r.id;
@@ -592,8 +598,9 @@
     const rows = filtres().filter((x) => !x._nouveau).sort((a, b) => (a.jour + a.debut).localeCompare(b.jour + b.debut));
     if (!rows.length) return note('resa-status', 'Aucune réservation à exporter avec ces filtres.', 'err');
     const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [['Date', 'Début', 'Fin', 'Client', 'Téléphone', 'Personnes', 'État', 'Note', 'Créée le']]
-      .concat(rows.map((r) => [r.jour, r.debut, r.fin, r.client, r.telephone, r.personnes ?? '', ETATS[r.statut] || r.statut, r.note,
+    const lines = [['Date', 'Début', 'Fin', 'Client', 'Téléphone', 'Personnes', 'Occasion', 'État', 'Origine', 'Note', 'Créée le']]
+      .concat(rows.map((r) => [r.jour, r.debut, r.fin, r.client, r.telephone, r.personnes ?? '', r.evenement || '', ETATS[r.statut] || r.statut,
+        r.source === 'site' ? 'Demande en ligne' : 'Gérant', r.note,
         r.cree_le ? new Date(r.cree_le).toLocaleString('fr-FR') : '']));
     const csv = '﻿' + lines.map((l) => l.map(cell).join(';')).join('\r\n');
     const a = document.createElement('a');
