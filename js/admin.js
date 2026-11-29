@@ -4,7 +4,7 @@
   const CAMERA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
   const state = {
-    produits: [], cocktails: [],
+    produits: [], cocktails: [], badges: {},
     delP: [], delC: [],
     cat: 'bieres', dirty: false, photoFor: null
   };
@@ -83,6 +83,8 @@
               <label class="sr-only" for="cp-${c.id}">Prix de ${esc(c.nom)}</label>
               <input class="inp num" id="cp-${c.id}" data-f="prix" inputmode="decimal" value="${toInput(c.prix)}" placeholder="€">
               <label class="dispo"><input type="checkbox" class="check" data-f="dispo"${c.dispo ? ' checked' : ''}> Dispo</label>
+              <label class="sr-only" for="cb-${c.id}">Badge de ${esc(c.nom)}</label>
+              <select class="inp badge-sel" id="cb-${c.id}" data-badge>${['', 'nouveau', 'coeur', 'maison'].map((b) => `<option value="${b}"${(state.badges[c.id] || '') === b ? ' selected' : ''}>${{ '': 'Sans badge', nouveau: 'Nouveau', coeur: 'Coup de cœur', maison: 'Maison' }[b]}</option>`).join('')}</select>
               <button class="icon-btn" data-del aria-label="Supprimer ${esc(c.nom)}">${TRASH}</button>
             </div>
             <details${c._open ? ' open' : ''}>
@@ -133,6 +135,12 @@
   });
 
   $('list').addEventListener('change', (e) => {
+    if (e.target.hasAttribute('data-badge')) {
+      const id = e.target.closest('[data-id]').dataset.id;
+      if (e.target.value) state.badges[id] = e.target.value; else delete state.badges[id];
+      setDirty();
+      return;
+    }
     if (e.target.dataset.f === 'section') {
       const hit = find(e.target);
       hit.row._open = true;
@@ -193,6 +201,7 @@
     if (all.some((r) => !String(r.nom).trim())) return status('Un produit ou cocktail n\'a pas de nom.', 'err');
     $('save').disabled = true;
     $('save').textContent = 'Enregistrement…';
+    status('Enregistrement en cours (et traduction des recettes en anglais)…', '');
     try {
       const clean = (rows) => rows.map(({ _open, ...r }) => r);
       // Recettes : version anglaise remplie automatiquement.
@@ -204,6 +213,10 @@
       state.origC = Object.fromEntries(state.cocktails.map((c) => [c.id, { d: c.description, e: c.description_en }]));
       await Api.saveProduits(clean(state.produits), state.delP);
       await Api.saveCocktails(clean(state.cocktails), state.delC);
+      // Badges : on ne garde que ceux des cocktails encore présents.
+      const ids = new Set(state.cocktails.map((c) => c.id));
+      state.badges = Object.fromEntries(Object.entries(state.badges).filter(([id]) => ids.has(id)));
+      await Api.saveInfos({ badges: JSON.stringify(state.badges) });
       state.delP = []; state.delC = [];
       render();
       setDirty(false);
@@ -766,6 +779,7 @@
     try {
       [state.produits, state.cocktails] = await Promise.all([Api.produits(), Api.cocktails()]);
       state.origC = Object.fromEntries(state.cocktails.map((c) => [c.id, { d: c.description, e: c.description_en }]));
+      try { state.badges = JSON.parse((await Api.infos()).badges || '{}') || {}; } catch (e) { state.badges = {}; }
       const r = await Api.reglages();
       $('ssid').value = r.wifi_ssid || '';
       $('pwd').value = r.wifi_pwd || '';

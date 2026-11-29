@@ -497,3 +497,6 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .soirees .events { margin-top: 12px; }
 .soirees #affiches .gal-item { aspect-ratio: 3 / 4; }
 .more-link { align-self: center; color: var(--gold); font-size: 14px; }
+
+/* Espace gérant : choix du badge d'un cocktail */
+.card .acts .badge-sel { width: auto; flex: 1 1 130px; height: 44px; font-size: 14px; }

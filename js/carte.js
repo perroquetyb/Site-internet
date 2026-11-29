@@ -35,11 +35,16 @@ I18N.apply();
     <path d="M8 8h24L20 22z" stroke="#d9b46c" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 22v10M14 33h12" stroke="#d9b46c" stroke-width="1.4" stroke-linecap="round"/></svg>`;
   const prow = (p, i) => `<div class="row" style="--i:${i};--d:${i % 2 ? 1 : -1}"><span class="nm">${esc(p.nom)}${p.unite ? `<span class="un">${esc(p.unite)}</span>` : ''}</span><span class="lead"></span><span class="price" data-v="${p.prix ?? ''}">${formatPrix(p.prix)}</span></div>`;
 
+  // Badges « Nouveau », « Coup de cœur », « Maison » choisis par le gérant (infos.badges = { id: clé }).
+  let badges = {};
+  const BADGES = { nouveau: 'Nouveau', coeur: 'Coup de cœur', maison: 'Maison' };
+  const badge = (c) => (BADGES[badges[c.id]] ? `<span class="bdg ${badges[c.id]}">${esc(I18N.t(BADGES[badges[c.id]]))}</span>` : '');
+
   function card(c, common) {
     const n = k++;
     flat.push({ ...c, prixAffiche: common !== null ? common : c.prix });
     return `<article class="card" id="c-${esc(c.id)}" style="--k:${n}"><button class="ph" data-i="${n}" aria-label="Voir la photo de ${esc(c.nom)} en plein écran">${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="" loading="lazy">` : glass(n)}<span class="zoom" aria-hidden="true">⤢</span></button><div class="ct">
-      <div class="l1"><span class="cn">${esc(c.nom)}</span></div>
+      <div class="l1"><span class="cn">${esc(c.nom)}</span>${badge(c)}</div>
       ${c.classique ? `<div class="cl">${esc(c.classique)}</div>` : ''}
       <div class="cd">${esc(desc(c))}</div>
       ${common === null ? `<div class="row" style="padding:6px 0 0;min-height:0;--i:0"><span class="lead"></span><span class="price" data-v="${c.prix ?? ''}">${formatPrix(c.prix)}</span></div>` : ''}
@@ -253,6 +258,7 @@ I18N.apply();
   (async () => {
     try {
       const [prods, cocks, infos] = await Promise.all([Api.produits(), Api.cocktails(), Api.infos().catch(() => ({}))]);
+      try { badges = JSON.parse(infos.badges || '{}') || {}; } catch (e) { badges = {}; }
       const html = renderBoissons(prods.filter((p) => p.dispo)) + renderCocktails(cocks.filter((c) => c.dispo));
       box.innerHTML = html ? une(infos, cocks) + html : '<p class="msg">' + esc(I18N.t('La carte arrive bientôt.')) + '</p>';
     } catch (e) {
