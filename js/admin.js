@@ -313,7 +313,81 @@
     $('i-form-en').value = i.priv_formules_en || '';
     fillMoment();
     showAffiches(i);
+    showGalerie(i);
   }
+
+  // ---------- Photos d'ambiance ----------
+  // Stockées dans infos.galerie : [{ url, legende, legende_en }], dans l'ordre d'affichage.
+  let gal = [], galOrig = {};
+  function showGalerie(i) {
+    try { gal = JSON.parse(i.galerie || '[]') || []; } catch (e) { gal = []; }
+    galOrig = Object.fromEntries(gal.map((g) => [g.url, { ...g }]));
+    renderGalerie();
+  }
+  function renderGalerie() {
+    $('galerie').innerHTML = gal.length ? gal.map((g, k) => `<div class="aff-row" data-g="${k}">
+        <img src="${esc(g.url)}" alt="Photo ${k + 1}">
+        <div class="aff-side">
+          <label for="gl-${k}">Légende (facultatif)</label>
+          <input class="inp" id="gl-${k}" data-gl value="${esc(g.legende || '')}" placeholder="Ex. : Soirée kizomba" maxlength="80">
+          <div class="aff-btns">
+            <button class="icon-btn" type="button" data-gup aria-label="Monter la photo ${k + 1}"${k ? '' : ' disabled'}>↑</button>
+            <button class="icon-btn" type="button" data-gdel aria-label="Retirer la photo ${k + 1}">${TRASH}</button>
+          </div>
+        </div>
+      </div>`).join('') : '<p style="color:var(--dim)">Aucune photo pour le moment.</p>';
+  }
+  $('galerie').addEventListener('input', (e) => {
+    if (!e.target.hasAttribute('data-gl')) return;
+    gal[+e.target.closest('[data-g]').dataset.g].legende = e.target.value;
+  });
+  $('galerie').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-g]');
+    if (!row) return;
+    const k = +row.dataset.g;
+    if (e.target.closest('[data-gdel]')) {
+      if (!confirm('Retirer cette photo ?')) return;
+      gal.splice(k, 1);
+    } else if (e.target.closest('[data-gup]') && k > 0) {
+      [gal[k - 1], gal[k]] = [gal[k], gal[k - 1]];
+    } else return;
+    renderGalerie();
+    note('gal-status', 'Pensez à appuyer sur « Enregistrer les photos ».', 'ok');
+  });
+  $('gal-pick').addEventListener('click', () => $('gal-file').click());
+  $('gal-file').addEventListener('change', async (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (!files.length) return;
+    let n = 0;
+    try {
+      for (const f of files) {
+        note('gal-status', `Envoi de la photo ${++n} sur ${files.length}…`, 'ok');
+        gal.push({ url: await Api.uploadPhoto(f, 1600), legende: '', legende_en: '' });
+        renderGalerie();
+      }
+      note('gal-status', `${files.length > 1 ? files.length + ' photos ajoutées' : 'Photo ajoutée'} : appuyez sur « Enregistrer les photos ».`, 'ok');
+    } catch (err) {
+      console.error(err);
+      note('gal-status', "L'envoi a échoué : " + (err.message || err), 'err');
+    }
+  });
+  $('save-gal').addEventListener('click', async () => {
+    note('gal-status', 'Enregistrement et traduction des légendes…', 'ok');
+    try {
+      for (const g of gal) {
+        const o = galOrig[g.url] || {};
+        g.legende = String(g.legende || '').trim();
+        g.legende_en = await autoEn(g.legende, g.legende_en, o.legende, o.legende_en);
+      }
+      await Api.saveInfos({ galerie: JSON.stringify(gal) });
+      galOrig = Object.fromEntries(gal.map((g) => [g.url, { ...g }]));
+      note('gal-status', gal.length ? `${gal.length} photo${gal.length > 1 ? 's' : ''} en ligne sur le site.` : 'Aucune photo sur le site.', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('gal-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+    }
+  });
 
   // ---------- Affiches (plusieurs possibles) ----------
   // Stockées dans infos.affiches : [{ url, fin }]. Reprend l'ancienne affiche unique si besoin.

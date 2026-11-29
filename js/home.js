@@ -85,6 +85,9 @@
     $('agenda').hidden = false;
   }
 
+  // Photos d'ambiance
+  if (Galerie.afficher($('galerie'), Galerie.lire(infos))) $('galerie').hidden = false;
+
   // Agenda
   if (events.length) {
     const loc = lang === 'en' ? 'en-GB' : 'fr-FR';

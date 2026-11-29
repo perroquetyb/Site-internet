@@ -454,3 +454,28 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .en-box summary { cursor: pointer; font-size: 13px; color: var(--dim); }
 .en-box[open] summary { margin-bottom: 8px; }
 .en-box .inp + .inp, .en-box .inp + label + .inp { margin-top: 8px; }
+
+/* Galerie « L'ambiance » */
+.galerie { width: 100%; margin-top: 6px; }
+.galerie[hidden] { display: none; }
+.gal-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.gal-track::-webkit-scrollbar { display: none; }
+.gal-item { position: relative; flex: 0 0 84%; scroll-snap-align: start; padding: 0; border: 1px solid rgba(217, 180, 108, .3); border-radius: 14px; overflow: hidden; background: var(--bg2); cursor: zoom-in; aspect-ratio: 4 / 5; }
+.gal-item:only-child { flex-basis: 100%; }
+.gal-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gal-leg { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; text-align: left; font-size: 14px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
+.gal-foot { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; }
+.gal-pos { font-size: 13px; color: var(--dim); min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+.gal-arrow { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(217, 180, 108, .4); background: transparent; color: var(--gold); font-size: 22px; line-height: 1; cursor: pointer; }
+@media (min-width: 640px) { .gal-item { flex-basis: 62%; } }
+.gal-box { position: fixed; inset: 0; z-index: 100; background: rgba(10, 6, 4, .96); display: flex; align-items: center; justify-content: center; }
+.gal-box[hidden] { display: none; }
+.gal-box figure { margin: 0; max-width: min(92vw, 900px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gal-box img { max-width: 100%; max-height: 80vh; border-radius: 10px; object-fit: contain; }
+.gal-box figcaption { color: var(--muted); font-size: 15px; text-align: center; }
+.gal-x { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(217, 180, 108, .4); background: rgba(0, 0, 0, .4); color: var(--gold); font-size: 28px; line-height: 1; cursor: pointer; }
+.gal-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 64px; border: 0; background: rgba(0, 0, 0, .35); color: var(--gold); font-size: 34px; cursor: pointer; border-radius: 10px; }
+.gal-nav[hidden] { display: none; }
+.gal-nav.prev { left: 8px; }
+.gal-nav.next { right: 8px; }
+.gal-count { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: var(--dim); font-size: 13px; }

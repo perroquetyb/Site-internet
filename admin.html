@@ -94,6 +94,14 @@
     </section>
 
     <section id="panel-soirees" hidden>
+      <h2>PHOTOS D'AMBIANCE</h2>
+      <p class="hint">Photos de soirées, de la salle, des cocktails… Elles défilent sur l'accueil et sur la page « Privatiser le bar ». Choisissez des photos où l'on voit l'ambiance ; évitez les visages en gros plan sans l'accord des personnes.</p>
+      <div id="galerie"></div>
+      <button class="add" type="button" id="gal-pick">+ Ajouter des photos</button>
+      <button class="btn gold" id="save-gal" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les photos</button>
+      <div class="note" id="gal-status" role="status" hidden></div>
+      <input type="file" id="gal-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+
       <h2>AFFICHES</h2>
       <p class="hint">Affichées sur l'accueil, au-dessus des soirées (on les fait défiler du doigt s'il y en a plusieurs). Chacune disparaît seule après sa date.</p>
       <div id="affiches"></div>
@@ -152,6 +160,7 @@
         <li><b>Présenter la privatisation</b> : onglet Infos, rubrique Privatisation : indiquer la capacité maximale et, si vous le souhaitez, les formules et tarifs. Ils s'affichent sur la page « Privatiser le bar », que Google montre aux personnes qui cherchent un bar à privatiser à Mâcon.</li>
         <li><b>Répondre à une demande en ligne</b> : les clients peuvent demander une privatisation depuis le site (bouton « Privatiser le bar » de l'accueil). Leur demande arrive dans l'onglet Résas, en « En attente », marquée « Demande en ligne » ; l'onglet affiche « Résas (1) » tant qu'elle n'est pas traitée. Rappeler le client, puis choisir « Confirmée » ou « Annulée ». Le client peut aussi prévenir par WhatsApp.</li>
         <li><b>Suivre les réservations</b> : onglet Résas, « À venir » ou « Historique », filtres par mois et par état, bilan du mois en haut. Un message prévient si deux réservations tombent le même jour. « Exporter » télécharge un fichier à ouvrir dans Excel ou Google Sheets. Pour garder une trace, préférer l'état « Annulée » à la suppression.</li>
+        <li><b>Ajouter des photos d'ambiance</b> : onglet Soirées, rubrique Photos d'ambiance, « + Ajouter des photos » (plusieurs à la fois possible), une légende si besoin, puis « Enregistrer les photos ». Elles défilent sur l'accueil et sur la page « Privatiser le bar » ; un toucher les ouvre en grand. La flèche ↑ change l'ordre, la poubelle en retire une. Éviter les visages en gros plan sans l'accord des personnes.</li>
         <li><b>Mettre une affiche</b> : onglet Soirées, « + Ajouter une affiche », vérifier la date « Afficher jusqu'au », puis « Enregistrer les affiches ». On peut en mettre plusieurs : sur l'accueil, elles défilent au doigt. La flèche ↑ change l'ordre, la poubelle en retire une.</li>
         <li><b>Changer le wifi</b> : onglet Wifi, saisir le nouveau nom et mot de passe, « Enregistrer », puis réimprimer les chevalets. L'ancien QR code ne marchera plus.</li>
         <li><b>Imprimer les chevalets</b> : onglet Wifi, « Imprimer » ou « Télécharger PDF ».</li>

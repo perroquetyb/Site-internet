@@ -28,6 +28,7 @@
   // Atouts : nombre de cocktails, photos, capacité et formules saisies par le gérant.
   const dispos = cocktails.filter((c) => c.dispo && c.nom);
   if (dispos.length) $('atout-cocktails').textContent = `${dispos.length} ${t('cocktails signature et sans alcool, préparés sur place.')}`;
+  if (Galerie.afficher($('galerie'), Galerie.lire(infos))) { $('galerie').hidden = false; $('t-gal').hidden = false; }
   const photos = dispos.filter((c) => c.photo_url).slice(0, 6);
   if (photos.length >= 2) {
     $('photos').innerHTML = photos.map((c) => `<figure><img src="${esc(c.photo_url)}" alt="${esc(t('Cocktail'))} ${esc(c.nom)}" loading="lazy"><figcaption>${esc(c.nom)}</figcaption></figure>`).join('');
