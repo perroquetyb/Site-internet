@@ -220,7 +220,12 @@ button, input, select { font: inherit; }
 
 /* ---------- Espace gérant ---------- */
 .admin { padding: 20px 20px 120px; }
-.admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-head > div:last-child { display: flex; gap: 8px; }
+@media (max-width: 400px) {
+  .admin-head > div:last-child { width: 100%; }
+  .admin-head > div:last-child .btn { flex: 1; }
+}
 .admin-head .t1 { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--gold); }
 .admin-head .t2 { font-size: 13px; color: var(--dim); }
 .admin .tabs .tab { font-family: var(--sans); font-size: 15px; border-bottom-color: var(--hair); background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; }
@@ -437,3 +442,9 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .priv-done .btn { width: 100%; min-height: 50px; }
 .priv-top .btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; }
 .priv-done[hidden], .priv-form[hidden] { display: none; }
+/* Petits téléphones : plus de place pour le nom des produits dans l'onglet Prix. */
+@media (max-width: 360px) {
+  .grid-head, .line { grid-template-columns: minmax(0, 1fr) 68px 36px 40px; gap: 6px; }
+  .line .icon-btn { width: 40px; height: 40px; }
+  .page.admin, .admin { padding-left: 14px; padding-right: 14px; }
+}

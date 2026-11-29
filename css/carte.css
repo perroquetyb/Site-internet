@@ -196,3 +196,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-grad
 .une-k{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
 .une-n{display:block;font-family:Cinzel,serif;font-weight:700;font-size:18px}
 .une-p{display:block;color:var(--gold);font-weight:700}
+/* Petits téléphones : le nom du bar ne passe plus sous les boutons FR / EN. */
+@media (max-width:420px){.brand{justify-content:flex-start;padding-right:84px}.brand span{letter-spacing:.14em;font-size:16px}}
+@media (max-width:350px){.brand{gap:8px}.brand img{height:28px}.brand span{letter-spacing:.08em;font-size:14px}.tab{font-size:11.5px;letter-spacing:.04em}}
