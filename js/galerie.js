@@ -71,7 +71,7 @@ window.Galerie = (() => {
   function afficher(conteneur, list) {
     if (!conteneur || !list.length) return false;
     conteneur.innerHTML = `<div class="gal-track">${list.map((g, k) => `<button type="button" class="gal-item" data-k="${k}">
-        <img src="${esc(g.url)}" alt="${esc(legende(g) || t('Ambiance au Perroquet'))}" loading="${k < 2 ? 'eager' : 'lazy'}">
+        <img src="${esc(g.url)}" width="800" height="1000" decoding="async" alt="${esc(legende(g) || t('Ambiance au Perroquet'))}" loading="${k < 2 ? 'eager' : 'lazy'}">
         ${legende(g) ? `<span class="gal-leg">${esc(legende(g))}</span>` : ''}</button>`).join('')}</div>
       ${list.length > 1 ? `<div class="gal-foot"><button type="button" class="gal-arrow" data-d="-1" aria-label="${esc(t('Photo précédente'))}">‹</button>
         <span class="gal-pos">1 / ${list.length}</span>

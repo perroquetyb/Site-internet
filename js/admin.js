@@ -363,7 +363,7 @@
     try {
       for (const f of files) {
         note('gal-status', `Envoi de la photo ${++n} sur ${files.length}…`, 'ok');
-        gal.push({ url: await Api.uploadPhoto(f, 1600), legende: '', legende_en: '' });
+        gal.push({ url: await Api.uploadPhoto(f, 1400), legende: '', legende_en: '' });
         renderGalerie();
       }
       note('gal-status', `${files.length > 1 ? files.length + ' photos ajoutées' : 'Photo ajoutée'} : appuyez sur « Enregistrer les photos ».`, 'ok');
@@ -441,7 +441,7 @@
     if (!files.length) return;
     note('affiche-status', 'Envoi en cours…', 'ok');
     try {
-      for (const f of files) affs.push({ url: await Api.uploadPhoto(f, 1800), fin: defaultFin() });
+      for (const f of files) affs.push({ url: await Api.uploadPhoto(f, 1400), fin: defaultFin() });
       renderAffiches();
       note('affiche-status', 'Affiche ajoutée : vérifiez la date puis appuyez sur « Enregistrer les affiches ».', 'ok');
     } catch (err) {

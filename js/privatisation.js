@@ -31,7 +31,7 @@
   if (Galerie.afficher($('galerie'), Galerie.lire(infos))) { $('galerie').hidden = false; $('t-gal').hidden = false; }
   const photos = dispos.filter((c) => c.photo_url).slice(0, 6);
   if (photos.length >= 2) {
-    $('photos').innerHTML = photos.map((c) => `<figure><img src="${esc(c.photo_url)}" alt="${esc(t('Cocktail'))} ${esc(c.nom)}" loading="lazy"><figcaption>${esc(c.nom)}</figcaption></figure>`).join('');
+    $('photos').innerHTML = photos.map((c) => `<figure><img src="${esc(c.photo_url)}" width="300" height="300" decoding="async" alt="${esc(t('Cocktail'))} ${esc(c.nom)}" loading="lazy"><figcaption>${esc(c.nom)}</figcaption></figure>`).join('');
     $('photos').hidden = false;
   }
   const cap = parseInt(infos.priv_capacite, 10);
