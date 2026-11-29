@@ -277,6 +277,50 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .qrbox { width: 110px; height: 110px; background: #fbf6ec; border-radius: 6px; padding: 8px; }
 .qrbox svg { width: 100%; height: 100%; display: block; }
 
+/* Espace gérant : infos et agenda */
+.hint { margin: 4px 0 0; font-size: 13px; color: var(--dim); line-height: 1.5; }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(217, 180, 108, .12); }
+.hrow .inp { padding: 0 6px; }
+.hrow .inp:disabled { opacity: .4; }
+.evt { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-bottom: 1px solid rgba(217, 180, 108, .12); }
+.evt-top { display: grid; grid-template-columns: minmax(0, 1fr) 100px 44px; gap: 8px; align-items: center; }
+
+/* Accueil : infos pratiques */
+.lang { display: flex; gap: 6px; align-self: flex-end; margin: -24px 0 -12px; }
+.lang button { min-width: 44px; min-height: 36px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .4); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+.lang button.on { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 700; }
+.banner { width: 100%; padding: 12px 16px; border-radius: 10px; background: rgba(232, 196, 126, .14); border: 1px solid rgba(232, 196, 126, .5); color: var(--text); text-align: center; font-size: 15px; line-height: 1.45; white-space: pre-line; }
+.open-pill { display: inline-flex; align-items: center; gap: 8px; align-self: center; padding: 6px 14px; border-radius: 999px; font-size: 14px; background: rgba(200, 90, 80, .16); color: #f2c3bb; }
+.open-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.open-pill.on { background: rgba(110, 170, 110, .16); color: #bfe0b8; }
+.hours { width: 100%; border-collapse: collapse; font-size: 15px; }
+.hours td { padding: 7px 0; border-bottom: 1px solid rgba(217, 180, 108, .12); }
+.hours td:first-child { text-transform: capitalize; color: var(--muted); }
+.hours td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.hours tr.today td { color: var(--gold); font-weight: 700; }
+.events { display: flex; flex-direction: column; gap: 10px; }
+.event { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: rgba(217, 180, 108, .07); border: 1px solid rgba(217, 180, 108, .25); }
+.event .date { flex: none; width: 52px; text-align: center; font-family: var(--serif); color: var(--gold); line-height: 1.1; }
+.event .date b { display: block; font-size: 24px; }
+.event .date span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.event .t { font-weight: 700; font-size: 16px; }
+.event .m { font-size: 13px; color: var(--dim); margin-top: 2px; }
+.event .d { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.feature { display: flex; gap: 14px; align-items: center; width: 100%; padding: 12px; border-radius: 12px; text-decoration: none; color: var(--text); border: 1px solid rgba(232, 196, 126, .55); background: linear-gradient(135deg, rgba(232, 196, 126, .16), rgba(232, 196, 126, .04)); }
+.feature:hover { color: var(--text); border-color: var(--gold); }
+.feature img, .feature .noimg { flex: none; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--brown); }
+.feature .k { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold2); }
+.feature .n { font-family: var(--serif); font-weight: 700; font-size: 18px; margin-top: 2px; }
+.feature .p { color: var(--gold); font-weight: 700; margin-top: 2px; }
+.foot-links { display: flex; justify-content: center; gap: 16px; font-size: 13px; }
+.foot-links a { color: var(--dim); }
+
+/* Mentions légales */
+.doc { padding: 32px 24px 48px; line-height: 1.6; font-size: 15px; }
+.doc h1 { font-family: var(--serif); color: var(--gold); font-size: 24px; margin: 8px 0 20px; }
+.doc h2 { font-family: var(--serif); color: var(--gold2); font-size: 16px; letter-spacing: .08em; margin: 28px 0 8px; }
+.doc p { margin: 0 0 10px; color: var(--muted); }
+
 @media (min-width: 600px) {
   body { padding: 24px 0; }
   .page { min-height: calc(100vh - 48px); border-radius: 16px; overflow: clip; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }

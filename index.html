@@ -6,36 +6,95 @@
 <title>Le Perroquet – Cocktail bar à Mâcon</title>
 <meta name="description" content="Le Perroquet, cocktail bar au 16 Petite rue Franche à Mâcon : carte des boissons, cocktails, concerts, DJs et cours de danse.">
 <meta name="theme-color" content="#1f140e">
+<link rel="canonical" href="https://leperroquet-macon.fr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Le Perroquet">
+<meta property="og:title" content="Le Perroquet – Cocktail bar à Mâcon">
+<meta property="og:description" content="Cocktails, concerts, DJs et cours de danse au 16 Petite rue Franche, Mâcon.">
+<meta property="og:url" content="https://leperroquet-macon.fr/">
+<meta property="og:image" content="https://leperroquet-macon.fr/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
+<script type="application/ld+json" id="ld">
+{
+  "@context": "https://schema.org",
+  "@type": "BarOrPub",
+  "name": "Le Perroquet",
+  "description": "Cocktail bar à Mâcon : cocktails, concerts, DJs et cours de danse.",
+  "url": "https://leperroquet-macon.fr/",
+  "image": "https://leperroquet-macon.fr/img/og.png",
+  "logo": "https://leperroquet-macon.fr/img/logo.png",
+  "hasMenu": "https://leperroquet-macon.fr/boissons.html",
+  "servesCuisine": "Cocktails",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "16 Petite Rue Franche",
+    "postalCode": "71000",
+    "addressLocality": "Mâcon",
+    "addressCountry": "FR"
+  },
+  "sameAs": ["https://instagram.com/perroquet.by", "https://www.facebook.com/profile.php?id=61586075830285"]
+}
+</script>
 </head>
 <body>
 <div class="page home">
+  <div class="lang" role="group" aria-label="Langue / Language">
+    <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
   <img class="logo-img" src="img/logo.png" alt="" width="285" height="670">
   <div class="brand">
     <h1>LE PERROQUET</h1>
     <div class="kicker">COCKTAIL BAR</div>
     <div class="addr">16, Petite rue Franche · Mâcon</div>
   </div>
+  <div class="open-pill" id="open" hidden></div>
+  <div class="banner" id="message" hidden></div>
 
   <nav class="ctas" aria-label="Cartes">
-    <a class="cta" href="boissons.html"><span>Carte des boissons</span><span aria-hidden="true">→</span></a>
-    <a class="cta" href="boissons.html#cocktails"><span>Cocktails</span><span aria-hidden="true">→</span></a>
-    <a class="cta" href="boissons.html#sans-alcool"><span>Cocktails sans alcool</span><span aria-hidden="true">→</span></a>
+    <a class="cta" href="boissons.html"><span data-i18n>Carte des boissons</span><span aria-hidden="true">→</span></a>
+    <a class="cta" href="boissons.html#cocktails"><span data-i18n>Cocktails</span><span aria-hidden="true">→</span></a>
+    <a class="cta" href="boissons.html#sans-alcool"><span data-i18n>Cocktails sans alcool</span><span aria-hidden="true">→</span></a>
   </nav>
 
+  <div class="banner" id="happy" hidden></div>
+  <a class="feature" id="moment" href="boissons.html#cocktails" hidden></a>
+
+  <div class="duo" id="contact" hidden style="width:100%">
+    <a class="btn" id="call" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      <span data-i18n>Appeler</span>
+    </a>
+    <a class="btn gold" id="book" hidden target="_blank" rel="noopener"><span data-i18n>Réserver une table</span></a>
+  </div>
+
+  <section class="block" id="agenda" aria-labelledby="t-agenda" hidden>
+    <h2 id="t-agenda" data-i18n>SOIRÉES À VENIR</h2>
+    <div class="events" id="events"></div>
+  </section>
+
   <section class="block" aria-labelledby="t-ambiance">
-    <h2 id="t-ambiance">AMBIANCE</h2>
+    <h2 id="t-ambiance" data-i18n>AMBIANCE</h2>
     <div class="chips">
-      <span class="chip">Afro vibes</span><span class="chip">Amapiano</span><span class="chip">Reggaeton</span><span class="chip">Kizomba</span><span class="chip">Zouk</span><span class="chip">Reggae</span><span class="chip">Rap FR &amp; Old School</span><span class="chip">Variété française</span>
+      <span class="chip">Afro vibes</span><span class="chip">Amapiano</span><span class="chip">Reggaeton</span><span class="chip">Kizomba</span><span class="chip">Zouk</span><span class="chip">Reggae</span><span class="chip">Rap FR &amp; Old School</span><span class="chip" data-i18n>Variété française</span>
     </div>
     <div class="chips">
-      <span class="chip">Concerts live</span><span class="chip">DJs</span><span class="chip">Cours de danse</span><span class="chip">Good vibes</span>
+      <span class="chip" data-i18n>Concerts live</span><span class="chip">DJs</span><span class="chip" data-i18n>Cours de danse</span><span class="chip">Good vibes</span>
     </div>
+  </section>
+
+  <section class="block" id="horaires" aria-labelledby="t-horaires" hidden>
+    <h2 id="t-horaires" data-i18n>HORAIRES</h2>
+    <table class="hours"><tbody id="hours"></tbody></table>
   </section>
 
   <section class="socials" aria-label="Réseaux sociaux">
@@ -50,28 +109,35 @@
   </section>
 
   <section class="block" id="plan" aria-labelledby="t-plan">
-    <h2 id="t-plan">NOUS TROUVER</h2>
-    <iframe class="map" title="Plan : Le Perroquet, 16 Petite rue Franche, Mâcon" referrerpolicy="no-referrer-when-downgrade"
+    <h2 id="t-plan" data-i18n>NOUS TROUVER</h2>
+    <iframe class="map" title="Plan : Le Perroquet, 16 Petite rue Franche, Mâcon" referrerpolicy="no-referrer-when-downgrade" loading="lazy"
       src="https://www.google.com/maps?q=16+Petite+rue+Franche,+71000+M%C3%A2con,+France&z=16&output=embed"></iframe>
     <div class="address">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8c47e" stroke-width="1.8" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
       <address>16, Petite rue Franche<br>71000 Mâcon, France</address>
     </div>
     <div class="duo">
-      <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&destination=16+Petite+rue+Franche+71000+Macon+France" target="_blank" rel="noopener">Itinéraire</a>
-      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=16+Petite+rue+Franche+71000+Macon+France" target="_blank" rel="noopener">Ouvrir Maps</a>
+      <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&destination=16+Petite+rue+Franche+71000+Macon+France" target="_blank" rel="noopener" data-i18n>Itinéraire</a>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=16+Petite+rue+Franche+71000+Macon+France" target="_blank" rel="noopener" data-i18n>Ouvrir Maps</a>
     </div>
   </section>
 
-  <p class="legal">L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
+  <p class="legal" data-i18n>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
   <section class="admin-zone" aria-labelledby="t-admin">
-    <h2 id="t-admin">RÉSERVÉ AU GÉRANT</h2>
-    <p>Modifier les prix, les cocktails, les photos et le wifi.</p>
+    <h2 id="t-admin" data-i18n>RÉSERVÉ AU GÉRANT</h2>
+    <p data-i18n>Modifier les prix, les cocktails, les photos et le wifi.</p>
     <a class="admin-link" href="admin.html">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      <span>Espace gérant</span>
+      <span data-i18n>Espace gérant</span>
     </a>
   </section>
+  <nav class="foot-links" aria-label="Informations"><a href="mentions-legales.html" data-i18n>Mentions légales</a></nav>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js?v=3"></script>
+<script src="js/demo-data.js?v=4"></script>
+<script src="js/api.js?v=4"></script>
+<script src="js/i18n.js?v=4"></script>
+<script src="js/home.js?v=4"></script>
 </body>
 </html>

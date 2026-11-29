@@ -81,6 +81,7 @@
                 <label class="sr-only" for="cn-${c.id}">Nom</label><input class="inp" id="cn-${c.id}" data-f="nom" value="${esc(c.nom)}" placeholder="Nom du cocktail">
                 <label class="sr-only" for="cc-${c.id}">Cocktail classique</label><input class="inp" id="cc-${c.id}" data-f="classique" value="${esc(c.classique)}" placeholder="Classique (ex. Mojito)">
                 <label class="sr-only" for="cd-${c.id}">Recette</label><textarea class="inp" id="cd-${c.id}" data-f="description" placeholder="Ingrédients">${esc(c.description)}</textarea>
+                <label class="sr-only" for="ce-${c.id}">Recette en anglais</label><textarea class="inp" id="ce-${c.id}" data-f="description_en" placeholder="Ingrédients en anglais (facultatif)">${esc(c.description_en || '')}</textarea>
                 <label class="sr-only" for="cs-${c.id}">Section</label>
                 <select class="inp" id="cs-${c.id}" data-f="section">${SECTIONS.map((x) => `<option value="${x.id}"${x.id === c.section ? ' selected' : ''}>${esc(x.titre)}</option>`).join('')}</select>
               </div>
@@ -166,7 +167,7 @@
 
   $('add').addEventListener('click', () => {
     if (state.cat === 'cocktails') {
-      state.cocktails.push({ id: newId(), section: 'signatures', nom: '', classique: '', description: '', prix: null, photo_url: '', dispo: true, _open: true });
+      state.cocktails.push({ id: newId(), section: 'signatures', nom: '', classique: '', description: '', prix: null, photo_url: '', description_en: '', dispo: true, _open: true });
     } else {
       state.produits.push({ id: newId(), categorie: state.cat, sous_categorie: '', nom: '', prix: null, unite: '', dispo: true });
     }
@@ -206,8 +207,8 @@
       x.classList.toggle('on', x === b);
       x.setAttribute('aria-pressed', x === b);
     });
-    $('panel-prix').hidden = b.dataset.panel !== 'prix';
-    $('panel-wifi').hidden = b.dataset.panel !== 'wifi';
+    ['prix', 'infos', 'soirees', 'wifi'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
+    if (b.dataset.panel === 'infos') fillMoment();
     $('savebar').hidden = b.dataset.panel !== 'prix';
   }));
 
@@ -238,6 +239,114 @@
     }
   });
 
+  // ---------- Infos (horaires, contact, à la une) ----------
+  const JOURS_FR = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  function renderHoraires(json) {
+    let h = {};
+    try { h = JSON.parse(json || '{}') || {}; } catch (e) { h = {}; }
+    $('horaires').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => {
+      const v = h[String(d)];
+      return `<div class="hrow" data-d="${d}">
+        <label class="dispo"><input type="checkbox" class="check" data-open${v ? ' checked' : ''}> ${JOURS_FR[d]}</label>
+        <label class="sr-only" for="ho-${d}">Ouverture ${JOURS_FR[d]}</label><input class="inp" type="time" id="ho-${d}" data-o value="${v ? esc(v[0]) : '17:00'}"${v ? '' : ' disabled'}>
+        <label class="sr-only" for="hf-${d}">Fermeture ${JOURS_FR[d]}</label><input class="inp" type="time" id="hf-${d}" data-c value="${v ? esc(v[1]) : '01:00'}"${v ? '' : ' disabled'}>
+      </div>`;
+    }).join('');
+  }
+  $('horaires').addEventListener('change', (e) => {
+    if (!e.target.hasAttribute('data-open')) return;
+    e.target.closest('.hrow').querySelectorAll('input[type=time]').forEach((i) => { i.disabled = !e.target.checked; });
+  });
+  function readHoraires() {
+    const h = {};
+    $('horaires').querySelectorAll('.hrow').forEach((r) => {
+      if (r.querySelector('[data-open]').checked) h[r.dataset.d] = [r.querySelector('[data-o]').value || '17:00', r.querySelector('[data-c]').value || '01:00'];
+    });
+    return JSON.stringify(h);
+  }
+  let infosCache = {};
+  function fillMoment() {
+    const sel = $('i-moment');
+    const cur = sel.value || infosCache.cocktail_moment || '';
+    sel.innerHTML = '<option value="">— Aucun —</option>' + state.cocktails.filter((c) => c.nom)
+      .map((c) => `<option value="${esc(c.id)}"${c.id === cur ? ' selected' : ''}>${esc(c.nom)}</option>`).join('');
+  }
+  function showInfos(i) {
+    infosCache = i;
+    renderHoraires(i.horaires);
+    $('i-message').value = i.message || '';
+    $('i-tel').value = i.telephone || '';
+    $('i-wa').value = i.whatsapp || '';
+    $('i-happy').value = i.happy_hour || '';
+    $('i-happy-en').value = i.happy_hour_en || '';
+    fillMoment();
+  }
+  function note(id, msg, kind) { const n = $(id); n.hidden = false; n.className = 'note ' + kind; n.textContent = msg; }
+  const badNum = (x) => x && /\D/.test(x.replace(/[\s.\-()]/g, '').replace(/^\+/, ''));
+  $('save-infos').addEventListener('click', async () => {
+    const tel = $('i-tel').value.trim(), wa = $('i-wa').value.trim();
+    const bad = [tel, wa].find(badNum);
+    if (bad) return note('infos-status', `Numéro mal écrit : « ${bad} ».`, 'err');
+    const obj = { horaires: readHoraires(), message: $('i-message').value.trim(), telephone: tel, whatsapp: wa,
+      happy_hour: $('i-happy').value.trim(), happy_hour_en: $('i-happy-en').value.trim(), cocktail_moment: $('i-moment').value };
+    try {
+      await Api.saveInfos(obj);
+      infosCache = obj;
+      note('infos-status', 'Infos enregistrées : elles sont à jour sur le site.', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('infos-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+    }
+  });
+
+  // ---------- Agenda des soirées ----------
+  const ev = { rows: [], del: [] };
+  function renderEvents() {
+    $('events').innerHTML = ev.rows.length ? ev.rows.map((e) => `<div class="evt" data-eid="${esc(e.id)}">
+        <div class="evt-top">
+          <label class="sr-only" for="ej-${e.id}">Date</label><input class="inp" type="date" id="ej-${e.id}" data-e="jour" value="${esc(e.jour)}">
+          <label class="sr-only" for="eh-${e.id}">Heure</label><input class="inp" type="time" id="eh-${e.id}" data-e="heure" value="${esc(e.heure)}">
+          <button class="icon-btn" data-edel aria-label="Supprimer la soirée ${esc(e.titre)}">${TRASH}</button>
+        </div>
+        <label class="sr-only" for="et-${e.id}">Titre</label><input class="inp" id="et-${e.id}" data-e="titre" value="${esc(e.titre)}" placeholder="Titre (ex. : Les Jeudis Tropicaux)">
+        <label class="sr-only" for="ed-${e.id}">Description</label><textarea class="inp" id="ed-${e.id}" data-e="description" placeholder="Description (facultatif)">${esc(e.description)}</textarea>
+      </div>`).join('') : '<p style="color:var(--dim)">Aucune soirée prévue.</p>';
+  }
+  $('events').addEventListener('input', (e) => {
+    const f = e.target.dataset.e, host = e.target.closest('[data-eid]');
+    if (!f || !host) return;
+    const row = ev.rows.find((r) => r.id === host.dataset.eid);
+    if (row) row[f] = e.target.value;
+  });
+  $('events').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-edel]');
+    if (!b) return;
+    const id = b.closest('[data-eid]').dataset.eid;
+    const row = ev.rows.find((r) => r.id === id);
+    if (!confirm(`Supprimer la soirée « ${row.titre || 'sans titre'} » ?`)) return;
+    ev.rows = ev.rows.filter((r) => r.id !== id);
+    ev.del.push(id);
+    renderEvents();
+  });
+  $('add-event').addEventListener('click', () => {
+    ev.rows.push({ id: newId(), jour: Api.today(), heure: '21:00', titre: '', description: '' });
+    renderEvents();
+    const t = $('events').querySelectorAll('[data-e="titre"]');
+    t[t.length - 1].focus();
+  });
+  $('save-events').addEventListener('click', async () => {
+    if (ev.rows.some((r) => !r.titre.trim() || !r.jour)) return note('events-status', 'Chaque soirée doit avoir une date et un titre.', 'err');
+    try {
+      const rows = ev.rows.map((r, i) => ({ id: r.id, jour: r.jour, heure: r.heure || '', titre: r.titre.trim(), description: (r.description || '').trim(), ordre: i + 1 }));
+      await Api.saveEvenements(rows, ev.del);
+      ev.del = [];
+      note('events-status', 'Agenda enregistré : il est à jour sur le site.', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('events-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+    }
+  });
+
   // ---------- Connexion ----------
   async function start() {
     $('login').hidden = true;
@@ -252,6 +361,9 @@
       $('pwd').value = r.wifi_pwd || '';
       $('sec').value = r.wifi_sec || 'WPA';
       drawQr();
+      const MAJ = "la mise à jour de la base (fichier maj-2) n'a peut-être pas été lancée.";
+      try { showInfos(await Api.infos()); } catch (e) { console.error(e); showInfos({}); note('infos-status', 'Infos indisponibles : ' + MAJ, 'err'); }
+      try { ev.rows = await Api.evenements(); renderEvents(); } catch (e) { console.error(e); renderEvents(); note('events-status', 'Agenda indisponible : ' + MAJ, 'err'); }
       status(Api.live ? 'Les prix enregistrés sont visibles immédiatement sur le site.'
         : 'Mode démo : les modifications restent dans ce navigateur.', Api.live ? 'ok' : '');
     } catch (err) {

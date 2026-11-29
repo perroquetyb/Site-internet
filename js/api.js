@@ -81,6 +81,32 @@ window.Api = (() => {
     check(await sb.from('reglages').upsert(Object.entries(obj).map(([cle, valeur]) => ({ cle, valeur }))));
   }
 
+  // Infos pratiques (horaires, téléphone, happy hour…) : lisibles par tous.
+  async function infos() {
+    if (!live) return { ...(demo().infos || {}) };
+    const rows = check(await sb.from('infos').select('cle, valeur'));
+    return Object.fromEntries(rows.map((r) => [r.cle, r.valeur]));
+  }
+  async function saveInfos(obj) {
+    if (!live) { const d = demo(); d.infos = { ...(d.infos || {}), ...obj }; saveDemo(d); return; }
+    check(await sb.from('infos').upsert(Object.entries(obj).map(([cle, valeur]) => ({ cle, valeur: String(valeur ?? '') }))));
+  }
+
+  // Agenda : soirées à venir (aujourd'hui compris), par date.
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  async function evenements({ toutes = false } = {}) {
+    const sortE = (a, b) => (a.jour + a.heure).localeCompare(b.jour + b.heure);
+    if (!live) return (demo().evenements || []).filter((e) => toutes || e.jour >= today()).sort(sortE);
+    let q = sb.from('evenements').select('*');
+    if (!toutes) q = q.gte('jour', today());
+    return check(await q.order('jour').order('heure'));
+  }
+  async function saveEvenements(rows, deletedIds) {
+    if (!live) { const d = demo(); d.evenements = rows; saveDemo(d); return; }
+    if (deletedIds.length) check(await sb.from('evenements').delete().in('id', deletedIds));
+    if (rows.length) check(await sb.from('evenements').upsert(rows));
+  }
+
   // Réduit la photo (1200 px max, JPEG) avant envoi.
   function compress(file) {
     return new Promise((resolve, reject) => {
@@ -135,6 +161,7 @@ window.Api = (() => {
     cocktails: () => list('cocktails'),
     saveProduits: (rows, del) => saveTable('produits', rows, del),
     saveCocktails: (rows, del) => saveTable('cocktails', rows, del),
-    reglages, saveReglages, uploadPhoto, session, login, logout
+    reglages, saveReglages, infos, saveInfos, evenements, saveEvenements, today,
+    uploadPhoto, session, login, logout
   };
 })();

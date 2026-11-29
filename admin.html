@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <div class="page">
@@ -40,6 +40,8 @@
     </header>
     <nav class="tabs" aria-label="Espace gérant" style="margin-top:16px">
       <button class="tab on" data-panel="prix" aria-pressed="true">Prix</button>
+      <button class="tab" data-panel="infos" aria-pressed="false">Infos</button>
+      <button class="tab" data-panel="soirees" aria-pressed="false">Soirées</button>
       <button class="tab" data-panel="wifi" aria-pressed="false">Wifi</button>
     </nav>
 
@@ -48,6 +50,40 @@
       <div class="cats" id="cats"></div>
       <div id="list"></div>
       <button class="add" id="add"></button>
+    </section>
+
+    <section id="panel-infos" hidden>
+      <h2>HORAIRES</h2>
+      <p class="hint">Cochez les jours d'ouverture. Une fermeture après minuit (ex. 17h00 – 01h00) est comprise automatiquement.</p>
+      <div id="horaires"></div>
+      <div class="field"><label for="i-message">Message spécial (affiché en haut de l'accueil, laisser vide sinon)</label>
+        <textarea class="inp" id="i-message" placeholder="Ex. : Fermé exceptionnellement le 25 décembre"></textarea></div>
+
+      <h2>CONTACT</h2>
+      <div class="field"><label for="i-tel">Téléphone du bar (bouton « Appeler »)</label>
+        <input class="inp" id="i-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="03 85 00 00 00"></div>
+      <div class="field"><label for="i-wa">Numéro WhatsApp pour les réservations (laisser vide pour réserver par téléphone)</label>
+        <input class="inp" id="i-wa" type="tel" inputmode="tel" autocomplete="off" placeholder="06 00 00 00 00"></div>
+
+      <h2>À LA UNE</h2>
+      <div class="field"><label for="i-moment">Cocktail du moment</label>
+        <select class="inp" id="i-moment"><option value="">— Aucun —</option></select></div>
+      <div class="field"><label for="i-happy">Happy hour ou offre du moment (laisser vide sinon)</label>
+        <input class="inp" id="i-happy" type="text" placeholder="Ex. : Happy hour 18h–20h : cocktails à 7 €"></div>
+      <div class="field"><label for="i-happy-en">La même offre en anglais (facultatif)</label>
+        <input class="inp" id="i-happy-en" type="text" placeholder="Ex. : Happy hour 6–8 pm: cocktails €7"></div>
+
+      <button class="btn gold" id="save-infos" style="width:100%;min-height:52px;font-size:16px;margin-top:24px">Enregistrer les infos</button>
+      <div class="note" id="infos-status" role="status" hidden></div>
+    </section>
+
+    <section id="panel-soirees" hidden>
+      <h2>SOIRÉES À VENIR</h2>
+      <p class="hint">Les soirées passées disparaissent toutes seules du site.</p>
+      <div id="events"></div>
+      <button class="add" id="add-event">+ Ajouter une soirée</button>
+      <button class="btn gold" id="save-events" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer l'agenda</button>
+      <div class="note" id="events-status" role="status" hidden></div>
     </section>
 
     <section id="panel-wifi" hidden>
@@ -93,9 +129,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=2"></script>
-<script src="js/api.js?v=2"></script>
+<script src="js/demo-data.js?v=4"></script>
+<script src="js/api.js?v=4"></script>
 <script src="js/qr.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/admin.js?v=4"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 /* Carte complète (Boissons, Cocktails, Sans alcool) sur une seule page : rendu + animations (maquette 1 validée). */
+I18N.apply();
 (() => {
   const box = document.getElementById('carte');
   const root = document.documentElement;
@@ -8,6 +9,18 @@
     c === ' ' ? ' ' : `<span class="ch" style="--c:${i}">${esc(c)}</span>`).join('') + '</span><span class="sr" style="position:absolute;left:-9999px">' + esc(t) + '</span>';
   const band = (id, t) => `<section class="band reveal" id="${id}"><h2 class="band-title">${letters(t)}</h2><div class="rule"></div></section>`;
   const cap = (s) => s.charAt(0) + s.slice(1).toLowerCase();
+
+  const desc = (c) => (I18N.lang === 'en' && c.description_en) || c.description || '';
+  // Bloc « à la une » en haut de la carte : happy hour + cocktail du moment.
+  function une(infos, cocks) {
+    const happy = (I18N.lang === 'en' && infos.happy_hour_en) || infos.happy_hour;
+    const c = cocks.find((x) => x.id === infos.cocktail_moment && x.dispo);
+    if (!happy && !c) return '';
+    let h = '<section class="une reveal">';
+    if (happy) h += `<p class="une-happy">${esc(happy)}</p>`;
+    if (c) h += `<a class="une-moment" href="#c-${esc(c.id)}">${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="">` : ''}<span><span class="une-k">${esc(I18N.t('Cocktail du moment'))}</span><span class="une-n">${esc(c.nom)}</span>${c.prix != null ? `<span class="une-p">${formatPrix(c.prix)}</span>` : ''}</span></a>`;
+    return h + '</section>';
+  }
 
   function commonPrice(items) {
     if (items.some((c) => c.prix === null || c.prix === undefined)) return null;
@@ -25,10 +38,10 @@
   function card(c, common) {
     const n = k++;
     flat.push({ ...c, prixAffiche: common !== null ? common : c.prix });
-    return `<article class="card" style="--k:${n}"><button class="ph" data-i="${n}" aria-label="Voir la photo de ${esc(c.nom)} en plein écran">${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="" loading="lazy">` : glass(n)}<span class="zoom" aria-hidden="true">⤢</span></button><div class="ct">
+    return `<article class="card" id="c-${esc(c.id)}" style="--k:${n}"><button class="ph" data-i="${n}" aria-label="Voir la photo de ${esc(c.nom)} en plein écran">${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="" loading="lazy">` : glass(n)}<span class="zoom" aria-hidden="true">⤢</span></button><div class="ct">
       <div class="l1"><span class="cn">${esc(c.nom)}</span></div>
       ${c.classique ? `<div class="cl">${esc(c.classique)}</div>` : ''}
-      <div class="cd">${esc(c.description)}</div>
+      <div class="cd">${esc(desc(c))}</div>
       ${common === null ? `<div class="row" style="padding:6px 0 0;min-height:0;--i:0"><span class="lead"></span><span class="price" data-v="${c.prix ?? ''}">${formatPrix(c.prix)}</span></div>` : ''}
     </div></article>`;
   }
@@ -39,7 +52,7 @@
       const items = cocktails.filter((c) => c.section === s.id);
       if (!items.length) continue;
       const common = commonPrice(items);
-      h += `<section class="sec reveal" id="${s.id}"><div class="sec-head"><h3 class="sec-title">${letters(cap(s.titre))}${common !== null ? `<span class="tag">${formatPrix(common).replace(',00', '')}</span>` : ''}</h3><div class="rule"></div></div>`;
+      h += `<section class="sec reveal" id="${s.id}"><div class="sec-head"><h3 class="sec-title">${letters(cap(I18N.secTitle(s)))}${common !== null ? `<span class="tag">${formatPrix(common).replace(',00', '')}</span>` : ''}</h3><div class="rule"></div></div>`;
       h += items.map((c) => card(c, common)).join('') + '</section>';
     }
     return h;
@@ -50,7 +63,7 @@
     for (const cat of CATEGORIES) {
       const items = produits.filter((p) => p.categorie === cat.id);
       if (!items.length) continue;
-      h += `<section class="sec reveal" id="cat-${cat.id}"><div class="sec-head"><h3 class="sec-title">${letters(cap(cat.titreCarte))}</h3><div class="rule"></div></div><div class="grp">`;
+      h += `<section class="sec reveal" id="cat-${cat.id}"><div class="sec-head"><h3 class="sec-title">${letters(cap(I18N.catTitle(cat)))}</h3><div class="rule"></div></div><div class="grp">`;
       // D'abord les produits sans sous-catégorie, puis chaque sous-catégorie dans l'ordre d'apparition.
       const subs = [''];
       items.forEach((p) => { if (p.sous_categorie && !subs.includes(p.sous_categorie)) subs.push(p.sous_categorie); });
@@ -63,14 +76,14 @@
       }
       h += '</div></section>';
     }
-    return h ? band('boissons', 'Boissons') + h : '';
+    return h ? band('boissons', I18N.t('Boissons')) + h : '';
   }
 
   function renderCocktails(cocktails) {
     const a = cocktailSections(SECTIONS.filter((s) => s.alcool), cocktails);
     const b = cocktailSections(SECTIONS.filter((s) => !s.alcool), cocktails);
     if (!a && !b) return '';
-    return band('cocktails', 'Cocktails') + a + (b ? '<div class="band" style="padding-top:36px"></div>' + b : '');
+    return band('cocktails', I18N.t('Cocktails')) + a + (b ? '<div class="band" style="padding-top:36px"></div>' + b : '');
   }
 
   /* Prix qui roule */
@@ -156,10 +169,10 @@
       document.getElementById('lb-count').textContent = (cur + 1) + ' / ' + n;
       document.getElementById('lb-name').textContent = c.nom;
       document.getElementById('lb-sub').textContent = [c.classique, c.prixAffiche != null ? formatPrix(c.prixAffiche) : ''].filter(Boolean).join(' · ');
-      document.getElementById('lb-desc').textContent = c.description || '';
+      document.getElementById('lb-desc').textContent = desc(c);
       document.getElementById('lb-photo').innerHTML = c.photo_url
         ? `<img src="${esc(c.photo_url)}" alt="Photo du cocktail ${esc(c.nom)}">`
-        : glass('lb' + cur) + '<span>Photo bientôt disponible</span>';
+        : glass('lb' + cur) + '<span>' + esc(I18N.t('Photo bientôt disponible')) + '</span>';
     };
     const openLb = (i) => { lastFocus = document.activeElement; show(i); lb.hidden = false; requestAnimationFrame(() => lb.classList.add('open')); document.body.style.overflow = 'hidden'; document.getElementById('lb-close').focus(); };
     const closeLb = () => { lb.classList.remove('open'); document.body.style.overflow = ''; setTimeout(() => { lb.hidden = true; }, 350); if (lastFocus) lastFocus.focus(); };
@@ -239,12 +252,12 @@
 
   (async () => {
     try {
-      const [prods, cocks] = await Promise.all([Api.produits(), Api.cocktails()]);
+      const [prods, cocks, infos] = await Promise.all([Api.produits(), Api.cocktails(), Api.infos().catch(() => ({}))]);
       const html = renderBoissons(prods.filter((p) => p.dispo)) + renderCocktails(cocks.filter((c) => c.dispo));
-      box.innerHTML = html || '<p class="msg">La carte arrive bientôt.</p>';
+      box.innerHTML = html ? une(infos, cocks) + html : '<p class="msg">' + esc(I18N.t('La carte arrive bientôt.')) + '</p>';
     } catch (e) {
       console.error(e);
-      box.innerHTML = '<p class="msg">Impossible de charger la carte. Réessayez dans un instant.</p>';
+      box.innerHTML = '<p class="msg">' + esc(I18N.t('Impossible de charger la carte. Réessayez dans un instant.')) + '</p>';
       return;
     }
     root.style.setProperty('--hh', top.offsetHeight + 'px');
@@ -254,3 +267,5 @@
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   })();
 })();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

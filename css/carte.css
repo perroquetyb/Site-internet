@@ -182,3 +182,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-grad
   #fx,#halo,.sky,.auras,.ring{display:none}
   .card{scale:none;translate:none}.card .ct{opacity:1}
 }
+/* Langue FR / EN */
+.top .wrap{position:relative}
+.lang{position:absolute;right:12px;top:10px;display:flex;gap:4px;z-index:2}
+.lang button{min-width:34px;min-height:28px;border-radius:999px;border:1px solid rgba(184,145,79,.5);background:transparent;color:var(--dim);font:700 11px Lato,sans-serif;cursor:pointer}
+.lang button.on{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.legal a{color:var(--dim)}
+/* À la une : happy hour + cocktail du moment */
+.une{margin:28px 0 0;display:flex;flex-direction:column;gap:12px}
+.une-happy{margin:0;padding:12px 16px;border-radius:12px;text-align:center;border:1px solid rgba(232,196,126,.55);background:rgba(232,196,126,.12);color:var(--text)}
+.une-moment{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;text-decoration:none;color:var(--text);border:1px solid rgba(232,196,126,.6);background:linear-gradient(135deg,rgba(232,196,126,.18),rgba(232,196,126,.04))}
+.une-moment img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+.une-k{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.une-n{display:block;font-family:Cinzel,serif;font-weight:700;font-size:18px}
+.une-p{display:block;color:var(--gold);font-weight:700}
