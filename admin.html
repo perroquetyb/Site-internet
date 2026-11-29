@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 <div class="page">
@@ -57,7 +57,7 @@
 
     <section id="panel-infos" hidden>
       <h2>HORAIRES</h2>
-      <p class="hint">Cochez les jours d'ouverture. Une fermeture après minuit (ex. 17h00 – 01h00) est comprise automatiquement.</p>
+      <p class="hint">Pour chaque jour : ouvert à tous, ouvert seulement sur réservation privée, ou fermé. Une fermeture après minuit (ex. 18h00 – 01h00) est comprise automatiquement.</p>
       <div id="horaires"></div>
       <div class="field"><label for="i-message">Message spécial (affiché en haut de l'accueil, laisser vide sinon)</label>
         <textarea class="inp" id="i-message" placeholder="Ex. : Fermé exceptionnellement le 25 décembre"></textarea></div>
@@ -107,7 +107,7 @@
         <li><b>Retirer un produit pour un temps</b> : décocher « Dispo ». Il disparaît de la carte sans être effacé.</li>
         <li><b>Ajouter une photo de cocktail</b> : catégorie Cocktails, toucher l'emplacement de la photo, prendre la photo ou la choisir dans la galerie.</li>
         <li><b>Écrire une recette en anglais</b> : catégorie Cocktails, « Modifier le nom et la recette », remplir « Ingrédients en anglais ». Laissée vide, la carte anglaise affiche la recette en français.</li>
-        <li><b>Changer les horaires</b> : onglet Infos, cocher les jours d'ouverture et régler les heures (une fermeture après minuit, comme 18h00 – 01h00, est comprise), puis « Enregistrer les infos ». L'accueil affiche alors « Ouvert » ou « Fermé » tout seul.</li>
+        <li><b>Changer les horaires</b> : onglet Infos, choisir pour chaque jour « Ouvert », « Sur réservation privée » ou « Fermé », régler les heures (une fermeture après minuit, comme 18h00 – 01h00, est comprise), puis « Enregistrer les infos ». L'accueil affiche alors tout seul « Ouvert », « Fermé » ou « Sur réservation privée ».</li>
         <li><b>Annoncer une fermeture exceptionnelle</b> : onglet Infos, « Message spécial ». L'effacer ensuite pour le retirer.</li>
         <li><b>Changer le téléphone ou le WhatsApp</b> : onglet Infos, rubrique Contact. Ils font marcher les boutons « Appeler » et « Réserver une table » de l'accueil.</li>
         <li><b>Mettre un cocktail ou un happy hour en avant</b> : onglet Infos, rubrique À la une. Laisser vide pour ne rien afficher.</li>
@@ -192,9 +192,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=7"></script>
-<script src="js/api.js?v=7"></script>
+<script src="js/demo-data.js?v=8"></script>
+<script src="js/api.js?v=8"></script>
 <script src="js/qr.js"></script>
-<script src="js/admin.js?v=7"></script>
+<script src="js/admin.js?v=8"></script>
 </body>
 </html>

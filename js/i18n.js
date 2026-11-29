@@ -51,6 +51,9 @@ window.I18N = (() => {
     'ouvre': 'opens',
     'à': 'at',
     'fermé': 'closed',
+    'Sur réservation privée': 'Private booking only',
+    'Réservation privée': 'Private booking',
+    "jusqu'à": 'until',
     'Bonjour, je voudrais réserver une table au Perroquet.': 'Hello, I would like to book a table at Le Perroquet.',
     'Carte hors ligne : dernière version enregistrée.': 'Offline menu: last saved version.'
   };
@@ -84,7 +87,8 @@ window.I18N = (() => {
   });
 
   // ---------- Horaires ----------
-  // Format enregistré : {"1":["17:00","01:00"], …} ; clé = jour (0 dimanche … 6 samedi), absent = fermé.
+  // Format enregistré : {"4":["18:00","01:00"], "0":["18:00","01:00","prive"]} ; clé = jour (0 dimanche … 6 samedi),
+  // absent = fermé, 3e valeur « prive » = ouvert seulement sur réservation privée.
   const JOURS = { fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
   const ORDRE = [1, 2, 3, 4, 5, 6, 0];
   const jour = (d) => JOURS[lang][d];
@@ -99,24 +103,28 @@ window.I18N = (() => {
       .formatToParts(new Date()).map((x) => [x.type, x.value]));
     return { d: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), m: Number(p.hour) * 60 + Number(p.minute) };
   }
-  // Renvoie { open, text } ou null si aucun horaire n'est saisi.
+  // Renvoie { open, prive, text } ou null si aucun horaire n'est saisi.
   function status(json) {
     const h = parse(json);
     if (!Object.keys(h).length) return null;
     const { d, m } = nowParis();
     const slot = (day) => h[String(day)];
+    const pub = (day) => { const x = slot(day); return x && x[2] !== 'prive' ? x : null; };
+    const now = (x) => x[2] === 'prive'
+      ? { open: false, prive: true, text: `${t('Sur réservation privée')} · ${t("jusqu'à")} ${fmt(x[1])}` }
+      : { open: true, text: `${t('Ouvert')} · ${t('ferme à')} ${fmt(x[1])}` };
     const y = (d + 6) % 7;
     const sy = slot(y);
-    if (sy && min(sy[1]) <= min(sy[0]) && m < min(sy[1])) return { open: true, text: `${t('Ouvert')} · ${t('ferme à')} ${fmt(sy[1])}` };
+    if (sy && min(sy[1]) <= min(sy[0]) && m < min(sy[1])) return now(sy);
     const s = slot(d);
     if (s) {
       const o = min(s[0]), c = min(s[1]);
-      const overnight = c <= o;
-      if (m >= o && (overnight || m < c)) return { open: true, text: `${t('Ouvert')} · ${t('ferme à')} ${fmt(s[1])}` };
-      if (m < o) return { open: false, text: `${t('Fermé')} · ${t("ouvre aujourd'hui à")} ${fmt(s[0])}` };
+      if (m >= o && (c <= o || m < c)) return now(s);
     }
+    const ps = pub(d);
+    if (ps && m < min(ps[0])) return { open: false, text: `${t('Fermé')} · ${t("ouvre aujourd'hui à")} ${fmt(ps[0])}` };
     for (let k = 1; k <= 7; k++) {
-      const nd = (d + k) % 7, ns = slot(nd);
+      const nd = (d + k) % 7, ns = pub(nd);
       if (ns) return { open: false, text: `${t('Fermé')} · ${k === 1 ? t('ouvre demain à') : `${t('ouvre')} ${jour(nd)} ${t('à')}`} ${fmt(ns[0])}` };
     }
     return { open: false, text: t('Fermé') };
@@ -124,7 +132,12 @@ window.I18N = (() => {
   // Liste lundi → dimanche pour affichage.
   function lines(json) {
     const h = parse(json);
-    return ORDRE.map((d) => ({ d, label: jour(d), value: h[String(d)] ? `${fmt(h[String(d)][0])} – ${fmt(h[String(d)][1])}` : t('fermé'), today: d === nowParis().d }));
+    return ORDRE.map((d) => {
+      const x = h[String(d)];
+      const hours = x ? `${fmt(x[0])} – ${fmt(x[1])}` : '';
+      const prive = !!x && x[2] === 'prive';
+      return { d, label: jour(d), prive, value: !x ? t('fermé') : prive ? `${t('Réservation privée')} · ${hours}` : hours, today: d === nowParis().d };
+    });
   }
 
   return { lang, t, apply, catTitle, secTitle, status, lines, parse, ORDRE, JOURS };

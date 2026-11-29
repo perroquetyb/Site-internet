@@ -246,21 +246,31 @@
     try { h = JSON.parse(json || '{}') || {}; } catch (e) { h = {}; }
     $('horaires').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => {
       const v = h[String(d)];
+      const mode = !v ? 'ferme' : (v[2] === 'prive' ? 'prive' : 'ouvert');
+      const opt = (val, txt) => `<option value="${val}"${val === mode ? ' selected' : ''}>${txt}</option>`;
       return `<div class="hrow" data-d="${d}">
-        <label class="dispo"><input type="checkbox" class="check" data-open${v ? ' checked' : ''}> ${JOURS_FR[d]}</label>
-        <label class="sr-only" for="ho-${d}">Ouverture ${JOURS_FR[d]}</label><input class="inp" type="time" id="ho-${d}" data-o value="${v ? esc(v[0]) : '17:00'}"${v ? '' : ' disabled'}>
-        <label class="sr-only" for="hf-${d}">Fermeture ${JOURS_FR[d]}</label><input class="inp" type="time" id="hf-${d}" data-c value="${v ? esc(v[1]) : '01:00'}"${v ? '' : ' disabled'}>
+        <label class="hday" for="hm-${d}">${JOURS_FR[d]}</label>
+        <select class="inp" id="hm-${d}" data-mode>${opt('ouvert', 'Ouvert')}${opt('prive', 'Sur réservation privée')}${opt('ferme', 'Fermé')}</select>
+        <div class="htimes"${v ? '' : ' hidden'}>
+          <span>de</span><label class="sr-only" for="ho-${d}">Ouverture ${JOURS_FR[d]}</label><input class="inp" type="time" id="ho-${d}" data-o value="${v ? esc(v[0]) : '18:00'}">
+          <span>à</span><label class="sr-only" for="hf-${d}">Fermeture ${JOURS_FR[d]}</label><input class="inp" type="time" id="hf-${d}" data-c value="${v ? esc(v[1]) : '01:00'}">
+        </div>
       </div>`;
     }).join('');
   }
   $('horaires').addEventListener('change', (e) => {
-    if (!e.target.hasAttribute('data-open')) return;
-    e.target.closest('.hrow').querySelectorAll('input[type=time]').forEach((i) => { i.disabled = !e.target.checked; });
+    if (!e.target.hasAttribute('data-mode')) return;
+    e.target.closest('.hrow').querySelector('.htimes').hidden = e.target.value === 'ferme';
   });
+  // Format : {"4":["18:00","01:00"], "0":["18:00","01:00","prive"]} ; jour absent = fermé.
   function readHoraires() {
     const h = {};
     $('horaires').querySelectorAll('.hrow').forEach((r) => {
-      if (r.querySelector('[data-open]').checked) h[r.dataset.d] = [r.querySelector('[data-o]').value || '17:00', r.querySelector('[data-c]').value || '01:00'];
+      const mode = r.querySelector('[data-mode]').value;
+      if (mode === 'ferme') return;
+      const slot = [r.querySelector('[data-o]').value || '18:00', r.querySelector('[data-c]').value || '01:00'];
+      if (mode === 'prive') slot.push('prive');
+      h[r.dataset.d] = slot;
     });
     return JSON.stringify(h);
   }

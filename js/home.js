@@ -24,7 +24,7 @@
 
   // Ouvert / fermé
   const st = I18N.status(infos.horaires);
-  if (st) { $('open').textContent = st.text; $('open').classList.toggle('on', st.open); $('open').hidden = false; }
+  if (st) { $('open').textContent = st.text; $('open').classList.toggle('on', st.open); $('open').classList.toggle('prive', !!st.prive); $('open').hidden = false; }
 
   // Message spécial
   if (infos.message) { $('message').textContent = infos.message; $('message').hidden = false; }
@@ -59,7 +59,7 @@
   // Horaires
   if (st) {
     $('hours').innerHTML = I18N.lines(infos.horaires)
-      .map((l) => `<tr${l.today ? ' class="today"' : ''}><td>${esc(l.label)}</td><td>${esc(l.value)}</td></tr>`).join('');
+      .map((l) => `<tr${l.today ? ' class="today"' : ''}><td>${esc(l.label)}</td><td${l.prive ? ' class="prive"' : ''}>${esc(l.value)}</td></tr>`).join('');
     $('horaires').hidden = false;
   }
 
@@ -103,7 +103,7 @@
     const ld = JSON.parse($('ld').textContent);
     const h = I18N.parse(infos.horaires);
     const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const spec = Object.entries(h).map(([d, [o, c2]]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: DAY[d], opens: o, closes: c2 }));
+    const spec = Object.entries(h).filter(([, x]) => x[2] !== 'prive').map(([d, [o, c2]]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: DAY[d], opens: o, closes: c2 }));
     if (spec.length) ld.openingHoursSpecification = spec;
     if (tel) ld.telephone = tel;
     if (spec.length || tel) $('ld').textContent = JSON.stringify(ld);
