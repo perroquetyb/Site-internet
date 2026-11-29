@@ -1,9 +1,9 @@
 // Carte disponible sans réseau : on essaie toujours Internet d'abord, et on garde une copie
 // de la dernière version reçue pour la montrer si le réseau ne répond pas.
-const CACHE = 'perroquet-v15';
+const CACHE = 'perroquet-v16';
 const SUPABASE = 'https://ypmdfyuqafjjtzobfvgo.supabase.co';
-const BASE = ['./', 'index.html', 'boissons.html', 'mentions-legales.html', 'css/style.css?v=15', 'css/carte.css?v=15',
-  'js/config.js?v=3', 'js/demo-data.js?v=15', 'js/api.js?v=15', 'js/i18n.js?v=15', 'js/home.js?v=15', 'js/carte.js?v=15',
+const BASE = ['./', 'index.html', 'boissons.html', 'mentions-legales.html', 'css/style.css?v=16', 'css/carte.css?v=16',
+  'js/config.js?v=3', 'js/demo-data.js?v=16', 'js/api.js?v=16', 'js/i18n.js?v=16', 'js/home.js?v=16', 'js/carte.js?v=16',
   'img/logo.png', 'img/favicon.png'];
 
 self.addEventListener('install', (e) => {
