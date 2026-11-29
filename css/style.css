@@ -484,3 +484,5 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .ev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .ev-btn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .45); background: transparent; color: var(--gold); font: inherit; font-size: 13px; cursor: pointer; }
 .ev-btn:hover { background: rgba(217, 180, 108, .1); }
+.ev-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 10px; border-radius: 10px; background: rgba(217, 180, 108, .08); }
+.ev-menu .ev-btn { display: inline-flex; align-items: center; text-decoration: none; }
