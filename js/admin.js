@@ -309,6 +309,7 @@
     $('i-happy-en').value = i.happy_hour_en || '';
     $('i-message-en').value = i.message_en || '';
     $('i-cap').value = i.priv_capacite || '';
+    $('i-resa-soirees').value = i.resa_soirees_url || '';
     $('i-form').value = i.priv_formules || '';
     $('i-form-en').value = i.priv_formules_en || '';
     fillMoment();
@@ -465,11 +466,13 @@
     const tel = $('i-tel').value.trim(), wa = $('i-wa').value.trim();
     const bad = [tel, wa].find(badNum);
     if (bad) return note('infos-status', `Numéro mal écrit : « ${bad} ».`, 'err');
+    const lienSoirees = $('i-resa-soirees').value.trim();
+    if (lienSoirees && !/^https:\/\/\S+$/.test(lienSoirees)) return note('infos-status', "Le lien d'inscription doit commencer par https://", 'err');
     note('infos-status', 'Enregistrement et traduction en anglais…', 'ok');
     const o = infosCache || {};
     const obj = { horaires: readHoraires(), message: $('i-message').value.trim(), telephone: tel, whatsapp: wa,
       happy_hour: $('i-happy').value.trim(), cocktail_moment: $('i-moment').value,
-      priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim() };
+      priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim(), resa_soirees_url: lienSoirees };
     obj.message_en = await autoEn(obj.message, $('i-message-en').value, o.message, o.message_en);
     obj.happy_hour_en = await autoEn(obj.happy_hour, $('i-happy-en').value, o.happy_hour, o.happy_hour_en);
     obj.priv_formules_en = await autoEn(obj.priv_formules, $('i-form-en').value, o.priv_formules, o.priv_formules_en);

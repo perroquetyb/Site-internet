@@ -486,3 +486,14 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .ev-btn:hover { background: rgba(217, 180, 108, .1); }
 .ev-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 10px; border-radius: 10px; background: rgba(217, 180, 108, .08); }
 .ev-menu .ev-btn { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Page Soirées & cours de danse */
+.sd-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: etape; }
+.sd-etapes li { position: relative; padding: 12px 14px 12px 52px; border-radius: 10px; background: rgba(217, 180, 108, .07); border: 1px solid rgba(217, 180, 108, .22); display: flex; flex-direction: column; gap: 2px; counter-increment: etape; }
+.sd-etapes li::before { content: counter(etape); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--bg); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.sd-etapes b { color: var(--gold); }
+.sd-etapes span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.hint-legal { margin: 8px 0 0; font-size: 12px; color: var(--dim); text-align: center; }
+.soirees .events { margin-top: 12px; }
+.soirees #affiches .gal-item { aspect-ratio: 3 / 4; }
+.more-link { align-self: center; color: var(--gold); font-size: 14px; }
