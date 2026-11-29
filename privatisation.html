@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -79,30 +79,44 @@
   <h2 id="demande" data-i18n>VOTRE DEMANDE</h2>
   <p class="priv-dispo" id="dispo" hidden></p>
 
-  <form id="form" novalidate>
-    <div class="field"><label for="f-jour" data-i18n>Date souhaitée</label><input class="inp" type="date" id="f-jour" required></div>
-    <p class="priv-warn" id="warn" hidden></p>
-    <div class="duo">
-      <div class="field"><label for="f-debut" data-i18n>De</label><input class="inp" type="time" id="f-debut" value="18:00" required></div>
-      <div class="field"><label for="f-fin" data-i18n>À</label><input class="inp" type="time" id="f-fin" value="01:00" required></div>
-    </div>
-    <div class="duo">
-      <div class="field"><label for="f-pers" data-i18n>Nombre de personnes</label><input class="inp" type="number" id="f-pers" min="1" max="500" inputmode="numeric" required></div>
-      <div class="field"><label for="f-type" data-i18n>Occasion</label>
-        <select class="inp" id="f-type">
-          <option data-i18n>Anniversaire</option>
-          <option data-i18n>Soirée entre amis</option>
-          <option data-i18n>Afterwork / entreprise</option>
-          <option data-i18n>Enterrement de vie de célibataire</option>
-          <option data-i18n>Autre</option>
-        </select></div>
-    </div>
-    <div class="field"><label for="f-nom" data-i18n>Votre nom</label><input class="inp" type="text" id="f-nom" autocomplete="name" maxlength="80" required></div>
-    <div class="field"><label for="f-tel" data-i18n>Votre téléphone</label><input class="inp" type="tel" id="f-tel" autocomplete="tel" inputmode="tel" required></div>
-    <div class="field"><label for="f-msg" data-i18n>Votre message (facultatif)</label><textarea class="inp" id="f-msg" maxlength="1000" data-i18n-ph="Ex. : DJ, gâteau, cocktails à volonté…" placeholder="Ex. : DJ, gâteau, cocktails à volonté…"></textarea></div>
-    <div class="hp" aria-hidden="true"><label for="f-site">Site</label><input type="text" id="f-site" tabindex="-1" autocomplete="off"></div>
+  <form id="form" class="priv-form" novalidate>
+    <fieldset class="priv-card">
+      <legend><span class="num">1</span><span data-i18n>Votre événement</span></legend>
+      <div class="field"><label for="f-jour" data-i18n>Date souhaitée</label><input class="inp" type="date" id="f-jour" required></div>
+      <p class="priv-warn" id="warn" hidden></p>
+      <div class="field">
+        <span class="lbl" data-i18n>Horaires</span>
+        <div class="priv-hours">
+          <label class="sr-only" for="f-debut" data-i18n>De</label><input class="inp" type="time" id="f-debut" value="18:00" required>
+          <span class="arrow" aria-hidden="true">→</span>
+          <label class="sr-only" for="f-fin" data-i18n>À</label><input class="inp" type="time" id="f-fin" value="01:00" required>
+        </div>
+      </div>
+      <div class="field"><label for="f-pers" data-i18n>Nombre de personnes</label><input class="inp" type="number" id="f-pers" min="1" max="500" inputmode="numeric" placeholder="Ex. : 30" required></div>
+      <div class="field">
+        <span class="lbl" id="occ-lbl" data-i18n>Occasion</span>
+        <div class="priv-choix" role="radiogroup" aria-labelledby="occ-lbl">
+          <label><input type="radio" name="occ" value="Anniversaire" checked><span data-i18n>Anniversaire</span></label>
+          <label><input type="radio" name="occ" value="Soirée entre amis"><span data-i18n>Soirée entre amis</span></label>
+          <label><input type="radio" name="occ" value="Afterwork / entreprise"><span data-i18n>Afterwork / entreprise</span></label>
+          <label><input type="radio" name="occ" value="EVJF / EVG"><span data-i18n>EVJF / EVG</span></label>
+          <label><input type="radio" name="occ" value="Soirée dansante"><span data-i18n>Soirée dansante</span></label>
+          <label><input type="radio" name="occ" value="Autre"><span data-i18n>Autre</span></label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="priv-card">
+      <legend><span class="num">2</span><span data-i18n>Vos coordonnées</span></legend>
+      <div class="field"><label for="f-nom" data-i18n>Votre nom</label><input class="inp" type="text" id="f-nom" autocomplete="name" maxlength="80" required></div>
+      <div class="field"><label for="f-tel" data-i18n>Votre téléphone</label><input class="inp" type="tel" id="f-tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78" required></div>
+      <div class="field"><label for="f-msg" data-i18n>Votre message (facultatif)</label><textarea class="inp" id="f-msg" rows="4" maxlength="1000" data-i18n-ph="Ex. : DJ, gâteau, cocktails à volonté…" placeholder="Ex. : DJ, gâteau, cocktails à volonté…"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="f-site">Site</label><input type="text" id="f-site" tabindex="-1" autocomplete="off"></div>
+    </fieldset>
+
     <label class="priv-ok"><input type="checkbox" class="check" id="f-ok" required> <span data-i18n>J'accepte que mes coordonnées soient utilisées uniquement pour répondre à ma demande.</span></label>
-    <button class="btn gold" type="submit" id="send" style="width:100%;min-height:52px;font-size:16px;margin-top:18px" data-i18n>Envoyer ma demande</button>
+    <button class="btn gold priv-send" type="submit" id="send" data-i18n>Envoyer ma demande</button>
+    <p class="priv-reassure" data-i18n>Sans engagement : la réservation n'est définitive qu'après notre confirmation.</p>
     <div class="note err" id="err" role="alert" hidden></div>
   </form>
 
@@ -125,9 +139,9 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=12"></script>
-<script src="js/api.js?v=12"></script>
-<script src="js/i18n.js?v=12"></script>
-<script src="js/privatisation.js?v=12"></script>
+<script src="js/demo-data.js?v=13"></script>
+<script src="js/api.js?v=13"></script>
+<script src="js/i18n.js?v=13"></script>
+<script src="js/privatisation.js?v=13"></script>
 </body>
 </html>

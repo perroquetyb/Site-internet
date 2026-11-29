@@ -80,11 +80,11 @@
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('err').hidden = true;
-    const opt = $('f-type').selectedOptions[0];
+    const occ = document.querySelector('input[name="occ"]:checked');
     const d = {
       jour: $('f-jour').value, debut: $('f-debut').value, fin: $('f-fin').value,
       personnes: parseInt($('f-pers').value, 10) || 0,
-      evenement: opt ? (opt.dataset.fr || opt.textContent) : '',
+      evenement: occ ? occ.value : '',
       client: $('f-nom').value.trim(), telephone: $('f-tel').value.trim(),
       message: $('f-msg').value.trim(), site: $('f-site').value
     };
