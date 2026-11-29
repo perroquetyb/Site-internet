@@ -280,47 +280,74 @@
     $('i-happy').value = i.happy_hour || '';
     $('i-happy-en').value = i.happy_hour_en || '';
     fillMoment();
-    showAffiche(i.affiche || '', i.affiche_fin || '');
+    showAffiches(i);
   }
 
-  // ---------- Affiche du mois ----------
-  const aff = { url: '' };
-  function showAffiche(url, fin) {
-    aff.url = url;
-    $('affiche-img').hidden = !url;
-    if (url) $('affiche-img').src = url;
-    $('affiche-del').hidden = !url;
-    if (fin !== undefined) $('affiche-fin').value = fin;
+  // ---------- Affiches (plusieurs possibles) ----------
+  // Stockées dans infos.affiches : [{ url, fin }]. Reprend l'ancienne affiche unique si besoin.
+  let affs = [];
+  function showAffiches(i) {
+    try { affs = JSON.parse(i.affiches || '[]') || []; } catch (e) { affs = []; }
+    if (!affs.length && i.affiche) affs = [{ url: i.affiche, fin: i.affiche_fin || '' }];
+    renderAffiches();
   }
+  function renderAffiches() {
+    $('affiches').innerHTML = affs.length ? affs.map((a, k) => `<div class="aff-row" data-k="${k}">
+        <img src="${esc(a.url)}" alt="Affiche ${k + 1}">
+        <div class="aff-side">
+          <label for="af-${k}">Afficher jusqu'au</label>
+          <input class="inp" type="date" id="af-${k}" data-af value="${esc(a.fin)}">
+          <div class="aff-btns">
+            <button class="icon-btn" type="button" data-up aria-label="Monter l'affiche ${k + 1}"${k ? '' : ' disabled'}>↑</button>
+            <button class="icon-btn" type="button" data-adel aria-label="Retirer l'affiche ${k + 1}">${TRASH}</button>
+          </div>
+        </div>
+      </div>`).join('') : '<p style="color:var(--dim)">Aucune affiche.</p>';
+  }
+  function defaultFin() {
+    // Par défaut : jusqu'à la dernière soirée prévue, sinon jusqu'à la fin du mois.
+    const lastEv = ev.rows.map((r) => r.jour).filter(Boolean).sort().pop();
+    const d = new Date(Api.today() + 'T12:00:00');
+    const endMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0, 12).toISOString().slice(0, 10);
+    return lastEv && lastEv >= Api.today() ? lastEv : endMonth;
+  }
+  $('affiches').addEventListener('input', (e) => {
+    if (!e.target.hasAttribute('data-af')) return;
+    affs[+e.target.closest('[data-k]').dataset.k].fin = e.target.value;
+  });
+  $('affiches').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-k]');
+    if (!row) return;
+    const k = +row.dataset.k;
+    if (e.target.closest('[data-adel]')) {
+      if (!confirm('Retirer cette affiche ?')) return;
+      affs.splice(k, 1);
+    } else if (e.target.closest('[data-up]') && k > 0) {
+      [affs[k - 1], affs[k]] = [affs[k], affs[k - 1]];
+    } else return;
+    renderAffiches();
+    note('affiche-status', 'Pensez à appuyer sur « Enregistrer les affiches ».', 'ok');
+  });
   $('affiche-pick').addEventListener('click', () => $('affiche-file').click());
   $('affiche-file').addEventListener('change', async (e) => {
-    const f = e.target.files[0];
+    const files = [...e.target.files];
     e.target.value = '';
-    if (!f) return;
-    note('affiche-status', 'Envoi de l\'affiche…', 'ok');
+    if (!files.length) return;
+    note('affiche-status', 'Envoi en cours…', 'ok');
     try {
-      showAffiche(await Api.uploadPhoto(f, 1800));
-      if (!$('affiche-fin').value) {
-        // Par défaut : jusqu'à la dernière soirée prévue, sinon jusqu'à la fin du mois.
-        const lastEv = ev.rows.map((r) => r.jour).filter(Boolean).sort().pop();
-        const d = new Date(Api.today() + 'T12:00:00');
-        const endMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0, 12).toISOString().slice(0, 10);
-        $('affiche-fin').value = lastEv && lastEv >= Api.today() ? lastEv : endMonth;
-      }
-      note('affiche-status', 'Affiche prête : appuyez sur « Enregistrer l\'affiche ».', 'ok');
+      for (const f of files) affs.push({ url: await Api.uploadPhoto(f, 1800), fin: defaultFin() });
+      renderAffiches();
+      note('affiche-status', 'Affiche ajoutée : vérifiez la date puis appuyez sur « Enregistrer les affiches ».', 'ok');
     } catch (err) {
       console.error(err);
+      renderAffiches();
       note('affiche-status', "L'envoi a échoué : " + (err.message || err), 'err');
     }
   });
-  $('affiche-del').addEventListener('click', () => {
-    showAffiche('', '');
-    note('affiche-status', 'Affiche retirée : appuyez sur « Enregistrer l\'affiche ».', 'ok');
-  });
   $('save-affiche').addEventListener('click', async () => {
     try {
-      await Api.saveInfos({ affiche: aff.url, affiche_fin: aff.url ? $('affiche-fin').value : '' });
-      note('affiche-status', aff.url ? 'Affiche enregistrée : elle est sur le site.' : 'Affiche retirée du site.', 'ok');
+      await Api.saveInfos({ affiches: JSON.stringify(affs), affiche: '', affiche_fin: '' });
+      note('affiche-status', affs.length ? 'Affiches enregistrées : elles sont sur le site.' : 'Aucune affiche sur le site.', 'ok');
     } catch (err) {
       console.error(err);
       note('affiche-status', "L'enregistrement a échoué : " + (err.message || err), 'err');

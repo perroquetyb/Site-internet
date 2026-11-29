@@ -63,11 +63,24 @@
     $('horaires').hidden = false;
   }
 
-  // Affiche du mois (masquée après sa date de fin)
-  if (infos.affiche && (!infos.affiche_fin || infos.affiche_fin >= Api.today())) {
-    $('affiche').href = infos.affiche;
-    $('affiche').querySelector('img').src = infos.affiche;
-    $('affiche').hidden = false;
+  // Affiches (chacune masquée après sa date de fin ; on les fait défiler du doigt)
+  let affs = [];
+  try { affs = JSON.parse(infos.affiches || '[]') || []; } catch (e) { affs = []; }
+  if (!affs.length && infos.affiche) affs = [{ url: infos.affiche, fin: infos.affiche_fin || '' }];
+  affs = affs.filter((a) => a.url && (!a.fin || a.fin >= Api.today()));
+  if (affs.length) {
+    const alt = lang === 'en' ? 'Le Perroquet event poster' : 'Affiche des soirées du Perroquet';
+    $('aff-track').innerHTML = affs.map((a, k) => `<a class="affiche" href="${esc(a.url)}" target="_blank" rel="noopener">
+      <img src="${esc(a.url)}" alt="${alt} ${affs.length > 1 ? k + 1 : ''}"${k ? ' loading="lazy"' : ''}></a>`).join('');
+    if (affs.length > 1) {
+      $('aff-dots').innerHTML = affs.map((_, k) => `<span${k ? '' : ' class="on"'}></span>`).join('');
+      const track = $('aff-track');
+      track.addEventListener('scroll', () => {
+        const k = Math.round(track.scrollLeft / track.clientWidth);
+        $('aff-dots').querySelectorAll('span').forEach((d, j) => d.classList.toggle('on', j === k));
+      }, { passive: true });
+    }
+    $('affiches').hidden = false;
     $('agenda').hidden = false;
   }
 
