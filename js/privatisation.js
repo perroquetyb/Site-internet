@@ -20,8 +20,26 @@
   const max = new Date(today + 'T12:00:00Z'); max.setUTCDate(max.getUTCDate() + 365);
   $('f-jour').max = max.toISOString().slice(0, 10);
 
-  let infos = {}, resv = [];
-  try { [infos, resv] = await Promise.all([Api.infos(), Api.creneauxReserves().catch(() => [])]); } catch (e) { /* le formulaire marche quand même */ }
+  let infos = {}, resv = [], cocktails = [];
+  try {
+    [infos, resv, cocktails] = await Promise.all([Api.infos(), Api.creneauxReserves().catch(() => []), Api.cocktails().catch(() => [])]);
+  } catch (e) { /* le formulaire marche quand même */ }
+
+  // Atouts : nombre de cocktails, photos, capacité et formules saisies par le gérant.
+  const dispos = cocktails.filter((c) => c.dispo && c.nom);
+  if (dispos.length) $('atout-cocktails').textContent = `${dispos.length} ${t('cocktails signature et sans alcool, préparés sur place.')}`;
+  const photos = dispos.filter((c) => c.photo_url).slice(0, 6);
+  if (photos.length >= 2) {
+    $('photos').innerHTML = photos.map((c) => `<figure><img src="${esc(c.photo_url)}" alt="${esc(t('Cocktail'))} ${esc(c.nom)}" loading="lazy"><figcaption>${esc(c.nom)}</figcaption></figure>`).join('');
+    $('photos').hidden = false;
+  }
+  const cap = parseInt(infos.priv_capacite, 10);
+  if (cap > 0) {
+    $('atout-capacite').querySelector('span').textContent = `${t("Jusqu'à")} ${cap} ${t('personnes')}.`;
+    $('atout-capacite').hidden = false;
+  }
+  const formules = (lang === 'en' && infos.priv_formules_en) || infos.priv_formules;
+  if (formules) { $('formules-txt').textContent = formules; $('formules').hidden = false; }
   const h = I18N.parse(infos.horaires);
 
   // Jours habituellement « sur réservation privée ».
@@ -32,6 +50,8 @@
     const x = h[String(prives[0])];
     $('dispo').textContent = `${t('Disponible à la réservation')}${lang === 'en' ? ':' : ' :'} ${liste}, ${fmt(x[0])} – ${fmt(x[1])}. ${t('Les autres jours, demandez-nous.')}`;
     $('dispo').hidden = false;
+    $('faq-jours').querySelector('p').textContent = $('dispo').textContent;
+    $('faq-jours').hidden = false;
   }
 
   // Date choisie : horaires proposés et alerte si le bar est déjà réservé.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privatiser Le Perroquet – Cocktail bar à Mâcon</title>
-<meta name="description" content="Demandez la privatisation du Perroquet, cocktail bar à Mâcon : anniversaire, soirée entre amis, afterwork, soirée d'entreprise.">
+<title>Privatiser un bar à Mâcon – Le Perroquet, cocktail bar | Anniversaire, afterwork, soirée privée</title>
+<meta name="description" content="Privatisez Le Perroquet, cocktail bar au centre-ville de Mâcon : anniversaire, soirée entre amis, afterwork, soirée d'entreprise, EVJF/EVG. Cocktails, DJ, ambiance tropicale. Demande en ligne.">
 <meta name="theme-color" content="#1f140e">
 <link rel="canonical" href="https://leperroquet-macon.fr/privatisation.html">
 <meta property="og:type" content="website">
@@ -12,13 +12,29 @@
 <meta property="og:title" content="Privatiser Le Perroquet – Cocktail bar à Mâcon">
 <meta property="og:description" content="Anniversaire, soirée entre amis, afterwork : demandez la privatisation du bar en ligne.">
 <meta property="og:url" content="https://leperroquet-macon.fr/privatisation.html">
-<meta property="og:image" content="https://leperroquet-macon.fr/img/og.png">
+<meta property="og:image" content="https://leperroquet-macon.fr/img/facade.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Comment privatiser Le Perroquet à Mâcon ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Remplissez le formulaire de la page Privatiser le bar (date, horaires, nombre de personnes, occasion). Le Perroquet vous recontacte pour confirmer la réservation."}},
+    {"@type": "Question", "name": "Quand ma privatisation est-elle confirmée ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Votre demande est d'abord en attente. Elle devient définitive quand Le Perroquet vous la confirme ; le site affiche alors « Établissement réservé » ce jour-là."}},
+    {"@type": "Question", "name": "Où se trouve Le Perroquet ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Au 16 Petite Rue Franche, 71000 Mâcon, en centre-ville."}},
+    {"@type": "Question", "name": "Pour quelles occasions peut-on privatiser le bar ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Anniversaire, soirée entre amis, afterwork ou soirée d'entreprise, enterrement de vie de jeune fille ou de garçon, soirée dansante."}}
+  ]
+}
+</script>
 </head>
 <body>
 <div class="page priv">
@@ -31,7 +47,36 @@
   </div>
 
   <h1 data-i18n>PRIVATISER LE PERROQUET</h1>
+  <p class="priv-sub" data-i18n>Bar à privatiser au centre-ville de Mâcon</p>
   <p class="priv-intro" data-i18n>Anniversaire, soirée entre amis, afterwork, soirée d'entreprise : le bar rien que pour vous. Envoyez votre demande, nous vous recontactons rapidement pour la confirmer.</p>
+  <img class="priv-photo" src="img/facade.jpg" width="900" height="1062" alt="La devanture du Perroquet, cocktail bar, 16 Petite Rue Franche à Mâcon">
+  <a class="btn gold" href="#demande" style="width:100%;min-height:52px;font-size:16px;margin-top:18px" data-i18n>Faire une demande</a>
+
+  <h2 data-i18n>POUR QUELLE OCCASION ?</h2>
+  <ul class="priv-occ">
+    <li><b data-i18n>Anniversaire</b><span data-i18n>Votre fête, vos invités, vos musiques.</span></li>
+    <li><b data-i18n>Soirée entre amis</b><span data-i18n>Le bar rien que pour votre bande.</span></li>
+    <li><b data-i18n>Afterwork et soirée d'entreprise</b><span data-i18n>Pour fêter un succès ou souder l'équipe.</span></li>
+    <li><b data-i18n>EVJF et EVG</b><span data-i18n>Enterrement de vie de jeune fille ou de garçon.</span></li>
+    <li><b data-i18n>Soirée dansante</b><span data-i18n>Zouk, kizomba, bachata, kompa, afro…</span></li>
+  </ul>
+
+  <h2 data-i18n>LES ATOUTS DU PERROQUET</h2>
+  <ul class="priv-atouts">
+    <li><b data-i18n>Un vrai bar à cocktails</b><span id="atout-cocktails" data-i18n>Cocktails signature et sans alcool, préparés sur place.</span></li>
+    <li><b data-i18n>L'ambiance</b><span data-i18n>Afro vibes, amapiano, reggaeton, kizomba, zouk, reggae, rap… DJ set et concerts live.</span></li>
+    <li id="atout-capacite" hidden><b data-i18n>Capacité</b><span></span></li>
+    <li><b data-i18n>En plein centre-ville</b><span data-i18n>16 Petite Rue Franche, 71000 Mâcon.</span></li>
+  </ul>
+  <div class="priv-photos" id="photos" hidden></div>
+
+  <section id="formules" hidden>
+    <h2 data-i18n>FORMULES ET TARIFS</h2>
+    <p class="priv-formules" id="formules-txt"></p>
+  </section>
+  <p class="priv-intro" id="sur-mesure" data-i18n>Dites-nous ce que vous imaginez dans votre message : nous revenons vers vous avec une proposition.</p>
+
+  <h2 id="demande" data-i18n>VOTRE DEMANDE</h2>
   <p class="priv-dispo" id="dispo" hidden></p>
 
   <form id="form" novalidate>
@@ -68,13 +113,21 @@
     <a class="btn" href="index.html" style="width:100%;min-height:48px;margin-top:10px" data-i18n>Retour à l'accueil</a>
   </div>
 
+  <h2 data-i18n>QUESTIONS FRÉQUENTES</h2>
+  <div class="priv-faq">
+    <details><summary data-i18n>Comment privatiser Le Perroquet ?</summary><p data-i18n>Remplissez le formulaire ci-dessus. Le Perroquet vous recontacte pour confirmer la réservation.</p></details>
+    <details><summary data-i18n>Quand ma privatisation est-elle confirmée ?</summary><p data-i18n>Votre demande est d'abord en attente. Elle devient définitive quand Le Perroquet vous la confirme ; le site affiche alors « Établissement réservé » ce jour-là.</p></details>
+    <details id="faq-jours" hidden><summary data-i18n>Quels jours peut-on privatiser le bar ?</summary><p></p></details>
+    <details><summary data-i18n>Où se trouve le bar ?</summary><p data-i18n>Au 16 Petite Rue Franche, 71000 Mâcon, en centre-ville.</p></details>
+  </div>
+
   <p class="legal"><span data-i18n>Vos données servent uniquement à traiter votre demande.</span> <a href="mentions-legales.html" data-i18n>Mentions légales</a></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=10"></script>
-<script src="js/api.js?v=10"></script>
-<script src="js/i18n.js?v=10"></script>
-<script src="js/privatisation.js?v=10"></script>
+<script src="js/demo-data.js?v=11"></script>
+<script src="js/api.js?v=11"></script>
+<script src="js/i18n.js?v=11"></script>
+<script src="js/privatisation.js?v=11"></script>
 </body>
 </html>

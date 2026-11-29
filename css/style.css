@@ -386,3 +386,22 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); margin-top: 4px; }
 .tab.alert { color: var(--gold); font-weight: 700; }
+.priv-sub { margin: -4px 0 12px; text-align: center; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold2); }
+.priv-photo { display: block; width: 100%; height: auto; margin-top: 18px; border-radius: 14px; border: 1px solid rgba(217, 180, 108, .35); }
+.priv h2 { margin-top: 34px; }
+.priv-occ, .priv-atouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.priv-occ li, .priv-atouts li { padding: 12px 14px; border-radius: 10px; background: rgba(217, 180, 108, .07); border: 1px solid rgba(217, 180, 108, .22); display: flex; flex-direction: column; gap: 2px; }
+.priv-occ li[hidden], .priv-atouts li[hidden] { display: none; }
+.priv-occ b, .priv-atouts b { color: var(--gold); font-weight: 700; }
+.priv-occ span, .priv-atouts span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.priv-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.priv-photos[hidden] { display: none; }
+.priv-photos figure { margin: 0; }
+.priv-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.priv-photos figcaption { font-size: 11px; color: var(--dim); text-align: center; margin-top: 4px; }
+.priv-formules { white-space: pre-line; color: var(--muted); line-height: 1.6; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(217, 180, 108, .22); margin: 0; }
+.priv #sur-mesure { margin-top: 14px; font-size: 14px; }
+.priv-faq details { border-bottom: 1px solid rgba(217, 180, 108, .15); padding: 12px 0; }
+.priv-faq details[hidden] { display: none; }
+.priv-faq summary { cursor: pointer; color: var(--text); font-weight: 700; }
+.priv-faq p { color: var(--muted); line-height: 1.6; margin: 8px 0 0; }

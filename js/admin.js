@@ -289,6 +289,9 @@
     $('i-wa').value = i.whatsapp || '';
     $('i-happy').value = i.happy_hour || '';
     $('i-happy-en').value = i.happy_hour_en || '';
+    $('i-cap').value = i.priv_capacite || '';
+    $('i-form').value = i.priv_formules || '';
+    $('i-form-en').value = i.priv_formules_en || '';
     fillMoment();
     showAffiches(i);
   }
@@ -370,7 +373,8 @@
     const bad = [tel, wa].find(badNum);
     if (bad) return note('infos-status', `Numéro mal écrit : « ${bad} ».`, 'err');
     const obj = { horaires: readHoraires(), message: $('i-message').value.trim(), telephone: tel, whatsapp: wa,
-      happy_hour: $('i-happy').value.trim(), happy_hour_en: $('i-happy-en').value.trim(), cocktail_moment: $('i-moment').value };
+      happy_hour: $('i-happy').value.trim(), happy_hour_en: $('i-happy-en').value.trim(), cocktail_moment: $('i-moment').value,
+      priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim(), priv_formules_en: $('i-form-en').value.trim() };
     try {
       await Api.saveInfos(obj);
       infosCache = obj;

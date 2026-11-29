@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /chevalet.html
+
+Sitemap: https://leperroquet-macon.fr/sitemap.xml
