@@ -479,3 +479,8 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .gal-nav.prev { left: 8px; }
 .gal-nav.next { right: 8px; }
 .gal-count { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: var(--dim); font-size: 13px; }
+
+/* Soirées : boutons agenda et partage */
+.ev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ev-btn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .45); background: transparent; color: var(--gold); font: inherit; font-size: 13px; cursor: pointer; }
+.ev-btn:hover { background: rgba(217, 180, 108, .1); }

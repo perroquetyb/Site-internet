@@ -52,6 +52,8 @@ window.I18N = (() => {
     'à': 'at',
     'fermé': 'closed',
     'Établissement réservé': 'Private event',
+    'Ajouter à mon agenda': 'Add to my calendar',
+    'Partager': 'Share',
     "L'AMBIANCE EN PHOTOS": 'THE VIBE IN PICTURES',
     'Photos': 'Photos',
     'Photo précédente': 'Previous photo',

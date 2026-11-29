@@ -97,9 +97,67 @@
       const mon = d.toLocaleDateString(loc, { month: 'short' }).replace('.', '');
       return `<div class="event" id="soiree-${esc(e.jour)}"><div class="date"><b>${d.getDate()}</b><span>${esc(mon)}</span></div>
         <div><div class="t">${esc((lang === 'en' && e.titre_en) || e.titre)}</div><div class="m">${esc(wd)}${e.heure ? ' · ' + esc(lang === 'en' ? e.heure : e.heure.replace(':', 'h')) : ''}</div>
-        ${e.description ? `<div class="d">${esc((lang === 'en' && e.description_en) || e.description)}</div>` : ''}</div></div>`;
+        ${e.description ? `<div class="d">${esc((lang === 'en' && e.description_en) || e.description)}</div>` : ''}
+        <div class="ev-actions"><button type="button" class="ev-btn" data-cal="${esc(e.id)}">📅 ${esc(t('Ajouter à mon agenda'))}</button><button type="button" class="ev-btn" data-share="${esc(e.id)}">↗ ${esc(t('Partager'))}</button></div>
+        </div></div>`;
     }).join('');
     $('agenda').hidden = false;
+
+    // « Ajouter à mon agenda » (Google Agenda sur Android, fichier .ics ailleurs) et « Partager ».
+    const SITE_URL = 'https://leperroquet-macon.fr/';
+    const decalage = (iso, hhmm) => {
+      const [y, mo, da] = iso.split('-').map(Number), [hh, mm] = hhmm.split(':').map(Number);
+      const part = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', timeZoneName: 'longOffset' })
+        .formatToParts(new Date(Date.UTC(y, mo - 1, da, hh - 1, mm))).find((x) => x.type === 'timeZoneName');
+      const m = /GMT([+-]\d{2}):?(\d{2})?/.exec(part ? part.value : '');
+      return m ? `${m[1]}:${m[2] || '00'}` : '+01:00';
+    };
+    const utc = (dt) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const infosSoiree = (e) => {
+      const heure = /^\d{2}:\d{2}$/.test(e.heure || '') ? e.heure : '20:00';
+      const debut = new Date(`${e.jour}T${heure}:00${decalage(e.jour, heure)}`);
+      const fin = new Date(debut.getTime() + 4 * 3600 * 1000);
+      return { titre: (lang === 'en' && e.titre_en) || e.titre, desc: (lang === 'en' && e.description_en) || e.description || '',
+        debut, fin, lien: `${SITE_URL}#soiree-${e.jour}`, lieu: 'Le Perroquet, 16 Petite Rue Franche, 71000 Mâcon' };
+    };
+    const icsTxt = (v) => String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+    $('events').addEventListener('click', async (ev) => {
+      const bc = ev.target.closest('[data-cal]'), bs = ev.target.closest('[data-share]');
+      if (!bc && !bs) return;
+      const e = events.find((x) => x.id === (bc || bs).dataset[bc ? 'cal' : 'share']);
+      if (!e) return;
+      const s = infosSoiree(e);
+      if (bc) {
+        if (/android/i.test(navigator.userAgent)) {
+          const u = new URL('https://calendar.google.com/calendar/render');
+          u.searchParams.set('action', 'TEMPLATE');
+          u.searchParams.set('text', s.titre);
+          u.searchParams.set('dates', `${utc(s.debut)}/${utc(s.fin)}`);
+          u.searchParams.set('details', `${s.desc}\n${s.lien}`.trim());
+          u.searchParams.set('location', s.lieu);
+          window.open(u.toString(), '_blank', 'noopener');
+          return;
+        }
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Le Perroquet//Agenda//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+          'BEGIN:VEVENT', `UID:${e.id}@leperroquet-macon.fr`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(s.debut)}`, `DTEND:${utc(s.fin)}`,
+          `SUMMARY:${icsTxt(s.titre)}`, `DESCRIPTION:${icsTxt(`${s.desc}\n${s.lien}`.trim())}`, `LOCATION:${icsTxt(s.lieu)}`, `URL:${s.lien}`,
+          'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+        a.download = `perroquet-${e.jour}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        return;
+      }
+      const quand = s.debut.toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+      const texte = `${s.titre} – ${quand}, Le Perroquet (Mâcon)`;
+      if (navigator.share) {
+        try { await navigator.share({ title: s.titre, text: texte, url: s.lien }); } catch (err) { /* partage annulé */ }
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(texte + ' ' + s.lien)}`, '_blank', 'noopener');
+      }
+    });
 
     // Données Google des soirées (affichables dans les résultats de recherche « événements »).
     try {
