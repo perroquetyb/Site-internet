@@ -91,11 +91,47 @@
       const d = new Date(e.jour + 'T12:00:00');
       const wd = d.toLocaleDateString(loc, { weekday: 'long' });
       const mon = d.toLocaleDateString(loc, { month: 'short' }).replace('.', '');
-      return `<div class="event"><div class="date"><b>${d.getDate()}</b><span>${esc(mon)}</span></div>
+      return `<div class="event" id="soiree-${esc(e.jour)}"><div class="date"><b>${d.getDate()}</b><span>${esc(mon)}</span></div>
         <div><div class="t">${esc(e.titre)}</div><div class="m">${esc(wd)}${e.heure ? ' · ' + esc(lang === 'en' ? e.heure : e.heure.replace(':', 'h')) : ''}</div>
         ${e.description ? `<div class="d">${esc(e.description)}</div>` : ''}</div></div>`;
     }).join('');
     $('agenda').hidden = false;
+
+    // Données Google des soirées (affichables dans les résultats de recherche « événements »).
+    try {
+      const SITE = 'https://leperroquet-macon.fr/';
+      // Décalage horaire de Paris à cette date (+01:00 l'hiver, +02:00 l'été).
+      const offset = (iso, hhmm) => {
+        const [y, mo, da] = iso.split('-').map(Number), [hh, mm] = hhmm.split(':').map(Number);
+        const part = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', timeZoneName: 'longOffset' })
+          .formatToParts(new Date(Date.UTC(y, mo - 1, da, hh - 1, mm))).find((x) => x.type === 'timeZoneName');
+        const m = /GMT([+-]\d{2}):?(\d{2})?/.exec(part ? part.value : '');
+        return m ? `${m[1]}:${m[2] || '00'}` : '+01:00';
+      };
+      const image = (affs[0] && affs[0].url) || SITE + 'img/og.png';
+      const place = { '@type': 'Place', name: 'Le Perroquet', address: { '@type': 'PostalAddress', streetAddress: '16 Petite Rue Franche',
+        postalCode: '71000', addressLocality: 'Mâcon', addressCountry: 'FR' } };
+      const graph = events.map((e) => {
+        const heure = /^\d{2}:\d{2}$/.test(e.heure || '') ? e.heure : '';
+        return {
+          '@type': 'Event',
+          name: e.titre,
+          startDate: heure ? `${e.jour}T${heure}:00${offset(e.jour, heure)}` : e.jour,
+          ...(e.description ? { description: e.description } : {}),
+          eventStatus: 'https://schema.org/EventScheduled',
+          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+          location: place,
+          image: [image],
+          url: `${SITE}#soiree-${e.jour}`,
+          organizer: { '@type': 'Organization', name: 'Le Perroquet', url: SITE }
+        };
+      });
+      const sc = document.createElement('script');
+      sc.type = 'application/ld+json';
+      sc.id = 'ld-events';
+      sc.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+      document.head.appendChild(sc);
+    } catch (err) { /* données Google facultatives */ }
   }
 
   // Données Google : horaires et téléphone ajoutés à la fiche du bar.
