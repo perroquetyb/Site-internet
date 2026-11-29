@@ -207,7 +207,7 @@
       x.classList.toggle('on', x === b);
       x.setAttribute('aria-pressed', x === b);
     });
-    ['prix', 'infos', 'soirees', 'wifi'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
+    ['prix', 'infos', 'soirees', 'wifi', 'aide'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
     if (b.dataset.panel === 'infos') fillMoment();
     $('savebar').hidden = b.dataset.panel !== 'prix';
   }));

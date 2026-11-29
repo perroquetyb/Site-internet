@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <div class="page">
@@ -36,7 +36,10 @@
   <div class="admin" id="app" hidden>
     <header class="admin-head">
       <div><div class="t1">LE PERROQUET</div><div class="t2">Espace gérant</div></div>
-      <button class="btn" id="logout" style="min-height:44px;font-size:14px">Déconnexion</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" data-panel="aide" aria-pressed="false" style="min-height:44px;font-size:14px">Mode d'emploi</button>
+        <button class="btn" id="logout" style="min-height:44px;font-size:14px">Déconnexion</button>
+      </div>
     </header>
     <nav class="tabs" aria-label="Espace gérant" style="margin-top:16px">
       <button class="tab on" data-panel="prix" aria-pressed="true">Prix</button>
@@ -94,6 +97,58 @@
       <div class="note" id="events-status" role="status" hidden></div>
     </section>
 
+    <section id="panel-aide" class="aide" hidden>
+      <h2>MODE D'EMPLOI</h2>
+      <p>Tous les comptes du site sont au nom du bar et rattachés à <b>perroquet.yb@gmail.com</b>. Cette boîte mail est la clé de tout : elle sert à récupérer n'importe quel mot de passe oublié. Au quotidien, seul cet espace gérant sert.</p>
+
+      <h3>Au quotidien</h3>
+      <ol>
+        <li><b>Changer un prix</b> : onglet Prix, choisir la catégorie, modifier le prix, puis « Enregistrer les modifications ».</li>
+        <li><b>Retirer un produit pour un temps</b> : décocher « Dispo ». Il disparaît de la carte sans être effacé.</li>
+        <li><b>Ajouter une photo de cocktail</b> : catégorie Cocktails, toucher l'emplacement de la photo, prendre la photo ou la choisir dans la galerie.</li>
+        <li><b>Écrire une recette en anglais</b> : catégorie Cocktails, « Modifier le nom et la recette », remplir « Ingrédients en anglais ». Laissée vide, la carte anglaise affiche la recette en français.</li>
+        <li><b>Changer les horaires</b> : onglet Infos, cocher les jours d'ouverture et régler les heures (une fermeture après minuit, comme 18h00 – 01h00, est comprise), puis « Enregistrer les infos ». L'accueil affiche alors « Ouvert » ou « Fermé » tout seul.</li>
+        <li><b>Annoncer une fermeture exceptionnelle</b> : onglet Infos, « Message spécial ». L'effacer ensuite pour le retirer.</li>
+        <li><b>Changer le téléphone ou le WhatsApp</b> : onglet Infos, rubrique Contact. Ils font marcher les boutons « Appeler » et « Réserver une table » de l'accueil.</li>
+        <li><b>Mettre un cocktail ou un happy hour en avant</b> : onglet Infos, rubrique À la une. Laisser vide pour ne rien afficher.</li>
+        <li><b>Ajouter une soirée</b> : onglet Soirées, « + Ajouter une soirée », remplir la date, l'heure, le titre et la description, puis « Enregistrer l'agenda ». Les soirées passées disparaissent seules.</li>
+        <li><b>Mettre une affiche</b> : onglet Soirées, « + Ajouter une affiche », vérifier la date « Afficher jusqu'au », puis « Enregistrer les affiches ». On peut en mettre plusieurs : sur l'accueil, elles défilent au doigt. La flèche ↑ change l'ordre, la poubelle en retire une.</li>
+        <li><b>Changer le wifi</b> : onglet Wifi, saisir le nouveau nom et mot de passe, « Enregistrer », puis réimprimer les chevalets. L'ancien QR code ne marchera plus.</li>
+        <li><b>Imprimer les chevalets</b> : onglet Wifi, « Imprimer » ou « Télécharger PDF ».</li>
+      </ol>
+      <p>Pour mettre cet espace sur l'écran d'accueil du téléphone : l'ouvrir dans le navigateur, puis Partager → « Sur l'écran d'accueil ».</p>
+
+      <h3>Les comptes</h3>
+      <ul>
+        <li><b>Espace gérant</b> (cette page) : prix, cocktails, photos, horaires, soirées, affiches, wifi. Tous les jours.</li>
+        <li><b>Gmail du bar</b> (<a href="https://mail.google.com" target="_blank" rel="noopener">mail.google.com</a>) : reçoit les mails de tous les services et récupère les mots de passe.</li>
+        <li><b>Supabase</b> (<a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a>) : stocke la carte et les photos, projet « le-perroquet ». Si la carte ne s'affiche plus, ou pour une sauvegarde.</li>
+        <li><b>Netlify</b> (<a href="https://app.netlify.com" target="_blank" rel="noopener">app.netlify.com</a>) : met le site en ligne, projet « site-internet-ctu9 ». Rarement.</li>
+        <li><b>GitHub</b> (<a href="https://github.com/perroquetyb/Site-internet" target="_blank" rel="noopener">github.com</a>, compte perroquetyb) : garde le code du site. Seulement pour faire changer le site.</li>
+        <li><b>OVHcloud</b> (<a href="https://www.ovh.com/manager/" target="_blank" rel="noopener">ovh.com/manager</a>) : l'adresse leperroquet-macon.fr, payée jusqu'en novembre 2029.</li>
+      </ul>
+      <p>Les mots de passe ne sont écrits nulle part : le gérant les choisit et les garde lui-même.</p>
+
+      <h3>Sécurité</h3>
+      <ul>
+        <li>Activer la validation en deux étapes sur le Gmail du bar : c'est le compte qui protège tous les autres. Puis sur GitHub et OVHcloud.</li>
+        <li>Pour cet espace, un mot de passe de plus de 12 caractères, utilisé nulle part ailleurs.</li>
+        <li>Garder les mots de passe dans un gestionnaire (celui de Chrome ou de l'iPhone suffit), jamais sur papier au comptoir.</li>
+        <li>Ne jamais donner : les mots de passe, le mot de passe de la base Supabase, ni la clé « secret » de Supabase.</li>
+        <li>Johnny Germain garde pour l'instant un compte gérant avec les mêmes droits, pour aider. Pour le retirer : Supabase → Authentication → Users → supprimer son compte, et GitHub → Site-internet → Settings → Collaborators → retirer Creole973.</li>
+      </ul>
+
+      <h3>En cas de problème</h3>
+      <ul>
+        <li><b>« Impossible de charger la carte »</b> : Supabase met en pause un projet gratuit resté 7 jours sans visite. Se connecter à Supabase, ouvrir le projet le-perroquet, cliquer sur « Restore project ».</li>
+        <li><b>Mot de passe de cet espace oublié</b> : Supabase → Authentication → Users → la ligne du compte → « Send password recovery ». Le lien arrive sur le Gmail du bar.</li>
+        <li><b>Mail d'OVH sur le renouvellement</b> : le domaine est payé jusqu'en novembre 2029, puis environ 9,35 € TTC par an. Sans renouvellement, le site et les QR codes cessent de marcher.</li>
+        <li><b>Mail de Netlify sur les crédits</b> : 300 crédits gratuits par mois. Les changements faits ici n'en consomment pas ; seules les modifications du code du site en consomment.</li>
+        <li><b>Autre souci</b> : contacter Johnny Germain.</li>
+      </ul>
+      <p>Pour garder une copie de la carte : Supabase → Table Editor → produits, puis cocktails → « Export to CSV », une fois par mois.</p>
+    </section>
+
     <section id="panel-wifi" hidden>
       <h2>WIFI DU BAR</h2>
       <div class="field"><label for="ssid">Nom du réseau (SSID)</label><input class="inp" id="ssid" type="text" autocomplete="off"></div>
@@ -137,9 +192,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=6"></script>
-<script src="js/api.js?v=6"></script>
+<script src="js/demo-data.js?v=7"></script>
+<script src="js/api.js?v=7"></script>
 <script src="js/qr.js"></script>
-<script src="js/admin.js?v=6"></script>
+<script src="js/admin.js?v=7"></script>
 </body>
 </html>

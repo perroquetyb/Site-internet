@@ -231,6 +231,13 @@ button, input, select { font: inherit; }
 .cats { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
 .cat { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .4); background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; }
 .cat.on { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 700; }
+.aide { line-height: 1.55; font-size: 15px; }
+.aide h3 { margin: 24px 0 8px; font-family: var(--serif); font-size: 15px; letter-spacing: .06em; color: var(--gold); }
+.aide p { margin: 0 0 10px; color: var(--muted); }
+.aide ol, .aide ul { margin: 0 0 12px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.aide b { color: var(--text); }
+.aide a { color: var(--gold); }
+.admin-head .btn.on { border-color: var(--gold); color: var(--gold); }
 .admin h2 { margin: 26px 0 4px; font-family: var(--serif); font-size: 17px; letter-spacing: .1em; color: var(--gold2); }
 .grid-head, .line { display: grid; grid-template-columns: minmax(0, 1fr) 84px 44px 44px; gap: 8px; align-items: center; }
 .grid-head { font-size: 12px; color: var(--dim); padding-bottom: 6px; }
