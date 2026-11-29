@@ -63,6 +63,14 @@
     $('horaires').hidden = false;
   }
 
+  // Affiche du mois (masquée après sa date de fin)
+  if (infos.affiche && (!infos.affiche_fin || infos.affiche_fin >= Api.today())) {
+    $('affiche').href = infos.affiche;
+    $('affiche').querySelector('img').src = infos.affiche;
+    $('affiche').hidden = false;
+    $('agenda').hidden = false;
+  }
+
   // Agenda
   if (events.length) {
     const loc = lang === 'en' ? 'en-GB' : 'fr-FR';

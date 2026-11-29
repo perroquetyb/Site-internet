@@ -280,7 +280,52 @@
     $('i-happy').value = i.happy_hour || '';
     $('i-happy-en').value = i.happy_hour_en || '';
     fillMoment();
+    showAffiche(i.affiche || '', i.affiche_fin || '');
   }
+
+  // ---------- Affiche du mois ----------
+  const aff = { url: '' };
+  function showAffiche(url, fin) {
+    aff.url = url;
+    $('affiche-img').hidden = !url;
+    if (url) $('affiche-img').src = url;
+    $('affiche-del').hidden = !url;
+    if (fin !== undefined) $('affiche-fin').value = fin;
+  }
+  $('affiche-pick').addEventListener('click', () => $('affiche-file').click());
+  $('affiche-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    note('affiche-status', 'Envoi de l\'affiche…', 'ok');
+    try {
+      showAffiche(await Api.uploadPhoto(f, 1800));
+      if (!$('affiche-fin').value) {
+        // Par défaut : jusqu'à la dernière soirée prévue, sinon jusqu'à la fin du mois.
+        const lastEv = ev.rows.map((r) => r.jour).filter(Boolean).sort().pop();
+        const d = new Date(Api.today() + 'T12:00:00');
+        const endMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0, 12).toISOString().slice(0, 10);
+        $('affiche-fin').value = lastEv && lastEv >= Api.today() ? lastEv : endMonth;
+      }
+      note('affiche-status', 'Affiche prête : appuyez sur « Enregistrer l\'affiche ».', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('affiche-status', "L'envoi a échoué : " + (err.message || err), 'err');
+    }
+  });
+  $('affiche-del').addEventListener('click', () => {
+    showAffiche('', '');
+    note('affiche-status', 'Affiche retirée : appuyez sur « Enregistrer l\'affiche ».', 'ok');
+  });
+  $('save-affiche').addEventListener('click', async () => {
+    try {
+      await Api.saveInfos({ affiche: aff.url, affiche_fin: aff.url ? $('affiche-fin').value : '' });
+      note('affiche-status', aff.url ? 'Affiche enregistrée : elle est sur le site.' : 'Affiche retirée du site.', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('affiche-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+    }
+  });
   function note(id, msg, kind) { const n = $(id); n.hidden = false; n.className = 'note ' + kind; n.textContent = msg; }
   const badNum = (x) => x && /\D/.test(x.replace(/[\s.\-()]/g, '').replace(/^\+/, ''));
   $('save-infos').addEventListener('click', async () => {

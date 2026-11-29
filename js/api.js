@@ -108,12 +108,11 @@ window.Api = (() => {
   }
 
   // Réduit la photo (1200 px max, JPEG) avant envoi.
-  function compress(file) {
+  function compress(file, max = 1200) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
-        const max = 1200;
         const k = Math.min(1, max / Math.max(img.width, img.height));
         const cv = document.createElement('canvas');
         cv.width = Math.round(img.width * k);
@@ -127,8 +126,8 @@ window.Api = (() => {
     });
   }
 
-  async function uploadPhoto(file) {
-    const blob = await compress(file);
+  async function uploadPhoto(file, max) {
+    const blob = await compress(file, max);
     if (!live) {
       return new Promise((resolve) => {
         const fr = new FileReader();

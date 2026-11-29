@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div class="page">
@@ -78,6 +78,18 @@
     </section>
 
     <section id="panel-soirees" hidden>
+      <h2>AFFICHE DU MOIS</h2>
+      <p class="hint">Affichée sur l'accueil, au-dessus des soirées. Elle disparaît seule après la date choisie.</p>
+      <img id="affiche-img" class="affiche-prev" alt="Affiche actuelle" hidden>
+      <div class="duo">
+        <button class="btn" type="button" id="affiche-pick">Choisir l'affiche</button>
+        <button class="btn" type="button" id="affiche-del" hidden>Retirer l'affiche</button>
+      </div>
+      <div class="field"><label for="affiche-fin">Afficher jusqu'au</label><input class="inp" type="date" id="affiche-fin"></div>
+      <button class="btn gold" id="save-affiche" style="width:100%;min-height:52px;font-size:16px">Enregistrer l'affiche</button>
+      <div class="note" id="affiche-status" role="status" hidden></div>
+      <input type="file" id="affiche-file" accept="image/jpeg,image/png,image/webp" hidden>
+
       <h2>SOIRÉES À VENIR</h2>
       <p class="hint">Les soirées passées disparaissent toutes seules du site.</p>
       <div id="events"></div>
@@ -129,9 +141,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=4"></script>
-<script src="js/api.js?v=4"></script>
+<script src="js/demo-data.js?v=5"></script>
+<script src="js/api.js?v=5"></script>
 <script src="js/qr.js"></script>
-<script src="js/admin.js?v=4"></script>
+<script src="js/admin.js?v=5"></script>
 </body>
 </html>
