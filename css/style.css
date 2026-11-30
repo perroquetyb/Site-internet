@@ -416,6 +416,32 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .avis-carte figcaption { font-size: 13px; color: var(--dim); }
 .avis .duo .btn { min-height: 48px; }
 @media (min-width: 768px) { .avis-liste { flex-direction: row; } .avis-carte { flex: 1; } }
+/* Bloc « Ils en parlent » : projecteurs qui balaient + contour doré qui s'illumine */
+@property --avis-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.avis-scene { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 14px; padding: 22px 18px 20px; margin: 10px 0; border-radius: 22px;
+  animation: avis-respire 3.2s ease-in-out infinite; }
+.avis-scene h2 { margin: 0; text-align: center; font-family: var(--serif); font-size: 16px; letter-spacing: .14em; color: var(--gold2); }
+.avis-scene .avis { margin-top: 0; }
+.avis-scene::before { content: ''; position: absolute; inset: -3px; border-radius: 25px; z-index: -2;
+  background: conic-gradient(from var(--avis-ang), rgba(232,196,126,.25) 0deg, #fff4cf 30deg, #e8c47e 60deg, rgba(232,196,126,.25) 110deg, rgba(232,196,126,.25) 180deg, #fff4cf 210deg, #e8c47e 240deg, rgba(232,196,126,.25) 290deg);
+  filter: drop-shadow(0 0 6px rgba(255,228,160,.9)); animation: avis-tourne 4s linear infinite; }
+.avis-scene::after { content: ''; position: absolute; inset: 0; border-radius: 22px; z-index: -1;
+  background: radial-gradient(120% 80% at 50% 0%, #3a2416 0%, #1f140e 70%); }
+.avis-spots { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; pointer-events: none; z-index: 0; }
+.avis-spots .spot { position: absolute; top: -40px; width: 200px; height: 560px; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255,236,185,.85) 0%, rgba(255,231,170,.32) 35%, rgba(255,231,170,0) 80%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(6px); mix-blend-mode: screen; }
+.avis-spots .spot.g { left: -30px; animation: avis-balaie-g 6s ease-in-out infinite; }
+.avis-spots .spot.d { right: -30px; animation: avis-balaie-d 6s ease-in-out infinite; }
+.avis-spots .lampe { position: absolute; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 14px 6px rgba(255,231,170,.7); }
+.avis-spots .lampe.g { left: 63px; }
+.avis-spots .lampe.d { right: 63px; }
+.avis-scene > :not(.avis-spots) { position: relative; z-index: 1; }
+@keyframes avis-tourne { to { --avis-ang: 360deg; } }
+@keyframes avis-respire { 0%, 100% { box-shadow: 0 0 16px rgba(232,196,126,.2); } 50% { box-shadow: 0 0 40px rgba(255,220,140,.55), 0 0 90px rgba(232,196,126,.25); } }
+@keyframes avis-balaie-g { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(18deg); } }
+@keyframes avis-balaie-d { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-18deg); } }
+@media (prefers-reduced-motion: reduce) { .avis-scene, .avis-scene::before, .avis-spots .spot { animation: none !important; } }
 .resa-mails { display: block; font-size: 13px; color: var(--dim); margin: -2px 0 6px; line-height: 1.4; }
 details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); margin-top: 4px; }
 .tab.alert { color: var(--gold); font-weight: 700; }
