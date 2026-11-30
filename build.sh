@@ -4,4 +4,4 @@
 set -e
 rm -rf public
 mkdir -p public
-cp -r *.html robots.txt sitemap.xml sw.js _headers css js img public/
+cp -r *.html robots.txt sitemap.xml sw.js manifest.webmanifest _headers css js img public/

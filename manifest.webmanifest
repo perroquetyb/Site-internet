@@ -1,0 +1,22 @@
+{
+  "name": "Le Perroquet – Cocktail bar Mâcon",
+  "short_name": "Le Perroquet",
+  "description": "La carte, les soirées et les réservations du Perroquet, cocktail bar à Mâcon.",
+  "lang": "fr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f140e",
+  "theme_color": "#1f140e",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "La carte", "url": "/boissons", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Les soirées", "url": "/soirees", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

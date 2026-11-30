@@ -317,6 +317,39 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 
 /* Accueil : infos pratiques */
 .lang { display: flex; gap: 6px; align-self: flex-end; margin: -24px 0 -12px; }
+/* Barre du haut de l'accueil : Installer à gauche, FR/EN à droite */
+.barre-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; align-self: stretch; width: 100%; margin: -24px 0 -12px; }
+.barre-haut .lang { margin: 0 0 0 auto; align-self: auto; }
+.installer { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px 0 6px; border-radius: 999px;
+  border: 1px solid rgba(217, 180, 108, .55); background: linear-gradient(135deg, rgba(232, 196, 126, .18), rgba(232, 196, 126, .05)); color: var(--gold);
+  font-size: 13px; font-weight: 700; letter-spacing: .03em; cursor: pointer; animation: inst-halo 2.4s ease-in-out infinite; }
+.installer[hidden] { display: none; }
+.installer .ico { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--bg); display: flex; align-items: center; justify-content: center; }
+.installer .ico svg { animation: inst-fleche 1.6s ease-in-out infinite; }
+.installer::before { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255, 240, 200, .55), transparent); transform: skewX(-20deg); animation: inst-reflet 3.2s ease-in-out infinite; }
+.installer:hover, .installer:focus-visible { background: var(--gold); color: var(--bg); }
+.installer:hover .ico, .installer:focus-visible .ico { background: var(--bg); color: var(--gold); }
+@keyframes inst-halo { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 196, 126, .55); } 60% { box-shadow: 0 0 0 9px rgba(232, 196, 126, 0); } }
+@keyframes inst-reflet { 0%, 45% { left: -60%; } 100% { left: 130%; } }
+@keyframes inst-fleche { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(2.5px); } }
+/* Guide d'installation */
+.feuille { position: fixed; inset: 0; z-index: 80; background: rgba(10, 6, 4, .82); display: flex; align-items: flex-end; justify-content: center; }
+.feuille[hidden] { display: none; }
+.feuille-boite { width: 100%; max-width: 480px; background: var(--bg2); border-radius: 20px 20px 0 0; padding: 20px 18px 26px; animation: feuille-monte .3s ease-out; }
+@keyframes feuille-monte { from { transform: translateY(40px); opacity: 0; } }
+.feuille-tete { display: flex; align-items: center; gap: 12px; }
+.feuille-tete img { width: 52px; height: 52px; border-radius: 12px; border: 1px solid rgba(217, 180, 108, .35); }
+.feuille-tete b { display: block; font-family: var(--serif); color: var(--gold); letter-spacing: .06em; font-size: 16px; }
+.feuille-tete span { font-size: 13px; color: var(--dim); }
+.feuille-x { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 28px; cursor: pointer; min-width: 44px; min-height: 44px; }
+.etapes { list-style: none; margin: 18px 0 6px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.etapes li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(217, 180, 108, .07); border: 1px solid rgba(217, 180, 108, .2); font-size: 15px; line-height: 1.4; }
+.etapes .n { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--gold); color: var(--bg); font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: var(--serif); }
+.etapes .pict { width: 34px; height: 34px; flex: none; border-radius: 8px; background: #fff; color: #1a73e8; display: flex; align-items: center; justify-content: center; }
+.fleche { text-align: center; color: var(--gold); font-size: 13px; margin-top: 10px; animation: inst-rebond 1.2s ease-in-out infinite; }
+@keyframes inst-rebond { 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .installer, .installer::before, .installer .ico svg, .fleche, .feuille-boite { animation: none !important; } }
 .lang button { min-width: 44px; min-height: 36px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .4); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
 .lang button.on { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 700; }
 .banner { width: 100%; padding: 12px 16px; border-radius: 10px; background: rgba(232, 196, 126, .14); border: 1px solid rgba(232, 196, 126, .5); color: var(--text); text-align: center; font-size: 15px; line-height: 1.45; white-space: pre-line; }
