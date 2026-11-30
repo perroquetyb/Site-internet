@@ -413,7 +413,12 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .avis-carte { margin: 0; padding: 14px 16px; border: 1px solid rgba(217, 180, 108, .3); border-radius: 14px; background: rgba(217, 180, 108, .06); }
 .avis-carte .avis-et { font-size: 14px; }
 .avis-carte blockquote { margin: 6px 0 8px; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
-.avis-carte figcaption { font-size: 13px; color: var(--dim); }
+.avis-auteur { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; }
+.avis-auteur b { font-size: 14px; color: var(--text); }
+.avis-pp { width: 36px; height: 36px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #f6dca0, #c99a4c 70%); color: #1f140e; font-family: var(--serif); font-weight: 700; font-size: 16px;
+  border: 1.5px solid var(--gold); box-shadow: 0 0 10px rgba(232, 196, 126, .35); }
+.avis-carte blockquote { margin-top: 8px; }
 .avis .duo .btn { min-height: 48px; }
 @media (min-width: 768px) { .avis-liste { flex-direction: row; } .avis-carte { flex: 1; } }
 /* Bloc « Ils en parlent » : projecteurs qui balaient + contour doré qui s'illumine */

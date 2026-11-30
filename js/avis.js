@@ -10,6 +10,9 @@ window.Avis = (() => {
     return '★★★★★'.slice(0, k) + '☆☆☆☆☆'.slice(0, 5 - k);
   };
 
+  // Première lettre du prénom, en majuscule (pastille dorée à la place d'une photo).
+  const initiale = (nom) => (String(nom).trim().match(/\p{L}/u) || ['?'])[0].toLocaleUpperCase('fr');
+
   function lire(infos) {
     let a = [];
     try { a = JSON.parse((infos && infos.avis) || '[]') || []; } catch (e) { a = []; }
@@ -35,8 +38,8 @@ window.Avis = (() => {
         const txt = (lang === 'en' && a.texte_en) || a.texte;
         return `<figure class="avis-carte">
           <div class="avis-et" aria-label="${esc(String(a.note || 5))} / 5">${etoiles(a.note || 5)}</div>
-          <blockquote>« ${esc(txt)} »</blockquote>
-          ${a.nom ? `<figcaption>${esc(a.nom)}</figcaption>` : ''}</figure>`;
+          ${a.nom ? `<figcaption class="avis-auteur"><span class="avis-pp" aria-hidden="true">${esc(initiale(a.nom))}</span><b>${esc(a.nom)}</b></figcaption>` : ''}
+          <blockquote>« ${esc(txt)} »</blockquote></figure>`;
       }).join('') + '</div>';
     }
     if (PLACE) {
