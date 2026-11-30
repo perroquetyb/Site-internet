@@ -95,6 +95,8 @@ window.I18N = (() => {
     'sur Google': 'on Google',
     'Laisser un avis': 'Leave a review',
     'Voir tous les avis': 'See all reviews',
+    'Lire la suite': 'Read more',
+    "Lire l'avis en entier sur Google": 'Read the full review on Google',
     'Photos': 'Photos',
     'Photo précédente': 'Previous photo',
     'Photo suivante': 'Next photo',

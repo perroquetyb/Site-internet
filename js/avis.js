@@ -34,12 +34,14 @@ window.Avis = (() => {
         <span>${nb ? `${nb} ${t('avis Google')}` : t('sur Google')}</span></a>`;
     }
     if (avis.length) {
-      h += '<div class="avis-liste">' + avis.slice(0, 4).map((a) => {
+      h += '<div class="avis-liste">' + avis.slice(0, 2).map((a) => {
         const txt = (lang === 'en' && a.texte_en) || a.texte;
-        return `<figure class="avis-carte">
+        const lien = lienAvis();
+        return `<${lien ? `a href="${esc(lien)}" target="_blank" rel="noopener" aria-label="${esc(t('Lire l\'avis en entier sur Google'))}"` : 'figure'} class="avis-carte">
           <div class="avis-et" aria-label="${esc(String(a.note || 5))} / 5">${etoiles(a.note || 5)}</div>
           ${a.nom ? `<figcaption class="avis-auteur"><span class="avis-pp" aria-hidden="true">${esc(initiale(a.nom))}</span><b>${esc(a.nom)}</b></figcaption>` : ''}
-          <blockquote>« ${esc(txt)} »</blockquote></figure>`;
+          <blockquote>« ${esc(txt)} »</blockquote>
+          ${lien ? `<span class="avis-lire">${esc(t('Lire la suite'))} →</span></a>` : '</figure>'}`;
       }).join('') + '</div>';
     }
     if (PLACE) {

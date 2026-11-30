@@ -418,9 +418,30 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .avis-pp { width: 36px; height: 36px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 35% 30%, #f6dca0, #c99a4c 70%); color: #1f140e; font-family: var(--serif); font-weight: 700; font-size: 16px;
   border: 1.5px solid var(--gold); box-shadow: 0 0 10px rgba(232, 196, 126, .35); }
-.avis-carte blockquote { margin-top: 8px; white-space: pre-line; }
+.avis-carte blockquote { margin-top: 8px; white-space: pre-line;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+a.avis-carte { display: block; text-decoration: none; color: inherit; transition: border-color .2s, background .2s; }
+a.avis-carte:hover, a.avis-carte:focus-visible { border-color: var(--gold); background: rgba(217, 180, 108, .12); }
+.avis-lire { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: .02em; }
 .avis .duo .btn { min-height: 48px; }
-@media (min-width: 768px) { .avis-liste { display: grid; grid-template-columns: 1fr 1fr; } }
+/* Deux avis côte à côte, même sur téléphone */
+.avis-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) {
+  section.avis-scene { padding: 20px 12px 16px; }
+  .avis .duo .btn { font-size: 14px; padding: 0 8px; }
+  .avis-liste { gap: 8px; }
+  .avis-carte { padding: 12px 10px; border-radius: 12px; }
+  .avis-carte .avis-et { font-size: 12px; letter-spacing: 1px; }
+  .avis-auteur { gap: 7px; }
+  .avis-pp { width: 28px; height: 28px; font-size: 13px; }
+  .avis-auteur b { font-size: 13px; }
+  .avis-carte blockquote { font-size: 13px; line-height: 1.45; }
+}
+@media (max-width: 340px) {
+  .avis-carte { padding: 10px 8px; }
+  .avis-carte blockquote { font-size: 12px; }
+  .avis-auteur b { font-size: 12px; }
+}
 /* Bloc « Ils en parlent » : projecteurs qui balaient + contour doré qui s'illumine */
 @property --avis-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .avis-scene { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 14px; padding: 22px 18px 20px; margin: 10px 0; border-radius: 22px;
