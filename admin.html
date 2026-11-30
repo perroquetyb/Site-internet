@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=48">
+<link rel="stylesheet" href="css/style.css?v=49">
 </head>
 <body>
 <div class="page">
@@ -133,11 +133,27 @@
       <div class="note" id="affiche-status" role="status" hidden></div>
       <input type="file" id="affiche-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
 
-      <h2>SOIRÉES À VENIR</h2>
-      <p class="hint">Les soirées passées disparaissent toutes seules du site.</p>
-      <div id="events"></div>
-      <button class="add" id="add-event">+ Ajouter une soirée</button>
-      <button class="btn gold" id="save-events" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer l'agenda</button>
+      <h2>LE PROGRAMME DU MOIS</h2>
+      <p class="hint">Choisissez la soirée et le mois : toutes ses dates s'affichent. Choisissez un thème pour chaque date (ou écrivez-le). Tout reste modifiable à tout moment. Les soirées passées disparaissent toutes seules du site.</p>
+      <div class="pg-rang">
+        <div class="field"><label for="pg-serie">Soirée</label><select class="inp" id="pg-serie"></select></div>
+        <div class="field"><label for="pg-mois">Mois</label><select class="inp" id="pg-mois"></select></div>
+      </div>
+      <div class="pg-nouvelle" id="pg-form" hidden>
+        <div class="field"><label for="pg-nom">Nom de la soirée</label><input class="inp" id="pg-nom" placeholder="Ex. : Les Samedis Salsa" maxlength="60" autocomplete="off"></div>
+        <div class="pg-rang">
+          <div class="field"><label for="pg-jour">Jour de la semaine</label><select class="inp" id="pg-jour">
+            <option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></div>
+          <div class="field"><label for="pg-heure">Heure</label><input class="inp" type="time" id="pg-heure" value="21:00"></div>
+        </div>
+        <div class="field"><label for="pg-desc">Description</label><textarea class="inp" id="pg-desc" rows="2" placeholder="Ex. : Cours de salsa puis soirée dansante."></textarea></div>
+        <button class="btn gold" type="button" id="pg-form-ok" style="width:100%;min-height:46px;margin-top:12px">Créer cette soirée</button>
+        <button class="pg-lien" type="button" id="pg-form-annuler">Annuler</button>
+      </div>
+      <div class="pg-resume" id="pg-resume"></div>
+      <div class="pg-dates" id="events"></div>
+      <button class="add" type="button" id="pg-ajouter">+ Ajouter une date (exceptionnelle)</button>
+      <button class="btn gold" id="save-events" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer le programme</button>
       <div class="note" id="events-status" role="status" hidden></div>
     </section>
 
@@ -334,10 +350,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=4"></script>
-<script src="js/demo-data.js?v=48"></script>
-<script src="js/api.js?v=48"></script>
-<script src="js/qr.js?v=48"></script>
-<script src="js/stats.js?v=48"></script>
-<script src="js/admin.js?v=48"></script>
+<script src="js/demo-data.js?v=49"></script>
+<script src="js/api.js?v=49"></script>
+<script src="js/qr.js?v=49"></script>
+<script src="js/stats.js?v=49"></script>
+<script src="js/admin.js?v=49"></script>
 </body>
 </html>

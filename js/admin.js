@@ -661,67 +661,233 @@
     }
   });
 
-  // ---------- Agenda des soirées ----------
+  // ---------- Programme des soirées ----------
+  // Une « soirée » (série) = nom + jour de la semaine + heure + description + liste de thèmes (infos.soirees_series).
+  // Chaque date du site est une ligne de la table evenements, titrée « Nom · Thème ».
   const ev = { rows: [], del: [] };
-  function renderEvents() {
-    $('events').innerHTML = ev.rows.length ? ev.rows.map((e) => `<div class="evt" data-eid="${esc(e.id)}">
-        <div class="evt-top">
-          <label class="sr-only" for="ej-${e.id}">Date</label><input class="inp" type="date" id="ej-${e.id}" data-e="jour" value="${esc(e.jour)}">
-          <label class="sr-only" for="eh-${e.id}">Heure</label><input class="inp" type="time" id="eh-${e.id}" data-e="heure" value="${esc(e.heure)}">
-          <button class="icon-btn" data-edel aria-label="Supprimer la soirée ${esc(e.titre)}">${TRASH}</button>
-        </div>
-        <label class="sr-only" for="et-${e.id}">Titre</label><input class="inp" id="et-${e.id}" data-e="titre" value="${esc(e.titre)}" placeholder="Titre (ex. : Les Jeudis Tropicaux)">
-        <label class="sr-only" for="ed-${e.id}">Description</label><textarea class="inp" id="ed-${e.id}" data-e="description" placeholder="Description (facultatif)">${esc(e.description)}</textarea>
-        <details class="en-box"${e.titre_en ? '' : ''}><summary>En anglais (rempli automatiquement)</summary>
-          <label class="sr-only" for="ete-${e.id}">Titre en anglais</label><input class="inp" id="ete-${e.id}" data-e="titre_en" value="${esc(e.titre_en || '')}" placeholder="Traduit automatiquement à l'enregistrement">
-          <label class="sr-only" for="ede-${e.id}">Description en anglais</label><textarea class="inp" id="ede-${e.id}" data-e="description_en" placeholder="Traduite automatiquement à l'enregistrement">${esc(e.description_en || '')}</textarea>
-        </details>
-      </div>`).join('') : '<p style="color:var(--dim)">Aucune soirée prévue.</p>';
+  const pg = { series: [], serie: '', mois: '', lignes: [], suppr: [], edition: false };
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const MOIS_PG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const isoJ = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const jourSem = (j) => new Date(j + 'T12:00:00').getDay();
+  const libJ = (j) => { const d = new Date(j + 'T12:00:00'); return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS_PG[d.getMonth()]}`; };
+  const coupe = (t) => { t = String(t || ''); const k = t.indexOf(' · '); return k > 0 ? { nom: t.slice(0, k), theme: t.slice(k + 3) } : { nom: t, theme: '' }; };
+  const serieCourante = () => pg.series.find((x) => x.nom === pg.serie);
+
+  function chargerSeries() {
+    let base = [];
+    try { base = JSON.parse(infosCache.soirees_series || '[]'); } catch { base = []; }
+    pg.series = Array.isArray(base) ? base.filter((x) => x && x.nom).map((x) => ({ nom: x.nom, jour: Number(x.jour) || 0, heure: x.heure || '21:00', desc: x.desc || '', themes: Array.isArray(x.themes) ? x.themes : [] })) : [];
+    ev.rows.forEach((r) => {
+      const c = coupe(r.titre);
+      if (!c.nom) return;
+      let S = pg.series.find((x) => x.nom === c.nom);
+      if (!S) { S = { nom: c.nom, jour: jourSem(r.jour), heure: r.heure || '21:00', desc: r.description || '', themes: [] }; pg.series.push(S); }
+      if (c.theme && !S.themes.includes(c.theme)) S.themes.push(c.theme);
+    });
+    // Les samedis sont toujours proposés (heure et description modifiables).
+    if (!pg.series.some((x) => x.nom === 'Les Samedis')) pg.series.push({ nom: 'Les Samedis', jour: 6, heure: '21:00', desc: '', themes: [] });
+    // Ordre de la semaine : lundi → dimanche (jeudis, vendredis, samedis…).
+    pg.series.sort((a, b) => ((a.jour + 6) % 7) - ((b.jour + 6) % 7));
   }
-  $('events').addEventListener('input', (e) => {
-    const f = e.target.dataset.e, host = e.target.closest('[data-eid]');
-    if (!f || !host) return;
-    const row = ev.rows.find((r) => r.id === host.dataset.eid);
-    if (row) row[f] = e.target.value;
-  });
+  function remplirSeries() {
+    if (!pg.series.some((x) => x.nom === pg.serie)) pg.serie = pg.series.length ? pg.series[0].nom : '+';
+    $('pg-serie').innerHTML = pg.series.map((x) => `<option value="${esc(x.nom)}">${esc(x.nom)}</option>`).join('') + '<option value="+">＋ Nouvelle soirée…</option>';
+    $('pg-serie').value = pg.serie;
+  }
+  function remplirMois() {
+    const t = new Date(Api.today() + 'T12:00:00');
+    let opts = '';
+    for (let k = 0; k < 7; k++) {
+      const d = new Date(t.getFullYear(), t.getMonth() + k, 1), v = isoJ(d).slice(0, 7);
+      opts += `<option value="${v}">${MOIS_PG[d.getMonth()].replace(/^./, (c) => c.toUpperCase())} ${d.getFullYear()}</option>`;
+    }
+    $('pg-mois').innerHTML = opts;
+    if (!pg.mois) {
+      const S = serieCourante(), proch = S && ev.rows.find((r) => coupe(r.titre).nom === S.nom);
+      // Sinon : le mois du prochain jour de cette soirée (ex. plus de samedi ce mois-ci → mois suivant).
+      const suiv = S ? new Date(t.getFullYear(), t.getMonth(), t.getDate() + ((S.jour - t.getDay() + 7) % 7)) : t;
+      pg.mois = proch ? proch.jour.slice(0, 7) : isoJ(suiv).slice(0, 7);
+    }
+    if (![...$('pg-mois').options].some((o) => o.value === pg.mois)) pg.mois = $('pg-mois').options[0].value;
+    $('pg-mois').value = pg.mois;
+  }
+  function charger() {
+    const S = serieCourante();
+    pg.lignes = []; pg.suppr = [];
+    afficherForm(pg.serie === '+' ? 'nouvelle' : null);
+    if (!S) { $('events').innerHTML = ''; $('pg-resume').innerHTML = ''; majBouton(); return; }
+    $('pg-resume').innerHTML = `<span>Chaque <b>${esc(JOURS[S.jour])}</b> à <b>${esc(String(S.heure).replace(':', 'h'))}</b></span><button type="button" class="pg-modif" id="pg-modif">✏️ Modifier le nom, le jour, l'heure ou la description</button>`;
+    const [a, m] = pg.mois.split('-').map(Number), auj = Api.today();
+    const deja = ev.rows.filter((r) => coupe(r.titre).nom === S.nom && r.jour.slice(0, 7) === pg.mois);
+    for (let d = 1; d <= new Date(a, m, 0).getDate(); d++) {
+      const j = isoJ(new Date(a, m - 1, d));
+      if (j < auj || jourSem(j) !== S.jour) continue;
+      const r = deja.find((x) => x.jour === j);
+      pg.lignes.push(r ? { date: j, theme: coupe(r.titre).theme, actif: true, id: r.id, modif: false } : { date: j, theme: '', actif: !deja.length, id: null, modif: !deja.length });
+    }
+    deja.filter((r) => !pg.lignes.some((l) => l.id === r.id)).forEach((r) => pg.lignes.push({ date: r.jour, theme: coupe(r.titre).theme, actif: true, id: r.id, modif: false, exc: true }));
+    pg.lignes.sort((x, y) => x.date.localeCompare(y.date));
+    renderEvents();
+  }
+  function majBouton() {
+    const n = pg.lignes.filter((l) => l.actif).length;
+    $('save-events').textContent = pg.serie === '+' ? 'Enregistrer le programme' : `Enregistrer le programme (${n} soirée${n > 1 ? 's' : ''})`;
+    $('save-events').disabled = pg.serie === '+';
+    $('pg-ajouter').hidden = pg.serie === '+';
+  }
+  function renderEvents() {
+    const S = serieCourante();
+    if (!S) { majBouton(); return; }
+    $('events').innerHTML = pg.lignes.map((l, i) => {
+      const connu = !l.theme || S.themes.includes(l.theme);
+      const etiq = l.id && !l.modif && l.actif ? '<span class="pg-etiq ok">en ligne</span>' : (l.modif || (l.id && !l.actif)) ? '<span class="pg-etiq mod">à enregistrer</span>' : '';
+      return `<div class="pg-ligne${l.actif ? '' : ' off'}${l.exc || !l.id && l.ajout ? ' nouv' : ''}" data-i="${i}">
+        <div class="pg-haut"><span class="pg-jour">${esc(libJ(l.date))}${etiq}</span>
+          <span class="pg-etat">${l.actif ? 'Soirée' : 'Pas de soirée'}<button type="button" class="pg-sw" data-sw role="switch" aria-checked="${l.actif}" aria-label="Soirée le ${esc(libJ(l.date))}"></button></span></div>
+        <div class="pg-date"><label for="pg-d${i}">Changer la date :</label><input type="date" id="pg-d${i}" value="${esc(l.date)}" min="${Api.today()}" data-date></div>
+        <div class="pg-theme">
+          <label class="sr-only" for="pg-t${i}">Thème</label>
+          <select class="inp" id="pg-t${i}" data-theme${l.actif ? '' : ' disabled'}>
+            <option value="">— Sans thème —</option>
+            ${S.themes.map((t) => `<option${t === l.theme ? ' selected' : ''}>${esc(t)}</option>`).join('')}
+            ${!connu ? `<option selected>${esc(l.theme)}</option>` : ''}
+            <option value="__libre">✏️ Écrire un autre thème…</option>
+          </select>
+          <input class="inp pg-libre" data-libre placeholder="Écrivez le thème puis validez" maxlength="60" hidden>
+        </div>
+        ${l.exc || l.ajout ? '<button type="button" class="pg-suppr" data-suppr>Supprimer cette date</button>' : ''}
+      </div>`;
+    }).join('') || '<p style="color:var(--dim)">Plus aucune date ce mois-ci : choisissez un autre mois ou ajoutez une date.</p>';
+    majBouton();
+  }
+  function afficherForm(mode) {
+    $('pg-form').hidden = !mode;
+    pg.edition = mode === 'edition';
+    if (!mode) return;
+    const S = serieCourante();
+    $('pg-nom').value = pg.edition ? S.nom : '';
+    $('pg-jour').value = String(pg.edition ? S.jour : 6);
+    $('pg-heure').value = pg.edition ? S.heure : '21:00';
+    $('pg-desc').value = pg.edition ? S.desc : '';
+    $('pg-form-ok').textContent = pg.edition ? 'Enregistrer la soirée' : 'Créer cette soirée';
+    $('pg-form-annuler').hidden = !pg.edition;
+  }
+  $('pg-serie').addEventListener('change', () => { pg.serie = $('pg-serie').value; pg.mois = ''; remplirMois(); charger(); });
+  $('pg-mois').addEventListener('change', () => { pg.mois = $('pg-mois').value; charger(); });
+  $('pg-resume').addEventListener('click', (e) => { if (e.target.id === 'pg-modif') { afficherForm('edition'); $('pg-nom').focus(); } });
+  $('pg-form-annuler').addEventListener('click', () => afficherForm(null));
   $('events').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-edel]');
-    if (!b) return;
-    const id = b.closest('[data-eid]').dataset.eid;
-    const row = ev.rows.find((r) => r.id === id);
-    if (!confirm(`Supprimer la soirée « ${row.titre || 'sans titre'} » ?`)) return;
-    ev.rows = ev.rows.filter((r) => r.id !== id);
-    ev.del.push(id);
-    renderEvents();
+    const L = e.target.closest('[data-i]'); if (!L) return;
+    const i = +L.dataset.i, l = pg.lignes[i];
+    if (e.target.closest('[data-sw]')) { l.actif = !l.actif; l.modif = true; renderEvents(); }
+    if (e.target.closest('[data-suppr]')) { if (l.id) pg.suppr.push(l.id); pg.lignes.splice(i, 1); renderEvents(); }
   });
-  $('add-event').addEventListener('click', () => {
-    ev.rows.push({ id: newId(), jour: Api.today(), heure: '21:00', titre: '', description: '' });
-    renderEvents();
-    const t = $('events').querySelectorAll('[data-e="titre"]');
-    t[t.length - 1].focus();
+  $('events').addEventListener('change', (e) => {
+    const L = e.target.closest('[data-i]'); if (!L) return;
+    const l = pg.lignes[+L.dataset.i];
+    if (e.target.matches('[data-date]') && e.target.value) {
+      l.date = e.target.value; l.modif = true; pg.lignes.sort((x, y) => x.date.localeCompare(y.date)); renderEvents();
+      note('events-status', `Date changée : ${libJ(l.date)}. Pensez à enregistrer.`, 'ok');
+    }
+    if (e.target.matches('[data-theme]')) {
+      if (e.target.value === '__libre') { const inp = L.querySelector('[data-libre]'); inp.hidden = false; inp.focus(); }
+      else { l.theme = e.target.value; l.modif = true; renderEvents(); }
+    }
   });
+  $('events').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-libre]')) { e.preventDefault(); e.target.blur(); } });
+  $('events').addEventListener('focusout', (e) => {
+    if (!e.target.matches('[data-libre]')) return;
+    const v = e.target.value.trim().replace(/\s*·\s*/g, ' - ');
+    const l = pg.lignes[+e.target.closest('[data-i]').dataset.i], S = serieCourante();
+    if (!v) { renderEvents(); return; }
+    l.theme = v; l.modif = true;
+    if (!S.themes.includes(v)) S.themes.push(v);
+    renderEvents();
+    note('events-status', `« ${v} » ajouté à la liste des thèmes. Pensez à enregistrer.`, 'ok');
+  });
+  $('pg-ajouter').addEventListener('click', () => {
+    const auj = Api.today(), d1 = pg.mois + '-01';
+    pg.lignes.push({ date: d1 < auj ? auj : d1, theme: '', actif: true, id: null, modif: true, ajout: true });
+    renderEvents();
+    note('events-status', 'Choisissez la date et le thème de la soirée exceptionnelle.', 'ok');
+  });
+
+  // Enregistre toutes les soirées à venir (avec traduction anglaise de ce qui a changé) et la liste des soirées/thèmes.
+  async function sauverTout() {
+    const orig = ev.orig || {};
+    for (const r of ev.rows) {
+      const o = orig[r.id] || {};
+      r.titre_en = await autoEn(r.titre, r.titre_en, o.titre, o.titre_en);
+      r.description_en = await autoEn(r.description, r.description_en, o.description, o.description_en);
+    }
+    ev.rows.sort((a, b) => (a.jour + a.heure).localeCompare(b.jour + b.heure));
+    const rows = ev.rows.map((r, i) => ({ id: r.id, jour: r.jour, heure: r.heure || '', titre: r.titre.trim(), description: (r.description || '').trim(),
+      titre_en: r.titre_en || '', description_en: r.description_en || '', ordre: i + 1 }));
+    await Api.saveEvenements(rows, ev.del);
+    ev.del = [];
+    ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }]));
+    const series = JSON.stringify(pg.series);
+    await Api.saveInfos({ soirees_series: series });
+    infosCache.soirees_series = series;
+  }
   $('save-events').addEventListener('click', async () => {
-    if (ev.rows.some((r) => !r.titre.trim() || !r.jour)) return note('events-status', 'Chaque soirée doit avoir une date et un titre.', 'err');
+    const S = serieCourante(); if (!S) return;
+    const btn = $('save-events'); btn.disabled = true;
     note('events-status', 'Enregistrement et traduction en anglais…', 'ok');
     try {
-      const orig = ev.orig || {};
-      for (const r of ev.rows) {
-        const o = orig[r.id] || {};
-        r.titre_en = await autoEn(r.titre, r.titre_en, o.titre, o.titre_en);
-        r.description_en = await autoEn(r.description, r.description_en, o.description, o.description_en);
+      pg.suppr.forEach((id) => { ev.rows = ev.rows.filter((r) => r.id !== id); ev.del.push(id); });
+      pg.lignes.forEach((l) => {
+        const titre = l.theme ? `${S.nom} · ${l.theme}` : S.nom;
+        const r = l.id && ev.rows.find((x) => x.id === l.id);
+        if (!l.actif) { if (r) { ev.rows = ev.rows.filter((x) => x.id !== r.id); ev.del.push(r.id); } return; }
+        if (r) Object.assign(r, { jour: l.date, titre, heure: S.heure, description: S.desc });
+        else ev.rows.push({ id: newId(), jour: l.date, heure: S.heure, titre, description: S.desc, titre_en: '', description_en: '' });
+      });
+      await sauverTout();
+      charger();
+      note('events-status', 'Programme enregistré : il est à jour sur le site.', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('events-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+    }
+    btn.disabled = false;
+  });
+  $('pg-form-ok').addEventListener('click', async () => {
+    const nom = $('pg-nom').value.trim().replace(/\s*·\s*/g, ' - ');
+    if (!nom) return note('events-status', 'Donnez un nom à la soirée.', 'err');
+    const autre = pg.series.find((x) => x.nom === nom);
+    const val = { nom, jour: +$('pg-jour').value, heure: $('pg-heure').value || '21:00', desc: $('pg-desc').value.trim() };
+    try {
+      if (pg.edition) {
+        const S = serieCourante();
+        if (autre && autre !== S) return note('events-status', 'Une autre soirée porte déjà ce nom.', 'err');
+        note('events-status', 'Enregistrement de la soirée et de toutes ses dates…', 'ok');
+        ev.rows.forEach((r) => {
+          const c = coupe(r.titre);
+          if (c.nom !== S.nom) return;
+          r.titre = c.theme ? `${val.nom} · ${c.theme}` : val.nom; r.heure = val.heure; r.description = val.desc;
+        });
+        Object.assign(S, val);
+        pg.serie = S.nom;
+        await sauverTout();
+        note('events-status', 'Soirée enregistrée : toutes ses dates sont à jour sur le site.', 'ok');
+      } else {
+        if (autre) return note('events-status', 'Cette soirée existe déjà : choisissez-la dans la liste.', 'err');
+        pg.series.push({ ...val, themes: [] });
+        pg.serie = nom;
+        const series = JSON.stringify(pg.series);
+        await Api.saveInfos({ soirees_series: series });
+        infosCache.soirees_series = series;
+        note('events-status', `« ${nom} » créée : choisissez ses dates et ses thèmes, puis enregistrez.`, 'ok');
       }
-      const rows = ev.rows.map((r, i) => ({ id: r.id, jour: r.jour, heure: r.heure || '', titre: r.titre.trim(), description: (r.description || '').trim(),
-        titre_en: r.titre_en || '', description_en: r.description_en || '', ordre: i + 1 }));
-      await Api.saveEvenements(rows, ev.del);
-      ev.del = [];
-      ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }]));
-      renderEvents();
-      note('events-status', 'Agenda enregistré : il est à jour sur le site.', 'ok');
+      remplirSeries(); pg.mois = ''; remplirMois(); charger();
     } catch (err) {
       console.error(err);
       note('events-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
     }
   });
+  function initProgramme() { chargerSeries(); remplirSeries(); remplirMois(); charger(); }
 
   // ---------- Réservations privées ----------
   const resa = { rows: [], vue: 'avenir', open: null };
@@ -960,7 +1126,7 @@
       const MAJ = "la mise à jour de la base (fichier maj-2) n'a peut-être pas été lancée.";
       try { showInfos(await Api.infos()); } catch (e) { console.error(e); showInfos({}); note('infos-status', 'Infos indisponibles : ' + MAJ, 'err'); }
       try { resa.rows = await Api.reservations(); renderResa(); } catch (e) { console.error(e); renderResa(); note('resa-status', "Réservations indisponibles : la mise à jour de la base (fichier maj-3) n'a peut-être pas été lancée.", 'err'); }
-      try { ev.rows = await Api.evenements(); ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }])); renderEvents(); } catch (e) { console.error(e); renderEvents(); note('events-status', 'Agenda indisponible : ' + MAJ, 'err'); }
+      try { ev.rows = await Api.evenements(); ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }])); initProgramme(); } catch (e) { console.error(e); initProgramme(); note('events-status', 'Programme indisponible : ' + MAJ, 'err'); }
       status(Api.live ? 'Les prix enregistrés sont visibles immédiatement sur le site.'
         : 'Mode démo : les modifications restent dans ce navigateur.', Api.live ? 'ok' : '');
     } catch (err) {
