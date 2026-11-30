@@ -34,7 +34,7 @@ window.Avis = (() => {
         <span>${nb ? `${nb} ${t('avis Google')}` : t('sur Google')}</span></a>`;
     }
     if (avis.length) {
-      h += '<div class="avis-liste">' + avis.slice(0, 3).map((a) => {
+      h += '<div class="avis-liste">' + avis.slice(0, 4).map((a) => {
         const txt = (lang === 'en' && a.texte_en) || a.texte;
         return `<figure class="avis-carte">
           <div class="avis-et" aria-label="${esc(String(a.note || 5))} / 5">${etoiles(a.note || 5)}</div>

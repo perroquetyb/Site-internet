@@ -333,13 +333,13 @@
   }
 
   // ---------- Avis Google ----------
-  // infos.avis_note (« 4,8 »), infos.avis_nombre, infos.avis : [{ nom, note, texte, texte_en }] (3 au plus).
+  // infos.avis_note (« 4,8 »), infos.avis_nombre, infos.avis : [{ nom, note, texte, texte_en }] (4 au plus).
   function showAvis(i) {
     $('av-note').value = i.avis_note || '';
     $('av-nb').value = i.avis_nombre || '';
     let a = [];
     try { a = JSON.parse(i.avis || '[]') || []; } catch (e) { a = []; }
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 4; k++) {
       const x = a[k] || {};
       $('av-nom-' + k).value = x.nom || '';
       $('av-note-' + k).value = String(x.note || 5);
@@ -350,7 +350,7 @@
     let avant = [];
     try { avant = JSON.parse(o.avis || '[]') || []; } catch (e) { avant = []; }
     const out = [];
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 4; k++) {
       const texte = $('av-txt-' + k).value.trim();
       if (!texte) continue;
       const old = avant.find((x) => x && x.texte === texte);
