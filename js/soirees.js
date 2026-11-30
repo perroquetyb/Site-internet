@@ -64,12 +64,24 @@
   affs = affs.filter((a) => a.url && (!a.fin || a.fin >= Api.today()));
   const afficheDe = (s) => affs.find((a) => String(a.jour) === String(s.j));
 
+  // Une date exceptionnelle (ex. Jeudis Tropicaux un mercredi) reste sous le panneau de sa soirée.
+  let series = [];
+  try { series = JSON.parse(infos.soirees_series || '[]') || []; } catch (e) { series = []; }
+  const soirDe = (e) => {
+    const t0 = String(e.titre || ''), k = t0.indexOf(' · '), nom = k > 0 ? t0.slice(0, k) : t0;
+    const S = series.find((x) => x && x.nom === nom);
+    return S && Number.isFinite(Number(S.jour)) ? Number(S.jour) : jourDe(e.jour);
+  };
+  const JOURS_PANNEAUX = SOIRS.map((s) => s.j);
+  const autres = events.filter((e) => !JOURS_PANNEAUX.includes(soirDe(e)));
+  if (Agenda.afficher($('autres'), autres)) { $('autres').hidden = false; $('t-autres').hidden = false; }
+
   // Horaires du soir (onglet Infos), pour la petite ligne du panneau.
   const h = I18N.parse(infos.horaires);
   const fmt = (x) => (lang === 'en' ? x : String(x).replace(/^0/, '').replace(':00', 'h').replace(':', 'h'));
   // Début : l'heure de la prochaine soirée de ce soir-là (ex. 20h30 le jeudi), sinon l'ouverture du bar.
   const heures = (s) => {
-    const x = h[String(s.j)] || [], ev = events.find((e) => jourDe(e.jour) === s.j && e.heure);
+    const x = h[String(s.j)] || [], ev = events.find((e) => soirDe(e) === s.j && e.heure);
     const deb = (ev && ev.heure) || x[0];
     return deb && x[1] ? `${fmt(deb)} – ${fmt(x[1])}` : '';
   };
@@ -103,7 +115,7 @@
   function ouvrir(i, defiler) {
     const s = SOIRS[i];
     document.querySelectorAll('#panneaux .pan').forEach((p, k) => { p.classList.toggle('ouvert', k === i); p.setAttribute('aria-expanded', String(k === i)); });
-    const evs = events.filter((e) => jourDe(e.jour) === s.j);
+    const evs = events.filter((e) => soirDe(e) === s.j);
     const r = reserver(s), a = afficheDe(s);
     const d = $('soir-detail');
     d.style.setProperty('--c', s.c);
@@ -132,7 +144,8 @@
 
   // Ouverture : soir demandé dans l'adresse (#jeudi, #vendredi, #samedi), sinon celui de la prochaine soirée.
   const demande = SOIRS.findIndex((s) => '#' + s.ancre === location.hash);
-  const prochain = events.length ? SOIRS.findIndex((s) => s.j === jourDe(events[0].jour)) : -1;
+  const proch = events.find((e) => JOURS_PANNEAUX.includes(soirDe(e)));
+  const prochain = proch ? SOIRS.findIndex((s) => s.j === soirDe(proch)) : -1;
   ouvrir(demande >= 0 ? demande : prochain >= 0 ? prochain : 0, demande >= 0);
 
 })();

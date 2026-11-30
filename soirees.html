@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Le Perroquet">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=51">
+<link rel="stylesheet" href="css/style.css?v=52">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -31,6 +31,8 @@
   "mainEntity": [
     {"@type": "Question", "name": "Faut-il savoir danser pour venir aux Jeudis Tropicaux ?",
      "acceptedAnswer": {"@type": "Answer", "text": "Non. L'initiation est ouverte à tous les niveaux, débutants compris."}},
+    {"@type": "Question", "name": "Faut-il venir accompagné aux cours de danse du Perroquet ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Non, pas besoin de partenaire pour l'initiation du jeudi. Mais plus on est de fous, plus on rit ! Le vendredi et le samedi, seul, en duo ou en bande : le DJ s'occupe de mettre tout le monde sur la piste."}},
     {"@type": "Question", "name": "Combien coûtent les Jeudis Tropicaux ?",
      "acceptedAnswer": {"@type": "Answer", "text": "L'initiation coûte 5 € ; la soirée dansante qui suit est gratuite."}},
     {"@type": "Question", "name": "Quelles danses sont au programme ?",
@@ -57,13 +59,16 @@
   <span id="programme"></span>
   <div class="panneaux" id="panneaux" role="group" aria-label="Les soirées"></div>
   <section class="soir-detail" id="soir-detail" aria-live="polite"></section>
+  <h2 id="t-autres" hidden data-i18n>SOIRÉES SPÉCIALES</h2>
+  <div class="events" id="autres" hidden></div>
   <h2 id="t-gal" hidden data-i18n>L'AMBIANCE EN PHOTOS</h2>
   <div class="galerie" id="galerie" hidden></div>
 
   <h2 data-i18n>QUESTIONS FRÉQUENTES</h2>
   <div class="priv-faq">
     <details><summary data-i18n>Faut-il savoir danser ?</summary><p data-i18n>Non. L'initiation est ouverte à tous les niveaux, débutants compris.</p></details>
-    <details><summary data-i18n>Combien ça coûte ?</summary><p data-i18n>L'initiation coûte 5 € ; la soirée dansante qui suit est gratuite.</p></details>
+    <details><summary data-i18n>Faut-il venir accompagné ?</summary><p><span data-i18n>Non, pas besoin de partenaire pour l’initiation du jeudi. Mais plus on est de fous, plus on rit !</span> <span data-i18n>Et le vendredi et le samedi ? Seul, en duo ou en bande : le DJ s’occupe de mettre tout le monde sur la piste.</span></p></details>
+<details><summary data-i18n>Combien ça coûte ?</summary><p data-i18n>L'initiation coûte 5 € ; la soirée dansante qui suit est gratuite.</p></details>
     <details><summary data-i18n>Quelles danses sont au programme ?</summary><p data-i18n>Zouk, bachata dominicaine, kompa et kizomba, selon les jeudis : le programme du mois est juste au-dessus.</p></details>
 <details><summary data-i18n>Et le vendredi et le samedi ?</summary><p data-i18n>Soirées DJ de 18h à 1h, avec un thème différent chaque semaine : afro, urbain et R&amp;B le vendredi ; latino, caribéen, afro ou années 2000 le samedi.</p></details>
 <details><summary data-i18n>Comment ajouter une soirée à mon agenda ?</summary><p data-i18n>Touchez « Ajouter à mon agenda » sous la date : Google Agenda, ou l’agenda de votre téléphone ou de votre ordinateur (Apple, Samsung, Outlook…).</p></details>
@@ -74,11 +79,11 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/config.js?v=4"></script>
-<script src="js/demo-data.js?v=51"></script>
-<script src="js/api.js?v=51"></script>
-<script src="js/i18n.js?v=51"></script>
-<script src="js/galerie.js?v=51"></script>
-<script src="js/agenda.js?v=51"></script>
-<script src="js/soirees.js?v=51"></script>
+<script src="js/demo-data.js?v=52"></script>
+<script src="js/api.js?v=52"></script>
+<script src="js/i18n.js?v=52"></script>
+<script src="js/galerie.js?v=52"></script>
+<script src="js/agenda.js?v=52"></script>
+<script src="js/soirees.js?v=52"></script>
 </body>
 </html>
