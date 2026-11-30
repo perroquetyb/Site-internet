@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=38">
+<link rel="stylesheet" href="css/style.css?v=39">
 </head>
 <body>
 <div class="page">
@@ -128,7 +128,7 @@
       <h2>AFFICHES</h2>
       <p class="hint">Affichées sur l'accueil, au-dessus des soirées (on les fait défiler du doigt s'il y en a plusieurs). Chacune disparaît seule après sa date.</p>
       <div id="affiches"></div>
-      <button class="add" type="button" id="affiche-pick">+ Ajouter une affiche</button>
+      <button class="add" type="button" id="affiche-pick">+ Ajouter une affiche (téléphone, ordi ou photo du site)</button>
       <button class="btn gold" id="save-affiche" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les affiches</button>
       <div class="note" id="affiche-status" role="status" hidden></div>
       <input type="file" id="affiche-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
@@ -143,7 +143,7 @@
 
     <section id="panel-ambiance" hidden>
       <h2>LES 3 POLAROÏDS DE L'ACCUEIL</h2>
-      <p class="hint">Pour chaque cadre : une photo du téléphone ou de l'ordinateur (ou en prendre une), ou une photo déjà sur le site. Écrivez la légende en dessous (traduite seule en anglais). Un cadre vide prend une photo d'ambiance.</p>
+      <p class="hint">Touchez « Choisir une photo » sous un cadre : une photo du téléphone ou de l'ordinateur (ou en prendre une), ou n'importe quelle photo déjà sur le site (façade, ambiance, cocktails, affiches…). Écrivez la légende en dessous (traduite seule en anglais). Un cadre vide prend une photo d'ambiance.</p>
       <div class="pola-cadres" id="pola-cadres"></div>
 
       <h2>LES BILLETS DE MUSIQUE</h2>
@@ -158,17 +158,11 @@
       <h2>PHOTOS D'AMBIANCE</h2>
       <p class="hint">Photos de soirées, de la salle, des cocktails… Elles s'ouvrent en grand quand on touche un polaroïd de l'accueil, et défilent sur la page « Privatiser le bar ». Choisissez des photos où l'on voit l'ambiance ; évitez les visages en gros plan sans l'accord des personnes.</p>
       <div id="galerie"></div>
-      <button class="add" type="button" id="gal-pick">+ Ajouter des photos</button>
+      <button class="add" type="button" id="gal-pick">+ Ajouter des photos (téléphone, ordi ou photo du site)</button>
       <button class="btn gold" id="save-gal" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les photos</button>
       <div class="note" id="gal-status" role="status" hidden></div>
       <input type="file" id="gal-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
 
-      <div class="fenetre" id="pola-fen" hidden role="dialog" aria-modal="true" aria-label="Photos du site">
-        <div class="fenetre-boite">
-          <div class="fenetre-tete"><b>PHOTOS DU SITE</b><button type="button" id="pola-fen-x" aria-label="Fermer">×</button></div>
-          <div id="pola-fen-liste"></div>
-        </div>
-      </div>
     </section>
 
     <section id="panel-resa" hidden>
@@ -327,14 +321,23 @@
 
 <div class="savebar" id="savebar" hidden><div><button class="btn gold" id="save">Enregistrer les modifications</button></div></div>
 <input type="file" id="file" accept="image/*" hidden>
+<div class="fenetre" id="photo-fen" hidden role="dialog" aria-modal="true" aria-labelledby="photo-fen-t">
+  <div class="fenetre-boite">
+    <div class="fenetre-tete"><b id="photo-fen-t">CHOISIR UNE PHOTO</b><button type="button" id="photo-fen-x" aria-label="Fermer">×</button></div>
+    <button type="button" class="btn gold fenetre-tel" id="photo-fen-tel">📱 Depuis le téléphone ou l'ordinateur</button>
+    <p class="fenetre-ou">ou une photo déjà sur le site :</p>
+    <div id="photo-fen-liste"></div>
+  </div>
+</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=4"></script>
-<script src="js/demo-data.js?v=38"></script>
-<script src="js/api.js?v=38"></script>
-<script src="js/qr.js?v=38"></script>
-<script src="js/stats.js?v=38"></script>
-<script src="js/admin.js?v=38"></script>
+<script src="js/demo-data.js?v=39"></script>
+<script src="js/api.js?v=39"></script>
+<script src="js/qr.js?v=39"></script>
+<script src="js/stats.js?v=39"></script>
+<script src="js/admin.js?v=39"></script>
 </body>
 </html>

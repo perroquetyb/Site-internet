@@ -507,6 +507,9 @@ a.avis-carte:hover, a.avis-carte:focus-visible { border-color: var(--gold); back
 .fenetre-tete b { font-family: var(--serif); color: var(--gold); letter-spacing: .08em; }
 .fenetre-tete button { border: 0; background: none; color: var(--muted); font-size: 28px; cursor: pointer; }
 .fenetre-boite h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+.fenetre-tel { width: 100%; min-height: 52px; margin-top: 12px; font-size: 15px; }
+.fenetre-ou { margin: 14px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+.pola-photo { cursor: pointer; }
 .fenetre-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .fenetre-grille button { padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: #000; cursor: pointer; }
 .fenetre-grille button:hover, .fenetre-grille button:focus-visible { border-color: var(--gold); }

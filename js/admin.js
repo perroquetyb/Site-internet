@@ -67,7 +67,7 @@
   }
 
   function renderCocktails() {
-    let html = '<div class="note">Touchez la photo pour prendre le cocktail en photo avec le téléphone ou en choisir une dans la galerie.</div>';
+    let html = '<div class="note">Touchez la photo pour prendre le cocktail en photo, en choisir une dans le téléphone ou l’ordinateur, ou reprendre une photo déjà sur le site.</div>';
     for (const s of SECTIONS) {
       const items = state.cocktails.filter((c) => c.section === s.id);
       if (!items.length) continue;
@@ -161,9 +161,9 @@
     }
     const ph = e.target.closest('[data-photo]');
     if (ph) {
-      state.photoFor = find(ph).row;
-      $('file').value = '';
-      $('file').click();
+      const row = find(ph).row;
+      state.photoFor = row;
+      ouvrirChoixPhoto($('file'), (url) => { row.photo_url = url; setDirty(); render(); status('Photo choisie. Pensez à enregistrer.', ''); });
     }
   });
 
@@ -380,27 +380,46 @@
         <div class="pola-photo"${p.url ? ` style="background-image:url('${esc(p.url)}')"` : ''}>${p.url ? `<button type="button" class="pola-x" data-pvide aria-label="Vider le cadre ${k + 1}">×</button>` : '<span>Cadre vide</span>'}</div>
         <label class="sr-only" for="pl-${k}">Légende du polaroïd ${k + 1}</label>
         <input class="pola-leg" id="pl-${k}" data-pleg value="${esc(p.legende)}" placeholder="Légende" maxlength="30">
-        <div class="pola-choix">
-          <button type="button" data-pfile>📱 Téléphone / ordi</button>
-          <button type="button" data-psite>🖼 Photos du site</button>
-        </div>
+        <div class="pola-choix"><button type="button" data-pchoix>📷 Choisir une photo</button></div>
       </div>`).join('');
   }
   function renderBillets() {
     $('billets-edit').innerHTML = styles.map((s, k) => `<span class="billet" style="--r:${['-3deg', '2deg', '-1deg', '3deg', '-2deg', '1deg'][k % 6]}">${esc(s)}<button type="button" data-bx="${k}" aria-label="Retirer ${esc(s)}">×</button></span>`).join('')
       || '<p style="color:var(--dim)">Aucun style : ajoutez-en un ci-dessous.</p>';
   }
-  // Toutes les photos déjà présentes sur le site, rangées par rubrique.
+  // ---------- Choisir une photo : téléphone / ordi, ou n'importe quelle photo déjà sur le site ----------
+  const IMG_SITE = (f) => new URL('img/' + f, location.href).href;
   function photosDuSite() {
     const vu = new Set();
     const uniq = (l) => l.filter((u) => u && !vu.has(u) && vu.add(u));
+    let galx = [], affx = [], polx = [];
+    try { galx = gal.map((g) => g.url); } catch (e) { /* pas encore chargé */ }
+    try { affx = affs.map((a) => a.url); } catch (e) { /* idem */ }
+    try { polx = pol.map((p) => p.url); } catch (e) { /* idem */ }
     return [
-      ["Photos d'ambiance", uniq(gal.map((g) => g.url))],
+      ['Le bar', uniq([IMG_SITE('facade.webp'), IMG_SITE('og.png')])],
+      ["Photos d'ambiance", uniq(galx)],
       ['Photos des cocktails', uniq(state.cocktails.map((c) => c.photo_url))],
-      ['Affiches des soirées', uniq(affs.map((a) => a.url))],
-      ['Polaroïds actuels', uniq(pol.map((p) => p.url))],
+      ['Affiches des soirées', uniq(affx)],
+      ['Polaroïds', uniq(polx)],
     ].filter(([, l]) => l.length);
   }
+  let choixPhoto = null;
+  // fichier : le champ <input type=file> à ouvrir ; site(url) : appelé avec la photo du site choisie.
+  function ouvrirChoixPhoto(fichier, site) {
+    choixPhoto = { fichier, site };
+    $('photo-fen-liste').innerHTML = photosDuSite().map(([t, urls]) => `<h4>${esc(t)}</h4><div class="fenetre-grille">${urls.map((u) => `<button type="button" data-url="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
+    $('photo-fen').hidden = false;
+  }
+  function fermerChoixPhoto() { $('photo-fen').hidden = true; }
+  $('photo-fen').addEventListener('click', (e) => {
+    if (!choixPhoto) return;
+    const b = e.target.closest('[data-url]');
+    if (b) { fermerChoixPhoto(); choixPhoto.site(b.dataset.url); return; }
+    if (e.target.closest('#photo-fen-tel')) { fermerChoixPhoto(); choixPhoto.fichier.value = ''; choixPhoto.fichier.click(); return; }
+    if (e.target.closest('#photo-fen-x') || e.target === $('photo-fen')) fermerChoixPhoto();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('photo-fen').hidden) fermerChoixPhoto(); });
   $('pola-cadres').addEventListener('input', (e) => {
     if (e.target.hasAttribute('data-pleg')) pol[+e.target.closest('[data-p]').dataset.p].legende = e.target.value;
   });
@@ -408,19 +427,10 @@
     const c = e.target.closest('[data-p]');
     if (!c) return;
     polCible = +c.dataset.p;
-    if (e.target.closest('[data-pfile]')) $('pola-file').click();
-    else if (e.target.closest('[data-pvide]')) { pol[polCible].url = ''; renderPolas(); note('amb-status', "Pensez à appuyer sur « Enregistrer l'ambiance ».", 'ok'); }
-    else if (e.target.closest('[data-psite]')) {
-      const l = photosDuSite();
-      $('pola-fen-liste').innerHTML = l.length ? l.map(([t, urls]) => `<h4>${esc(t)}</h4><div class="fenetre-grille">${urls.map((u) => `<button type="button" data-url="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('')
-        : '<p style="color:var(--dim)">Aucune photo sur le site pour le moment.</p>';
-      $('pola-fen').hidden = false;
+    if (e.target.closest('[data-pvide]')) { pol[polCible].url = ''; renderPolas(); note('amb-status', "Pensez à appuyer sur « Enregistrer l'ambiance ».", 'ok'); }
+    else if (e.target.closest('[data-pchoix]') || e.target.closest('.pola-photo')) {
+      ouvrirChoixPhoto($('pola-file'), (url) => { pol[polCible].url = url; renderPolas(); note('amb-status', "Pensez à appuyer sur « Enregistrer l'ambiance ».", 'ok'); });
     }
-  });
-  $('pola-fen').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-url]');
-    if (b) { pol[polCible].url = b.dataset.url; renderPolas(); note('amb-status', "Pensez à appuyer sur « Enregistrer l'ambiance ».", 'ok'); }
-    if (b || e.target.closest('#pola-fen-x') || e.target === $('pola-fen')) $('pola-fen').hidden = true;
   });
   $('pola-file').addEventListener('change', async (e) => {
     const f = e.target.files[0];
@@ -506,7 +516,11 @@
     renderGalerie();
     note('gal-status', 'Pensez à appuyer sur « Enregistrer les photos ».', 'ok');
   });
-  $('gal-pick').addEventListener('click', () => $('gal-file').click());
+  $('gal-pick').addEventListener('click', () => ouvrirChoixPhoto($('gal-file'), (url) => {
+    gal.push({ url, legende: '', legende_en: '' });
+    renderGalerie();
+    note('gal-status', 'Photo ajoutée : appuyez sur « Enregistrer les photos ».', 'ok');
+  }));
   $('gal-file').addEventListener('change', async (e) => {
     const files = [...e.target.files];
     e.target.value = '';
@@ -586,7 +600,11 @@
     renderAffiches();
     note('affiche-status', 'Pensez à appuyer sur « Enregistrer les affiches ».', 'ok');
   });
-  $('affiche-pick').addEventListener('click', () => $('affiche-file').click());
+  $('affiche-pick').addEventListener('click', () => ouvrirChoixPhoto($('affiche-file'), (url) => {
+    affs.push({ url, fin: defaultFin() });
+    renderAffiches();
+    note('affiche-status', 'Affiche ajoutée : vérifiez la date puis appuyez sur « Enregistrer les affiches ».', 'ok');
+  }));
   $('affiche-file').addEventListener('change', async (e) => {
     const files = [...e.target.files];
     e.target.value = '';
