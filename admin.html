@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=29">
+<link rel="stylesheet" href="css/style.css?v=30">
 </head>
 <body>
 <div class="page">
@@ -37,9 +37,16 @@
   <div class="admin" id="app" hidden>
     <header class="admin-head">
       <div><div class="t1">LE PERROQUET</div><div class="t2">Espace gérant</div></div>
-      <div style="display:flex;gap:8px">
-        <button class="btn" data-panel="aide" aria-pressed="false" style="min-height:44px;font-size:14px">Mode d'emploi</button>
-        <button class="btn" id="logout" style="min-height:44px;font-size:14px">Déconnexion</button>
+      <div class="admin-actions">
+        <a class="site-link" id="site-link" href="./">
+          <span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg></span>
+          <span>Retour au site</span>
+          <svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+        <div class="admin-btns">
+          <button class="btn" data-panel="aide" aria-pressed="false" style="min-height:44px;font-size:14px">Mode d'emploi</button>
+          <button class="btn" id="logout" style="min-height:44px;font-size:14px">Déconnexion</button>
+        </div>
       </div>
     </header>
     <nav class="tabs" aria-label="Espace gérant" style="margin-top:16px">
@@ -177,6 +184,7 @@
       <p>Tous les comptes du site sont au nom du bar et rattachés à <b>perroquet.yb@gmail.com</b>. Cette boîte mail est la clé de tout : elle sert à récupérer n'importe quel mot de passe oublié. Au quotidien, seul cet espace gérant sert.</p>
 
       <h3>Au quotidien</h3>
+      <p>Le bouton doré « Retour au site », en haut à droite, ouvre le site tel que le voient les clients, pour vérifier un changement. S'il reste des modifications non enregistrées, il le signale avant de quitter.</p>
       <ol>
         <li><b>Changer un prix</b> : onglet Prix, choisir la catégorie, modifier le prix, puis « Enregistrer les modifications ».</li>
         <li><b>Retirer un produit pour un temps</b> : décocher « Dispo ». Il disparaît de la carte sans être effacé.</li>
@@ -302,10 +310,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=4"></script>
-<script src="js/demo-data.js?v=29"></script>
-<script src="js/api.js?v=29"></script>
-<script src="js/qr.js"></script>
-<script src="js/stats.js?v=29"></script>
-<script src="js/admin.js?v=29"></script>
+<script src="js/demo-data.js?v=30"></script>
+<script src="js/api.js?v=30"></script>
+<script src="js/qr.js?v=30"></script>
+<script src="js/stats.js?v=30"></script>
+<script src="js/admin.js?v=30"></script>
 </body>
 </html>

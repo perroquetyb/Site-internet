@@ -221,10 +221,19 @@ button, input, select { font: inherit; }
 /* ---------- Espace gérant ---------- */
 .admin { padding: 20px 20px 120px; }
 .admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.admin-head > div:last-child { display: flex; gap: 8px; }
+.admin-actions { display: flex; flex-direction: column; gap: 8px; }
+.admin-btns { display: flex; gap: 8px; }
+.site-link { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 16px 0 6px; border-radius: 999px;
+  border: 1px solid rgba(217, 180, 108, .55); background: linear-gradient(135deg, rgba(232, 196, 126, .16), rgba(232, 196, 126, .04));
+  color: var(--gold); font-size: 14px; font-weight: 700; letter-spacing: .04em; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+.site-link .ico { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--gold); color: var(--bg); flex: none; }
+.site-link .fl { opacity: .75; transition: transform .2s; }
+.site-link:hover, .site-link:focus-visible { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+.site-link:hover .ico, .site-link:focus-visible .ico { background: var(--bg); color: var(--gold); }
+.site-link:hover .fl { transform: translate(2px, -2px); }
 @media (max-width: 400px) {
-  .admin-head > div:last-child { width: 100%; }
-  .admin-head > div:last-child .btn { flex: 1; }
+  .admin-actions, .admin-btns { width: 100%; }
+  .admin-btns .btn { flex: 1; }
 }
 .admin-head .t1 { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--gold); }
 .admin-head .t2 { font-size: 13px; color: var(--dim); }

@@ -856,6 +856,9 @@
     }
   });
 
+  $('site-link').addEventListener('click', (e) => {
+    if (state.dirty && !confirm('Des modifications ne sont pas enregistrées. Retourner au site quand même ?')) e.preventDefault();
+  });
   $('logout').addEventListener('click', async () => {
     if (state.dirty && !confirm('Des modifications ne sont pas enregistrées. Se déconnecter quand même ?')) return;
     state.dirty = false;
