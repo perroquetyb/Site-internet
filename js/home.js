@@ -108,7 +108,9 @@
     $('polas').hidden = false;
     // Animation d'arrivée quand les polaroïds apparaissent à l'écran
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { $('polas').classList.add('vu'); o.disconnect(); } }, { threshold: 0.3 }).observe($('polas'));
+      // Rejouée à chaque fois que les polaroïds reviennent à l'écran (en descendant comme en remontant).
+      new IntersectionObserver((e) => { $('polas').classList.toggle('vu', e[e.length - 1].isIntersecting); },
+        { threshold: 0, rootMargin: '0px 0px 12% 0px' }).observe($('polas'));
     } else $('polas').classList.add('vu');
   }
 
