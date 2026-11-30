@@ -167,7 +167,8 @@ window.Api = (() => {
     const out = [];
     for (const p of paquets) {
       if (!p.trim()) { out.push(p); continue; }
-      const r = await fetch('https://api.mymemory.translated.net/get?langpair=fr|en&q=' + encodeURIComponent(p.trim()));
+      // de= : e-mail du bar, qui fait passer le quota gratuit de MyMemory de 5 000 à 50 000 caractères par jour.
+      const r = await fetch('https://api.mymemory.translated.net/get?langpair=fr|en&de=perroquet.yb%40gmail.com&q=' + encodeURIComponent(p.trim()));
       if (!r.ok) return '';
       const j = await r.json();
       const t = j && j.responseStatus === 200 && j.responseData ? String(j.responseData.translatedText || '') : '';
