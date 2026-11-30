@@ -47,8 +47,10 @@ function message(g: Genre, r: Resa, tel: string) {
   const [titre, intro, fin] = T[g];
   const html = `<div style="background:#1f140e;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:520px;margin:0 auto;background:#fffaf2;border-radius:14px;overflow:hidden">
-    <div style="background:#1f140e;padding:18px;text-align:center">
-      <img src="${SITE}/img/logo.png" alt="Le Perroquet" width="48" height="113" style="display:inline-block;width:48px;height:113px">
+    <div style="background:#1f140e;padding:22px 18px 18px;text-align:center">
+      <img src="${SITE}/img/logo.png" alt="Le Perroquet" width="60" height="141" style="display:inline-block;width:60px;height:141px;border:0">
+      <div style="margin-top:12px;font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:4px;color:#e2bd72">LE PERROQUET</div>
+      <div style="margin-top:4px;font-size:12px;letter-spacing:2px;color:#b89a6a;text-transform:uppercase">Cocktail bar · Mâcon</div>
     </div>
     <div style="padding:24px 22px;color:#2a1d14;font-size:15px;line-height:1.55">
       <h1 style="margin:0 0 14px;font-size:22px;color:#1f140e">${esc(titre)}</h1>
