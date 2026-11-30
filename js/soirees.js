@@ -10,7 +10,7 @@
   try { affs = JSON.parse(infos.affiches || '[]') || []; } catch (e) { affs = []; }
   if (!affs.length && infos.affiche) affs = [{ url: infos.affiche, fin: infos.affiche_fin || '' }];
   affs = affs.filter((a) => a.url && (!a.fin || a.fin >= Api.today())).map((a) => ({ url: a.url, legende: '' }));
-  if (Galerie.afficher($('affiches'), affs)) $('affiches').hidden = false;
+  if (Paquet.afficher($('affiches'), affs.map((a, k) => ({ url: a.url, alt: `${I18N.t('Affiche des soirées du Perroquet')}${affs.length > 1 ? ' ' + (k + 1) : ''}` })))) $('affiches').hidden = false;
 
   if (!Agenda.afficher($('events'), events)) $('vide').hidden = false;
 

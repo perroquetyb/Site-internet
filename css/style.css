@@ -364,14 +364,36 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .hours td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .hours tr.today td { color: var(--gold); font-weight: 700; }
 .events { display: flex; flex-direction: column; gap: 10px; }
-.affiches { margin: 0 auto 14px; max-width: 420px; }
-.aff-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.aff-track::-webkit-scrollbar { display: none; }
-.affiche { flex: 0 0 100%; scroll-snap-align: center; display: block; border-radius: 12px; overflow: hidden; border: 1px solid rgba(217, 180, 108, .35); }
-.affiche img { display: block; width: 100%; height: auto; }
-.aff-dots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
-.aff-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(217, 180, 108, .3); transition: background .2s; }
-.aff-dots span.on { background: var(--gold); }
+.affiches { width: 100%; margin: 0 auto 14px; max-width: 420px; }
+/* Affiches en paquet de cartes */
+.pile { position: relative; width: min(320px, 84%); margin: 6px auto 0; aspect-ratio: 3 / 4; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+.pile .carte { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #000; cursor: grab;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .65), 0 0 0 1px rgba(232, 196, 126, .35); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .45s, filter .45s; }
+.pile .carte img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.pile .carte[data-pos="0"] { z-index: 4; transform: none; }
+.pile .carte[data-pos="1"] { z-index: 3; transform: rotate(6deg) translate(22px, 10px) scale(.95); filter: brightness(.7); }
+.pile .carte[data-pos="2"] { z-index: 2; transform: rotate(-6deg) translate(-22px, 16px) scale(.9); filter: brightness(.5); }
+.pile .carte[data-pos="3"] { z-index: 1; transform: scale(.85); opacity: 0; }
+.pile .carte.part-d { transform: translateX(130%) rotate(18deg) !important; opacity: 0; }
+.pile .carte.part-g { transform: translateX(-130%) rotate(-18deg) !important; opacity: 0; }
+.pile.seule .carte { cursor: zoom-in; }
+.carte-loupe { position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(232, 196, 126, .7); background: rgba(31, 20, 14, .8);
+  color: var(--gold); display: flex; align-items: center; justify-content: center; cursor: zoom-in; opacity: 0; transition: opacity .3s; }
+.pile .carte[data-pos="0"] .carte-loupe { opacity: 1; }
+.pile:focus-visible .carte[data-pos="0"] { box-shadow: 0 0 0 3px var(--gold), 0 18px 40px rgba(0, 0, 0, .65); }
+.pile-pts { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+.pile-pts span { width: 8px; height: 8px; border-radius: 50%; background: rgba(217, 180, 108, .3); transition: background .3s, width .3s; }
+.pile-pts span.on { background: var(--gold); width: 22px; border-radius: 6px; }
+/* Phrase d'aide qui défile en continu, sans cadre */
+.pile-aide { position: relative; margin: 12px 0 0; overflow: hidden; white-space: nowrap;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.pile-defile { display: inline-flex; width: max-content; animation: aide-defile 16s linear infinite; }
+.pile-defile span { padding: 0 14px; font-family: var(--serif); font-size: 15px; font-weight: 700; letter-spacing: .06em; color: var(--gold);
+  text-shadow: 0 0 12px rgba(232, 196, 126, .45); }
+.pile-defile b { color: var(--gold2); font-weight: 400; }
+@keyframes aide-defile { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .pile-defile { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pile .carte { transition: none; } }
 .aff-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid rgba(217, 180, 108, .12); }
 .aff-row img { width: 110px; border-radius: 8px; border: 1px solid rgba(217, 180, 108, .35); display: block; }
 .aff-side { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
