@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=26">
+<link rel="stylesheet" href="css/style.css?v=27">
 </head>
 <body>
 <div class="page">
@@ -181,21 +181,23 @@
 
       <h3>Les comptes</h3>
       <ul>
-        <li><b>Espace gérant</b> (cette page) : prix, cocktails, photos, horaires, soirées, affiches, réservations, wifi. Tous les jours.</li>
+        <li><b>Espace gérant</b> (cette page) : prix, cocktails, photos, horaires, soirées, affiches, réservations, wifi, statistiques. Tous les jours.</li>
         <li><b>Gmail du bar</b> (<a href="https://mail.google.com" target="_blank" rel="noopener">mail.google.com</a>) : reçoit les mails de tous les services et récupère les mots de passe.</li>
-        <li><b>Supabase</b> (<a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a>) : stocke la carte et les photos, projet « le-perroquet ». Si la carte ne s'affiche plus, ou pour une sauvegarde.</li>
-        <li><b>Netlify</b> (<a href="https://app.netlify.com" target="_blank" rel="noopener">app.netlify.com</a>) : met le site en ligne, projet « site-internet-ctu9 ». Rarement.</li>
+        <li><b>Supabase</b> (<a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a>) : stocke la carte, les photos, les réservations et l'historique des statistiques, projet « le-perroquet ». Contient aussi les deux petites fonctions automatiques (alerte e-mail et statistiques). Si la carte ne s'affiche plus, ou pour une sauvegarde.</li>
+        <li><b>Cloudflare</b> (<a href="https://dash.cloudflare.com" target="_blank" rel="noopener">dash.cloudflare.com</a>) : met le site en ligne (projet « le-perroquet »), gère l'adresse leperroquet-macon.fr et compte les visites. Gratuit, sans limite de mises à jour. Rarement.</li>
+        <li><b>Resend</b> (<a href="https://resend.com" target="_blank" rel="noopener">resend.com</a>) : envoie l'e-mail d'alerte des demandes de privatisation (3 000 e-mails gratuits par mois). Rarement.</li>
         <li><b>GitHub</b> (<a href="https://github.com/perroquetyb/Site-internet" target="_blank" rel="noopener">github.com</a>, compte perroquetyb) : garde le code du site. Seulement pour faire changer le site.</li>
-        <li><b>OVHcloud</b> (<a href="https://www.ovh.com/manager/" target="_blank" rel="noopener">ovh.com/manager</a>) : l'adresse leperroquet-macon.fr, payée jusqu'en novembre 2029.</li>
+        <li><b>OVHcloud</b> (<a href="https://www.ovh.com/manager/" target="_blank" rel="noopener">ovh.com/manager</a>) : achat et renouvellement de l'adresse leperroquet-macon.fr (payée jusqu'en novembre 2029) et boîtes e-mail du domaine. Les réglages de l'adresse se font maintenant dans Cloudflare.</li>
+        <li><b>Netlify</b> (<a href="https://app.netlify.com" target="_blank" rel="noopener">app.netlify.com</a>) : ancien hébergeur, n'est plus utilisé. Peut être supprimé.</li>
       </ul>
       <p>Les mots de passe ne sont écrits nulle part : le gérant les choisit et les garde lui-même.</p>
 
       <h3>Sécurité</h3>
       <ul>
-        <li>Activer la validation en deux étapes sur le Gmail du bar : c'est le compte qui protège tous les autres. Puis sur GitHub et OVHcloud.</li>
+        <li>Activer la validation en deux étapes sur le Gmail du bar : c'est le compte qui protège tous les autres. Puis sur Cloudflare, GitHub, OVHcloud et Resend.</li>
         <li>Pour cet espace, un mot de passe de plus de 12 caractères, utilisé nulle part ailleurs.</li>
         <li>Garder les mots de passe dans un gestionnaire (celui de Chrome ou de l'iPhone suffit), jamais sur papier au comptoir.</li>
-        <li>Ne jamais donner : les mots de passe, le mot de passe de la base Supabase, ni la clé « secret » de Supabase.</li>
+        <li>Ne jamais donner : les mots de passe, le mot de passe de la base Supabase, la clé « secret » de Supabase, ni les clés rangées dans Supabase → Edge Functions → Secrets (RESEND_API_KEY, CF_API_TOKEN).</li>
         <li>Johnny Germain garde pour l'instant un compte gérant avec les mêmes droits, pour aider. Pour le retirer : Supabase → Authentication → Users → supprimer son compte, et GitHub → Site-internet → Settings → Collaborators → retirer Creole973.</li>
       </ul>
 
@@ -204,7 +206,9 @@
         <li><b>« Impossible de charger la carte »</b> : Supabase met en pause un projet gratuit resté 7 jours sans visite. Se connecter à Supabase, ouvrir le projet le-perroquet, cliquer sur « Restore project ».</li>
         <li><b>Mot de passe de cet espace oublié</b> : Supabase → Authentication → Users → la ligne du compte → « Send password recovery ». Le lien arrive sur le Gmail du bar.</li>
         <li><b>Mail d'OVH sur le renouvellement</b> : le domaine est payé jusqu'en novembre 2029, puis environ 9,35 € TTC par an. Sans renouvellement, le site et les QR codes cessent de marcher.</li>
-        <li><b>Mail de Netlify sur les crédits</b> : 300 crédits gratuits par mois. Les changements faits ici n'en consomment pas ; seules les modifications du code du site en consomment.</li>
+        <li><b>Plus d'e-mail d'alerte pour les demandes</b> : vérifier les spams du Gmail du bar, puis sur resend.com → Emails si les envois partent. Les demandes restent de toute façon visibles dans l'onglet Résas.</li>
+        <li><b>Les statistiques ne bougent plus</b> : appuyer sur « Actualiser maintenant » dans l'onglet Stats. Si rien ne change, la clé Cloudflare (CF_API_TOKEN) a peut-être été supprimée : contacter Johnny Germain.</li>
+        <li><b>Supabase lent ou qui plante dans Chrome</b> : désactiver la traduction automatique de Chrome pour supabase.com.</li>
         <li><b>Autre souci</b> : contacter Johnny Germain.</li>
       </ul>
       <p>Pour garder une copie de la carte : Supabase → Table Editor → produits, puis cocktails → « Export to CSV », une fois par mois.</p>
@@ -273,10 +277,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=26"></script>
-<script src="js/api.js?v=26"></script>
+<script src="js/demo-data.js?v=27"></script>
+<script src="js/api.js?v=27"></script>
 <script src="js/qr.js"></script>
-<script src="js/stats.js?v=26"></script>
-<script src="js/admin.js?v=26"></script>
+<script src="js/stats.js?v=27"></script>
+<script src="js/admin.js?v=27"></script>
 </body>
 </html>
