@@ -2,8 +2,10 @@
 // Utilisée par l'accueil et la page « Soirées & cours de danse ».
 window.Agenda = (() => {
   const { t, lang } = window.I18N;
-  function afficher(conteneur, events) {
+  // options.compact : sans la description (programme d'un soir, page Soirées).
+  function afficher(conteneur, events, { compact = false } = {}) {
     if (!conteneur || !events.length) return false;
+    conteneur._events = events;
     const loc = lang === 'en' ? 'en-GB' : 'fr-FR';
     conteneur.innerHTML = events.map((e) => {
       const d = new Date(e.jour + 'T12:00:00');
@@ -11,7 +13,7 @@ window.Agenda = (() => {
       const mon = d.toLocaleDateString(loc, { month: 'short' }).replace('.', '');
       return `<div class="event" id="soiree-${esc(e.jour)}"><div class="date"><b>${d.getDate()}</b><span>${esc(mon)}</span></div>
         <div><div class="t">${esc((lang === 'en' && e.titre_en) || e.titre)}</div><div class="m">${esc(wd)}${e.heure ? ' · ' + esc(lang === 'en' ? e.heure : e.heure.replace(':', 'h')) : ''}</div>
-        ${e.description ? `<div class="d">${esc((lang === 'en' && e.description_en) || e.description)}</div>` : ''}
+        ${e.description && !compact ? `<div class="d">${esc((lang === 'en' && e.description_en) || e.description)}</div>` : ''}
         <div class="ev-actions"><button type="button" class="ev-btn" data-cal="${esc(e.id)}">📅 ${esc(t('Ajouter à mon agenda'))}</button><button type="button" class="ev-btn" data-share="${esc(e.id)}">↗ ${esc(t('Partager'))}</button></div>
         </div></div>`;
     }).join('');
@@ -66,7 +68,11 @@ window.Agenda = (() => {
       m.innerHTML = html.content;
       host.appendChild(m);
     };
+    // Un seul écouteur par conteneur, même si la liste est réaffichée (agenda de l'accueil, page Soirées).
+    if (conteneur._agendaEcoute) return true;
+    conteneur._agendaEcoute = true;
     conteneur.addEventListener('click', async (ev) => {
+      const events = conteneur._events || [];
       const bc = ev.target.closest('[data-cal]'), bs = ev.target.closest('[data-share]'), ics = ev.target.closest('[data-ics]'), cp = ev.target.closest('[data-copy]');
       const id = (bc && bc.dataset.cal) || (bs && bs.dataset.share) || (ics && ics.dataset.ics) || (cp && cp.dataset.copy);
       const e = id && events.find((x) => x.id === id);

@@ -569,6 +569,11 @@
         <div class="aff-side">
           <label for="af-${k}">Afficher jusqu'au</label>
           <input class="inp" type="date" id="af-${k}" data-af value="${esc(a.fin)}">
+          <label for="aj-${k}">Soirée (fond du panneau, page Soirées)</label>
+          <select class="inp" id="aj-${k}" data-ajour>
+            <option value="">— Aucune —</option>
+            ${[['4', 'Jeudi'], ['5', 'Vendredi'], ['6', 'Samedi']].map(([v, n]) => `<option value="${v}"${String(a.jour || '') === v ? ' selected' : ''}>${n}</option>`).join('')}
+          </select>
           <div class="aff-btns">
             <button class="icon-btn" type="button" data-up aria-label="Monter l'affiche ${k + 1}"${k ? '' : ' disabled'}>↑</button>
             <button class="icon-btn" type="button" data-adel aria-label="Retirer l'affiche ${k + 1}">${TRASH}</button>
@@ -586,6 +591,11 @@
   $('affiches').addEventListener('input', (e) => {
     if (!e.target.hasAttribute('data-af')) return;
     affs[+e.target.closest('[data-k]').dataset.k].fin = e.target.value;
+  });
+  $('affiches').addEventListener('change', (e) => {
+    if (!e.target.hasAttribute('data-ajour')) return;
+    affs[+e.target.closest('[data-k]').dataset.k].jour = e.target.value;
+    note('affiche-status', 'Pensez à appuyer sur « Enregistrer les affiches ».', 'ok');
   });
   $('affiches').addEventListener('click', (e) => {
     const row = e.target.closest('[data-k]');
