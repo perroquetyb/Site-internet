@@ -238,8 +238,9 @@
       x.classList.toggle('on', x === b);
       x.setAttribute('aria-pressed', x === b);
     });
-    ['prix', 'infos', 'soirees', 'resa', 'wifi', 'aide'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
+    ['prix', 'infos', 'soirees', 'resa', 'wifi', 'stats', 'aide'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
     if (b.dataset.panel === 'infos') fillMoment();
+    if (b.dataset.panel === 'stats') Stats.charger();
     $('savebar').hidden = b.dataset.panel !== 'prix';
   }));
 
@@ -768,6 +769,8 @@
       note('backup-status', 'La sauvegarde a échoué : ' + (err.message || err), 'err');
     }
   });
+
+  Stats.init();
 
   // ---------- Connexion ----------
   async function start() {

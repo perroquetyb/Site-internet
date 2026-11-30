@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=25">
+<link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 <div class="page">
@@ -48,6 +48,7 @@
       <button class="tab" data-panel="soirees" aria-pressed="false">Soirées</button>
       <button class="tab" data-panel="resa" aria-pressed="false">Résas</button>
       <button class="tab" data-panel="wifi" aria-pressed="false">Wifi</button>
+      <button class="tab" data-panel="stats" aria-pressed="false">Stats</button>
     </nav>
 
     <section id="panel-prix">
@@ -173,6 +174,7 @@
         <li><b>Ajouter des photos d'ambiance</b> : onglet Soirées, rubrique Photos d'ambiance, « + Ajouter des photos » (plusieurs à la fois possible), une légende si besoin, puis « Enregistrer les photos ». Elles défilent sur l'accueil et sur la page « Privatiser le bar » ; un toucher les ouvre en grand. La flèche ↑ change l'ordre, la poubelle en retire une. Éviter les visages en gros plan sans l'accord des personnes.</li>
         <li><b>Mettre une affiche</b> : onglet Soirées, « + Ajouter une affiche », vérifier la date « Afficher jusqu'au », puis « Enregistrer les affiches ». On peut en mettre plusieurs : sur l'accueil, elles défilent au doigt. La flèche ↑ change l'ordre, la poubelle en retire une.</li>
         <li><b>Changer le wifi</b> : onglet Wifi, saisir le nouveau nom et mot de passe, « Enregistrer », puis réimprimer les chevalets. L'ancien QR code ne marchera plus.</li>
+        <li><b>Voir les statistiques</b> : onglet Stats. Choisir la période (7 ou 30 jours, un mois, une année, depuis le début) et cocher « Comparer » pour voir l'évolution par rapport à l'année précédente. Visites, pages les plus vues, provenance (Google, Instagram, QR code…), appareils et pays. Les chiffres se mettent à jour chaque nuit ; « Actualiser maintenant » ajoute ceux du jour.</li>
         <li><b>Imprimer les chevalets</b> : onglet Wifi, « Imprimer » ou « Télécharger PDF ».</li>
       </ol>
       <p>Pour mettre cet espace sur l'écran d'accueil du téléphone : l'ouvrir dans le navigateur, puis Partager → « Sur l'écran d'accueil ».</p>
@@ -206,6 +208,26 @@
         <li><b>Autre souci</b> : contacter Johnny Germain.</li>
       </ul>
       <p>Pour garder une copie de la carte : Supabase → Table Editor → produits, puis cocktails → « Export to CSV », une fois par mois.</p>
+    </section>
+
+    <section id="panel-stats" hidden>
+      <h2>STATISTIQUES DU SITE</h2>
+      <p class="hint">Visites du site, sans cookie ni donnée personnelle. Tout l'historique est conservé, année après année.</p>
+      <div class="st-filtres">
+        <div class="field"><label for="st-periode">Période</label>
+          <select class="inp" id="st-periode">
+            <option value="7">7 derniers jours</option>
+            <option value="30" selected>30 derniers jours</option>
+            <option value="mois">Un mois</option>
+            <option value="annee">Une année</option>
+            <option value="tout">Depuis le début</option>
+          </select></div>
+        <div class="field"><label for="st-choix" class="sr-only">Choix du mois ou de l'année</label><select class="inp" id="st-choix" hidden></select></div>
+      </div>
+      <label class="priv-ok" id="st-comparer-l"><input type="checkbox" class="check" id="st-comparer"> <span>Comparer avec la même période l'année précédente</span></label>
+      <div id="st-contenu"></div>
+      <p class="hint" id="st-maj"></p>
+      <button class="btn" type="button" id="st-actualiser" style="width:100%;min-height:48px">Actualiser maintenant</button>
     </section>
 
     <section id="panel-wifi" hidden>
@@ -251,9 +273,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=25"></script>
-<script src="js/api.js?v=25"></script>
+<script src="js/demo-data.js?v=26"></script>
+<script src="js/api.js?v=26"></script>
 <script src="js/qr.js"></script>
-<script src="js/admin.js?v=25"></script>
+<script src="js/stats.js?v=26"></script>
+<script src="js/admin.js?v=26"></script>
 </body>
 </html>

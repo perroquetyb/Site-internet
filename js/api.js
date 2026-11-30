@@ -176,6 +176,16 @@ window.Api = (() => {
     return out.join('').replace(/\s+\n/g, '\n').trim();
   }
 
+  // Statistiques de visite (copie quotidienne de Cloudflare), lisibles par le gérant connecté.
+  async function statsJours() {
+    if (!live) return demo().stats || [];
+    return check(await sb.from('stats_jour').select('*').order('jour'));
+  }
+  async function actualiserStats() {
+    if (!live) return;
+    check(await sb.rpc('actualiser_stats'));
+  }
+
   // Réduit la photo (1200 px max, JPEG) avant envoi.
   function compress(file, max = 1200) {
     return new Promise((resolve, reject) => {
@@ -230,7 +240,7 @@ window.Api = (() => {
     saveProduits: (rows, del) => saveTable('produits', rows, del),
     saveCocktails: (rows, del) => saveTable('cocktails', rows, del),
     reglages, saveReglages, infos, saveInfos, evenements, saveEvenements, today,
-    reservations, saveReservation, deleteReservation, creneauxReserves, demandePrivatisation, traduire,
+    reservations, saveReservation, deleteReservation, creneauxReserves, demandePrivatisation, traduire, statsJours, actualiserStats,
     uploadPhoto, session, login, logout
   };
 })();
