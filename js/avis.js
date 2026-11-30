@@ -1,0 +1,52 @@
+// Avis Google : note de la fiche, avis choisis par le gérant, liens « Voir les avis » et « Laisser un avis ».
+// Utilisé par l'accueil et la page « Privatiser le bar ». Rien n'est chargé depuis Google (aucun cookie).
+window.Avis = (() => {
+  const { t, lang } = window.I18N || { t: (x) => x, lang: 'fr' };
+  const PLACE = (window.PERROQUET_CONFIG && window.PERROQUET_CONFIG.googlePlaceId) || '';
+  const lienAvis = () => PLACE ? `https://search.google.com/local/reviews?placeid=${PLACE}` : '';
+  const lienLaisser = () => PLACE ? `https://search.google.com/local/writereview?placeid=${PLACE}` : '';
+  const etoiles = (n) => {
+    const k = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+    return '★★★★★'.slice(0, k) + '☆☆☆☆☆'.slice(0, 5 - k);
+  };
+
+  function lire(infos) {
+    let a = [];
+    try { a = JSON.parse((infos && infos.avis) || '[]') || []; } catch (e) { a = []; }
+    return a.filter((x) => x && String(x.texte || '').trim());
+  }
+
+  // Remplit el ; renvoie false s'il n'y a rien à montrer (ni note, ni avis, ni fiche).
+  function afficher(el, infos) {
+    const note = String((infos && infos.avis_note) || '').trim().replace('.', lang === 'en' ? '.' : ',');
+    const nb = parseInt(infos && infos.avis_nombre, 10) || 0;
+    const avis = lire(infos);
+    if (!PLACE && !note && !avis.length) return false;
+    const val = Number(note.replace(',', '.'));
+    let h = '';
+    if (note) {
+      h += `<a class="avis-note" href="${esc(lienAvis())}" target="_blank" rel="noopener">
+        <b>${esc(lang === 'en' ? note.replace(',', '.') : note)}</b>
+        <span class="avis-et" aria-hidden="true">${etoiles(val)}</span>
+        <span>${nb ? `${nb} ${t('avis Google')}` : t('sur Google')}</span></a>`;
+    }
+    if (avis.length) {
+      h += '<div class="avis-liste">' + avis.slice(0, 3).map((a) => {
+        const txt = (lang === 'en' && a.texte_en) || a.texte;
+        return `<figure class="avis-carte">
+          <div class="avis-et" aria-label="${esc(String(a.note || 5))} / 5">${etoiles(a.note || 5)}</div>
+          <blockquote>« ${esc(txt)} »</blockquote>
+          ${a.nom ? `<figcaption>${esc(a.nom)}</figcaption>` : ''}</figure>`;
+      }).join('') + '</div>';
+    }
+    if (PLACE) {
+      h += `<div class="duo">
+        <a class="btn gold" href="${esc(lienLaisser())}" target="_blank" rel="noopener">${esc(t('Laisser un avis'))}</a>
+        <a class="btn" href="${esc(lienAvis())}" target="_blank" rel="noopener">${esc(t('Voir tous les avis'))}</a></div>`;
+    }
+    el.innerHTML = h;
+    return true;
+  }
+
+  return { afficher, lire, lienLaisser, lienAvis, etoiles };
+})();

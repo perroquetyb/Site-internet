@@ -396,6 +396,17 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .priv .legal { margin-top: 28px; }
 .priv .legal a { color: var(--dim); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.avis { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.avis-note { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 10px; text-decoration: none; color: var(--muted); font-size: 15px; }
+.avis-note b { font-family: var(--serif); font-size: 30px; color: var(--gold); }
+.avis-et { color: var(--gold); letter-spacing: 2px; font-size: 17px; }
+.avis-liste { display: flex; flex-direction: column; gap: 10px; }
+.avis-carte { margin: 0; padding: 14px 16px; border: 1px solid rgba(217, 180, 108, .3); border-radius: 14px; background: rgba(217, 180, 108, .06); }
+.avis-carte .avis-et { font-size: 14px; }
+.avis-carte blockquote { margin: 6px 0 8px; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.avis-carte figcaption { font-size: 13px; color: var(--dim); }
+.avis .duo .btn { min-height: 48px; }
+@media (min-width: 768px) { .avis-liste { flex-direction: row; } .avis-carte { flex: 1; } }
 .resa-mails { display: block; font-size: 13px; color: var(--dim); margin: -2px 0 6px; line-height: 1.4; }
 details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); margin-top: 4px; }
 .tab.alert { color: var(--gold); font-weight: 700; }

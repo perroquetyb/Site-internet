@@ -329,6 +329,35 @@
     fillMoment();
     showAffiches(i);
     showGalerie(i);
+    showAvis(i);
+  }
+
+  // ---------- Avis Google ----------
+  // infos.avis_note (« 4,8 »), infos.avis_nombre, infos.avis : [{ nom, note, texte, texte_en }] (3 au plus).
+  function showAvis(i) {
+    $('av-note').value = i.avis_note || '';
+    $('av-nb').value = i.avis_nombre || '';
+    let a = [];
+    try { a = JSON.parse(i.avis || '[]') || []; } catch (e) { a = []; }
+    for (let k = 0; k < 3; k++) {
+      const x = a[k] || {};
+      $('av-nom-' + k).value = x.nom || '';
+      $('av-note-' + k).value = String(x.note || 5);
+      $('av-txt-' + k).value = x.texte || '';
+    }
+  }
+  async function readAvis(o) {
+    let avant = [];
+    try { avant = JSON.parse(o.avis || '[]') || []; } catch (e) { avant = []; }
+    const out = [];
+    for (let k = 0; k < 3; k++) {
+      const texte = $('av-txt-' + k).value.trim();
+      if (!texte) continue;
+      const old = avant.find((x) => x && x.texte === texte);
+      out.push({ nom: $('av-nom-' + k).value.trim(), note: Number($('av-note-' + k).value) || 5, texte,
+        texte_en: old && old.texte_en ? old.texte_en : await Api.traduire(texte).catch(() => '') });
+    }
+    return JSON.stringify(out);
   }
 
   // ---------- Photos d'ambiance ----------
@@ -482,11 +511,14 @@
     if (bad) return note('infos-status', `Numéro mal écrit : « ${bad} ».`, 'err');
     const lienSoirees = $('i-resa-soirees').value.trim();
     if (lienSoirees && !/^https:\/\/\S+$/.test(lienSoirees)) return note('infos-status', "Le lien d'inscription doit commencer par https://", 'err');
+    const avNote = $('av-note').value.trim().replace('.', ',');
+    if (avNote && !/^[1-5](,\d)?$/.test(avNote)) return note('infos-status', 'Note Google : un nombre entre 1 et 5, par exemple 4,8.', 'err');
     note('infos-status', 'Enregistrement et traduction en anglais…', 'ok');
     const o = infosCache || {};
     const obj = { horaires: readHoraires(), message: $('i-message').value.trim(), telephone: tel, whatsapp: wa,
       happy_hour: $('i-happy').value.trim(), cocktail_moment: $('i-moment').value,
-      priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim(), resa_soirees_url: lienSoirees };
+      priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim(), resa_soirees_url: lienSoirees,
+      avis_note: avNote, avis_nombre: $('av-nb').value.trim(), avis: await readAvis(o) };
     obj.message_en = await autoEn(obj.message, $('i-message-en').value, o.message, o.message_en);
     obj.happy_hour_en = await autoEn(obj.happy_hour, $('i-happy-en').value, o.happy_hour, o.happy_hour_en);
     obj.priv_formules_en = await autoEn(obj.priv_formules, $('i-form-en').value, o.priv_formules, o.priv_formules_en);

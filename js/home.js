@@ -88,6 +88,9 @@
   // Photos d'ambiance
   if (Galerie.afficher($('galerie'), Galerie.lire(infos))) $('galerie').hidden = false;
 
+  // Avis Google
+  if (window.Avis && Avis.afficher($('avis'), infos)) $('bloc-avis').hidden = false;
+
   // Agenda
   if (events.length) {
     Agenda.afficher($('events'), events.slice(0, 6));

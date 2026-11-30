@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=28">
+<link rel="stylesheet" href="css/style.css?v=29">
 </head>
 <body>
 <div class="page">
@@ -94,6 +94,28 @@
       <div class="field"><label for="i-form-en">Les mêmes formules en anglais (remplies automatiquement, modifiables)</label>
         <textarea class="inp" id="i-form-en" rows="3"></textarea></div>
 
+      <h2>AVIS GOOGLE</h2>
+      <p class="hint">Affichés sur l'accueil et la page « Privatiser le bar », avec les boutons « Laisser un avis » et « Voir tous les avis ». Recopiez la note et le nombre d'avis de la fiche Google, et 2 ou 3 avis que vous aimez (prénom et initiale seulement). Ils sont traduits en anglais automatiquement. Le QR code « Laisse-nous un avis » est sur les chevalets.</p>
+      <div class="duo">
+        <div class="field"><label for="av-note">Note Google</label><input class="inp" id="av-note" type="text" inputmode="decimal" maxlength="3" placeholder="Ex. : 4,8"></div>
+        <div class="field"><label for="av-nb">Nombre d'avis</label><input class="inp" id="av-nb" type="number" min="0" inputmode="numeric" placeholder="Ex. : 16"></div>
+      </div>
+      <div class="avis-slot">
+        <div class="duo"><div class="field"><label for="av-nom-0">Avis 1 : prénom</label><input class="inp" id="av-nom-0" type="text" maxlength="40" placeholder="Ex. : Sarah B." autocomplete="off"></div>
+        <div class="field"><label for="av-note-0">Étoiles</label><select class="inp" id="av-note-0"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option></select></div></div>
+        <div class="field"><label for="av-txt-0">Avis 1 : texte (laisser vide pour ne pas l'afficher)</label><textarea class="inp" id="av-txt-0" rows="3" maxlength="400"></textarea></div>
+      </div>
+      <div class="avis-slot">
+        <div class="duo"><div class="field"><label for="av-nom-1">Avis 2 : prénom</label><input class="inp" id="av-nom-1" type="text" maxlength="40" placeholder="Ex. : Sarah B." autocomplete="off"></div>
+        <div class="field"><label for="av-note-1">Étoiles</label><select class="inp" id="av-note-1"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option></select></div></div>
+        <div class="field"><label for="av-txt-1">Avis 2 : texte (laisser vide pour ne pas l'afficher)</label><textarea class="inp" id="av-txt-1" rows="3" maxlength="400"></textarea></div>
+      </div>
+      <div class="avis-slot">
+        <div class="duo"><div class="field"><label for="av-nom-2">Avis 3 : prénom</label><input class="inp" id="av-nom-2" type="text" maxlength="40" placeholder="Ex. : Sarah B." autocomplete="off"></div>
+        <div class="field"><label for="av-note-2">Étoiles</label><select class="inp" id="av-note-2"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option></select></div></div>
+        <div class="field"><label for="av-txt-2">Avis 3 : texte (laisser vide pour ne pas l'afficher)</label><textarea class="inp" id="av-txt-2" rows="3" maxlength="400"></textarea></div>
+      </div>
+
       <button class="btn gold" id="save-infos" style="width:100%;min-height:52px;font-size:16px;margin-top:24px">Enregistrer les infos</button>
       <div class="note" id="infos-status" role="status" hidden></div>
     </section>
@@ -169,6 +191,7 @@
         <li><b>Ajouter une soirée</b> : onglet Soirées, « + Ajouter une soirée », remplir la date, l'heure, le titre et la description, puis « Enregistrer l'agenda ». Les soirées passées disparaissent seules.</li>
         <li><b>Noter une réservation privée</b> : onglet Résas, « + Ajouter une réservation », remplir la date, les heures, le client, son téléphone, le nombre de personnes, puis l'état et « Enregistrer ». En attente : rien ne change sur le site. Confirmée : le site affiche « Établissement réservé » ce jour-là, même un jour normalement ouvert. Annulée : l'affichage normal revient. Le nom et le téléphone du client ne sont jamais visibles sur le site.</li>
         <li><b>Présenter la privatisation</b> : onglet Infos, rubrique Privatisation : indiquer la capacité maximale et, si vous le souhaitez, les formules et tarifs. Ils s'affichent sur la page « Privatiser le bar », que Google montre aux personnes qui cherchent un bar à privatiser à Mâcon.</li>
+        <li><b>Avis Google</b> : onglet Infos, rubrique Avis Google : recopier la note et le nombre d'avis de la fiche Google (à mettre à jour de temps en temps), et 2 ou 3 avis choisis (prénom et initiale seulement). Ils s'affichent sur l'accueil et la page « Privatiser le bar », avec les boutons « Laisser un avis » et « Voir tous les avis ». Les chevalets ont un QR code « Laisse-nous un avis » : réimprimer les chevalets pour l'avoir. Répondre aux avis se fait depuis la fiche Google (recherche « le perroquet macon » sur Google, connecté au Gmail du bar).</li>
         <li><b>Répondre à une demande en ligne</b> : les clients peuvent demander une privatisation depuis le site (bouton « Privatiser le bar » de l'accueil). Leur demande arrive dans l'onglet Résas, en « En attente », marquée « Demande en ligne » ; l'onglet affiche « Résas (1) » tant qu'elle n'est pas traitée. Un e-mail d'alerte arrive aussi sur le Gmail du bar à chaque nouvelle demande. Rappeler le client, puis choisir « Confirmée » ou « Annulée ». Le client peut aussi prévenir par WhatsApp.</li>
         <li><b>E-mails automatiques au client</b> : si le client a laissé son e-mail (sur le site ou saisi dans sa fiche), il reçoit tout seul « Demande bien reçue », puis « Réservation confirmée » dès que la fiche passe en « Confirmée », puis un rappel la veille vers 16h. La fiche indique ce qui est déjà parti. S'il répond, la réponse arrive sur le Gmail du bar. Changer la date ou l'heure d'une réservation confirmée renvoie une confirmation corrigée.</li>
         <li><b>Suivre les réservations</b> : onglet Résas, « À venir » ou « Historique », filtres par mois et par état, bilan du mois en haut. Un message prévient si deux réservations tombent le même jour. « Exporter » télécharge un fichier à ouvrir dans Excel ou Google Sheets. Pour garder une trace, préférer l'état « Annulée » à la suppression.</li>
@@ -278,11 +301,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=28"></script>
-<script src="js/api.js?v=28"></script>
+<script src="js/config.js?v=4"></script>
+<script src="js/demo-data.js?v=29"></script>
+<script src="js/api.js?v=29"></script>
 <script src="js/qr.js"></script>
-<script src="js/stats.js?v=28"></script>
-<script src="js/admin.js?v=28"></script>
+<script src="js/stats.js?v=29"></script>
+<script src="js/admin.js?v=29"></script>
 </body>
 </html>

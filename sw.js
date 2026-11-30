@@ -1,10 +1,10 @@
 // Carte disponible sans réseau : on essaie toujours Internet d'abord, et on garde une copie
 // de la dernière version reçue pour la montrer si le réseau ne répond pas.
-const CACHE = 'perroquet-v28';
+const CACHE = 'perroquet-v29';
 const SUPABASE = 'https://ypmdfyuqafjjtzobfvgo.supabase.co';
-const BASE = ['./', 'index.html', 'boissons.html', 'privatisation.html', 'soirees.html', 'mentions-legales.html', 'css/style.css?v=28', 'css/carte.css?v=28',
-  'js/config.js?v=3', 'js/demo-data.js?v=28', 'js/api.js?v=28', 'js/i18n.js?v=28', 'js/home.js?v=28', 'js/carte.js?v=28',
-  'js/privatisation.js?v=28', 'js/agenda.js?v=28', 'js/soirees.js?v=28', 'js/galerie.js?v=28', 'img/logo.webp', 'img/favicon.png'];
+const BASE = ['./', 'index.html', 'boissons.html', 'privatisation.html', 'soirees.html', 'mentions-legales.html', 'css/style.css?v=29', 'css/carte.css?v=29',
+  'js/config.js?v=4', 'js/demo-data.js?v=29', 'js/api.js?v=29', 'js/i18n.js?v=29', 'js/home.js?v=29', 'js/carte.js?v=29',
+  'js/privatisation.js?v=29', 'js/agenda.js?v=29', 'js/soirees.js?v=29', 'js/galerie.js?v=29', 'js/avis.js?v=29', 'img/logo.webp', 'img/favicon.png'];
 
 // Une même page peut s'appeler /boissons.html ou /boissons (adresses « propres » de l'hébergeur) :
 // on range les deux sous la même clé.
