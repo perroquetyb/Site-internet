@@ -19,6 +19,7 @@
   $('f-jour').min = today;
   const max = new Date(today + 'T12:00:00Z'); max.setUTCDate(max.getUTCDate() + 365);
   $('f-jour').max = max.toISOString().slice(0, 10);
+  const jourDemande = new URLSearchParams(location.search).get('jour');
 
   let infos = {}, resv = [], cocktails = [];
   try {
@@ -68,6 +69,12 @@
     const x = h[String(new Date(iso + 'T12:00:00Z').getUTCDay())];
     if (x) { $('f-debut').value = x[0]; $('f-fin').value = x[1]; }
   });
+
+  // Date choisie dans l'agenda de l'accueil : déjà remplie dans le formulaire.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(jourDemande || '') && jourDemande >= today) {
+    $('f-jour').value = jourDemande;
+    $('f-jour').dispatchEvent(new Event('change'));
+  }
 
   function erreur(msg) { $('err').textContent = msg; $('err').hidden = false; }
   const MSG = {

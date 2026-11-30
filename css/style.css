@@ -596,6 +596,51 @@ a.avis-carte:hover, a.avis-carte:focus-visible { border-color: var(--gold); back
 .fenetre-grille button:hover, .fenetre-grille button:focus-visible { border-color: var(--gold); }
 .fenetre-grille img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 340px) { .pola-cadres { gap: 6px; } .pola-choix button { font-size: 10px; } }
+/* Agenda futuriste de l'accueil */
+.agenda-futur { width: 100%; }
+.fa-cadre { border-radius: 20px; border: 1px solid rgba(232, 196, 126, .4); }
+.fa-ecran { position: relative; overflow: hidden; border-radius: 19px; padding: 14px 12px 12px; background-color: #140c08;
+  background-image: radial-gradient(120% 80% at 50% 0%, rgba(232, 196, 126, .14), transparent 60%), linear-gradient(rgba(232, 196, 126, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(232, 196, 126, .05) 1px, transparent 1px);
+  background-size: auto, 22px 22px, 22px 22px; }
+.fa-ecran::after { content: ''; position: absolute; left: 0; right: 0; height: 40px; top: -40px; background: linear-gradient(transparent, rgba(232, 196, 126, .12), transparent); animation: fa-scan 4s linear infinite; pointer-events: none; }
+@keyframes fa-scan { to { top: 110%; } }
+.fa-tete { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.fa-tete b { font-family: 'Orbitron', var(--sans); font-weight: 700; font-size: 14px; letter-spacing: .18em; color: #ffe7b0; text-shadow: 0 0 10px rgba(232, 196, 126, .8); }
+.fa-nav { width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(232, 196, 126, .55); background: rgba(232, 196, 126, .1); color: #ffe7b0; font-size: 18px; cursor: pointer; }
+.fa-nav:disabled { opacity: .25; cursor: default; }
+.fa-grille { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.fa-js { text-align: center; font-family: 'Orbitron', var(--sans); font-size: 9px; color: rgba(232, 196, 126, .6); letter-spacing: .08em; padding-bottom: 2px; }
+.fa-c { position: relative; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', var(--sans); font-size: 12px;
+  color: rgba(242, 228, 204, .45); border: 1px solid transparent; background: none; padding: 0; }
+.fa-c.passe { color: rgba(242, 228, 204, .18); }
+.fa-c.auj { border: 1px dashed rgba(255, 255, 255, .45); }
+.fa-c.ev, .fa-c.resa, .fa-c.libre { color: #fff; font-weight: 700; cursor: pointer; text-shadow: 0 0 6px rgba(0, 0, 0, .9);
+  border-color: color-mix(in srgb, var(--c) 75%, transparent); background: color-mix(in srgb, var(--c) 22%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 8px color-mix(in srgb, var(--c) 30%, transparent); }
+.fa-c.resa { --c: #ff4d5e; }
+.fa-c.libre { --c: #3ddc84; }
+.fa-c.sel { background: color-mix(in srgb, var(--c) 55%, #140c08); box-shadow: 0 0 0 2px #fff, 0 0 16px var(--c); }
+.fa-plus { position: absolute; top: 1px; right: 3px; font-style: normal; font-size: 8px; color: #fff; }
+.fa-leg { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: #fff; }
+.fa-leg span { display: inline-flex; align-items: center; gap: 5px; }
+.fa-leg i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.fa-leg .resa { --c: #ff4d5e; } .fa-leg .libre { --c: #3ddc84; }
+.fa-vide { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--dim); }
+.fa-etat { margin-top: 10px; padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; text-align: center;
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.fa-etat.resa { --c: #ff4d5e; } .fa-etat.libre { --c: #3ddc84; }
+.fa-etat b { font-family: var(--serif); font-size: 17px; color: #fff; letter-spacing: .04em; }
+.fa-etat span { color: var(--text); font-size: 14px; }
+.fa-etat small { color: var(--muted); font-size: 12px; }
+.fa-etat .btn { margin-top: 8px; min-height: 46px; }
+.fa-reserver { background: rgba(61, 220, 132, .18); border: 1px solid #3ddc84; color: #fff; font-weight: 700; box-shadow: 0 0 14px rgba(61, 220, 132, .35); }
+.fa-reserver:hover, .fa-reserver:focus-visible { background: rgba(61, 220, 132, .32); color: #fff; }
+/* Agenda : aucun texte foncé (les boutons du détail restent clairs) */
+#agenda .events .event .t, #agenda .events .event .date b { color: #fff; }
+#agenda .events .event .m, #agenda .events .event .d, #agenda .events .event .date span { color: var(--text); }
+#agenda .events { margin-top: 10px; }
+@media (max-width: 340px) { .fa-c { height: 32px; font-size: 11px; } .fa-ecran { padding: 12px 8px 10px; } }
+@media (prefers-reduced-motion: reduce) { .fa-ecran::after { animation: none; } }
 .resa-mails { display: block; font-size: 13px; color: var(--dim); margin: -2px 0 6px; line-height: 1.4; }
 details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); margin-top: 4px; }
 .tab.alert { color: var(--gold); font-weight: 700; }

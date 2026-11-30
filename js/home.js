@@ -108,10 +108,12 @@
   // Avis Google
   if (window.Avis && Avis.afficher($('avis'), infos)) $('bloc-avis').hidden = false;
 
-  // Agenda
-  if (events.length) {
-    Agenda.afficher($('events'), events.slice(0, 6));
+  // Agenda futuriste : soirées + privatisations (rouge = réservé, vert = disponible à la réservation)
+  if (window.AgendaFutur && (events.length || resv.length || Object.values(I18N.parse(infos.horaires)).some((x) => x && x[2] === 'prive'))) {
+    AgendaFutur.afficher($('agenda-cal'), $('events'), { events, resv, horaires: infos.horaires });
     $('agenda').hidden = false;
+  }
+  if (events.length) {
 
     // Données Google des soirées (affichables dans les résultats de recherche « événements »).
     try {
