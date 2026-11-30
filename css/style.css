@@ -487,6 +487,25 @@ a.avis-carte:hover, a.avis-carte:focus-visible { border-color: var(--gold); back
 .polas.n1 { height: auto; } .polas.n1 .pola { position: relative; display: block; margin: 0 auto; left: auto; top: auto; --r: -2deg; }
 .polas.n2 { height: 300px; }
 .pola:hover, .pola:focus-visible { transform: rotate(0) scale(1.05); z-index: 5; }
+/* Polaroïds animés : ils tombent en arrivant à l'écran, puis se balancent doucement */
+.polas.anim .pola { opacity: 0; }
+.polas.anim.vu .pola { transform-origin: 50% 0;
+  animation: pola-tombe .8s cubic-bezier(.2, .9, .3, 1.25) forwards, pola-balance var(--d, 3.6s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * .22s), calc(var(--i, 0) * .22s + .8s); }
+.polas.anim .pola:nth-child(1) { --i: 0; --d: 3.4s; }
+.polas.anim .pola:nth-child(2) { --i: 1; --d: 4.1s; }
+.polas.anim .pola:nth-child(3) { --i: 2; --d: 3.8s; }
+@keyframes pola-tombe {
+  0% { opacity: 0; transform: translateY(-140px) rotate(calc(var(--r) * -3)) scale(1.15); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) rotate(var(--r)) scale(1); }
+}
+@keyframes pola-balance {
+  from { opacity: 1; transform: rotate(var(--r)); }
+  to { opacity: 1; transform: rotate(calc(var(--r) + 2.5deg)) translateY(2px); }
+}
+.polas.anim.vu .pola:hover, .polas.anim.vu .pola:focus-visible { animation: none; opacity: 1; transform: rotate(0) scale(1.06); z-index: 5; }
+@media (prefers-reduced-motion: reduce) { .polas.anim .pola { opacity: 1 !important; animation: none !important; } }
 /* Espace gérant : onglet Ambiance */
 .pola-cadres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .pola-cadre { background: #fbf6ec; padding: 6px; border-radius: 3px; box-shadow: 0 6px 14px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 4px; }

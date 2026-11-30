@@ -101,11 +101,15 @@
     const leg = (p) => (I18N.lang === 'en' && p.legende_en) || p.legende || '';
     const vues = galerie.slice();
     pols.forEach((p) => { if (!vues.some((g) => g.url === p.url)) vues.push(p); });
-    $('polas').className = 'polas n' + pols.length;
+    $('polas').className = 'polas anim n' + pols.length;
     $('polas').innerHTML = pols.slice(0, 3).map((p, k) => `<button type="button" class="pola" data-k="${vues.findIndex((g) => g.url === p.url)}" aria-label="${esc(leg(p) || I18N.t('Voir les photos'))}">
         <span class="scotch" aria-hidden="true"></span><img src="${esc(p.url)}" alt="${esc(leg(p))}" loading="lazy" decoding="async"><span class="pola-leg">${esc(leg(p))}</span></button>`).join('');
     $('polas').addEventListener('click', (e) => { const b = e.target.closest('.pola'); if (b) Galerie.ouvrir(vues, Math.max(0, +b.dataset.k)); });
     $('polas').hidden = false;
+    // Animation d'arrivée quand les polaroïds apparaissent à l'écran
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { $('polas').classList.add('vu'); o.disconnect(); } }, { threshold: 0.3 }).observe($('polas'));
+    } else $('polas').classList.add('vu');
   }
 
   // Avis Google
