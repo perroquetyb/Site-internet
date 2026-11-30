@@ -75,7 +75,7 @@
     'nombre de personnes invalide': 'Indiquez le nombre de personnes (1 à 500).',
     'nom invalide': 'Indiquez votre nom.',
     'téléphone invalide': 'Indiquez un numéro de téléphone valide.',
-    'e-mail invalide': 'Vérifiez votre adresse e-mail (ou laissez-la vide).',
+    'e-mail invalide': 'Indiquez une adresse e-mail valide : vous y recevrez la confirmation.',
     'trop de demandes en attente pour ce numéro': 'Vous avez déjà plusieurs demandes en attente : nous vous recontactons très vite.',
     "trop de demandes aujourd'hui, appelez le bar": "Trop de demandes aujourd'hui : merci d'appeler le bar."
   };
@@ -98,7 +98,7 @@
     if (d.personnes < 1 || d.personnes > 500) return erreur(t(MSG['nombre de personnes invalide']));
     if (d.client.length < 2) return erreur(t(MSG['nom invalide']));
     if (intl(d.telephone).length < 11) return erreur(t(MSG['téléphone invalide']));
-    if (d.email && !/^[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}$/i.test(d.email)) return erreur(t(MSG['e-mail invalide']));
+    if (!/^[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}$/i.test(d.email)) return erreur(t(MSG['e-mail invalide']));
     if (!$('f-ok').checked) return erreur(t('Cochez la case pour accepter que nous utilisions vos coordonnées.'));
 
     $('send').disabled = true;
