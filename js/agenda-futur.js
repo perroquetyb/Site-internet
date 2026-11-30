@@ -35,7 +35,7 @@ window.AgendaFutur = (() => {
     });
     const prochain = events.find((e) => e.jour >= auj);
     let mois = prochain ? new Date(new Date(prochain.jour + 'T12:00:00').getFullYear(), new Date(prochain.jour + 'T12:00:00').getMonth(), 1) : premier;
-    let choix = prochain ? prochain.jour : null;
+    let choix = null; // rien de choisi au départ : la soirée s’affiche quand on touche un jour
 
     const jsem = [1, 2, 3, 4, 5, 6, 0].map((k) => new Date(2024, 0, k === 0 ? 7 : k).toLocaleDateString(loc, { weekday: 'short' }).replace('.', '').slice(0, 3).toUpperCase());
 
@@ -74,7 +74,8 @@ window.AgendaFutur = (() => {
 
     function detailRendre() {
       if (!detail) return;
-      if (!choix) { detail.innerHTML = `<p class="fa-vide">${esc(t('Touchez un jour qui brille pour voir la soirée.'))}</p>`; return; }
+      if (!choix) { const fl = '<svg class="fa-fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>';
+      detail.innerHTML = `<p class="fa-vide">${fl}<span>${esc(t('Touchez un jour qui brille pour voir la soirée.'))}</span>${fl}</p>`; return; }
       const evs = events.filter((e) => e.jour === choix);
       const dLong = new Date(choix + 'T12:00:00').toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
       if (evs.length) { Agenda.afficher(detail, evs); return; }

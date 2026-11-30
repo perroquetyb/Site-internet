@@ -83,6 +83,7 @@ window.I18N = (() => {
     'Zouk, bachata dominicaine, kompa et kizomba, selon les jeudis : le programme du mois est juste au-dessus.': "Zouk, Dominican bachata, kompa and kizomba, depending on the Thursday: this month's programme is just above.",
     'Soirées & cours de danse': 'Dance nights & classes',
     'Tout le programme': 'Full programme',
+    'Toutes les soirées du mois': 'All this month’s events',
     'Ajouter à mon agenda': 'Add to my calendar',
     'Partager': 'Share',
     'Agenda du téléphone (Apple, Samsung, Outlook…)': 'Phone calendar (Apple, Samsung, Outlook…)',
