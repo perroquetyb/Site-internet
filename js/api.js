@@ -132,13 +132,14 @@ window.Api = (() => {
     if (!live) {
       const x = demo();
       x.reservations = (x.reservations || []).concat([{ id: newId(), jour: d.jour, debut: d.debut, fin: d.fin, client: d.client,
-        telephone: d.telephone, personnes: d.personnes, evenement: d.evenement, note: d.message, statut: 'attente', source: 'site',
+        telephone: d.telephone, email: d.email || '', langue: d.langue || 'fr', personnes: d.personnes, evenement: d.evenement, note: d.message, statut: 'attente', source: 'site',
         cree_le: new Date().toISOString() }]);
       saveDemo(x);
       return 'ok';
     }
     return check(await sb.rpc('demande_privatisation', { p_jour: d.jour, p_debut: d.debut, p_fin: d.fin, p_personnes: d.personnes,
-      p_evenement: d.evenement, p_client: d.client, p_telephone: d.telephone, p_message: d.message, p_site: d.site || '' }));
+      p_evenement: d.evenement, p_client: d.client, p_telephone: d.telephone, p_message: d.message, p_site: d.site || '',
+      p_email: d.email || '', p_langue: d.langue || 'fr' }));
   }
   async function creneauxReserves() {
     const hier = new Date(today() + 'T12:00:00Z');

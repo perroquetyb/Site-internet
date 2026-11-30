@@ -396,6 +396,7 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .priv .legal { margin-top: 28px; }
 .priv .legal a { color: var(--dim); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.resa-mails { display: block; font-size: 13px; color: var(--dim); margin: -2px 0 6px; line-height: 1.4; }
 details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); margin-top: 4px; }
 .tab.alert { color: var(--gold); font-weight: 700; }
 .priv-sub { margin: -4px 0 12px; text-align: center; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold2); }

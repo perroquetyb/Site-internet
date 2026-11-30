@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=27">
+<link rel="stylesheet" href="css/style.css?v=28">
 </head>
 <body>
 <div class="page">
@@ -170,6 +170,7 @@
         <li><b>Noter une réservation privée</b> : onglet Résas, « + Ajouter une réservation », remplir la date, les heures, le client, son téléphone, le nombre de personnes, puis l'état et « Enregistrer ». En attente : rien ne change sur le site. Confirmée : le site affiche « Établissement réservé » ce jour-là, même un jour normalement ouvert. Annulée : l'affichage normal revient. Le nom et le téléphone du client ne sont jamais visibles sur le site.</li>
         <li><b>Présenter la privatisation</b> : onglet Infos, rubrique Privatisation : indiquer la capacité maximale et, si vous le souhaitez, les formules et tarifs. Ils s'affichent sur la page « Privatiser le bar », que Google montre aux personnes qui cherchent un bar à privatiser à Mâcon.</li>
         <li><b>Répondre à une demande en ligne</b> : les clients peuvent demander une privatisation depuis le site (bouton « Privatiser le bar » de l'accueil). Leur demande arrive dans l'onglet Résas, en « En attente », marquée « Demande en ligne » ; l'onglet affiche « Résas (1) » tant qu'elle n'est pas traitée. Un e-mail d'alerte arrive aussi sur le Gmail du bar à chaque nouvelle demande. Rappeler le client, puis choisir « Confirmée » ou « Annulée ». Le client peut aussi prévenir par WhatsApp.</li>
+        <li><b>E-mails automatiques au client</b> : si le client a laissé son e-mail (sur le site ou saisi dans sa fiche), il reçoit tout seul « Demande bien reçue », puis « Réservation confirmée » dès que la fiche passe en « Confirmée », puis un rappel la veille vers 16h. La fiche indique ce qui est déjà parti. S'il répond, la réponse arrive sur le Gmail du bar. Changer la date ou l'heure d'une réservation confirmée renvoie une confirmation corrigée.</li>
         <li><b>Suivre les réservations</b> : onglet Résas, « À venir » ou « Historique », filtres par mois et par état, bilan du mois en haut. Un message prévient si deux réservations tombent le même jour. « Exporter » télécharge un fichier à ouvrir dans Excel ou Google Sheets. Pour garder une trace, préférer l'état « Annulée » à la suppression.</li>
         <li><b>Ajouter des photos d'ambiance</b> : onglet Soirées, rubrique Photos d'ambiance, « + Ajouter des photos » (plusieurs à la fois possible), une légende si besoin, puis « Enregistrer les photos ». Elles défilent sur l'accueil et sur la page « Privatiser le bar » ; un toucher les ouvre en grand. La flèche ↑ change l'ordre, la poubelle en retire une. Éviter les visages en gros plan sans l'accord des personnes.</li>
         <li><b>Mettre une affiche</b> : onglet Soirées, « + Ajouter une affiche », vérifier la date « Afficher jusqu'au », puis « Enregistrer les affiches ». On peut en mettre plusieurs : sur l'accueil, elles défilent au doigt. La flèche ↑ change l'ordre, la poubelle en retire une.</li>
@@ -183,9 +184,9 @@
       <ul>
         <li><b>Espace gérant</b> (cette page) : prix, cocktails, photos, horaires, soirées, affiches, réservations, wifi, statistiques. Tous les jours.</li>
         <li><b>Gmail du bar</b> (<a href="https://mail.google.com" target="_blank" rel="noopener">mail.google.com</a>) : reçoit les mails de tous les services et récupère les mots de passe.</li>
-        <li><b>Supabase</b> (<a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a>) : stocke la carte, les photos, les réservations et l'historique des statistiques, projet « le-perroquet ». Contient aussi les deux petites fonctions automatiques (alerte e-mail et statistiques). Si la carte ne s'affiche plus, ou pour une sauvegarde.</li>
+        <li><b>Supabase</b> (<a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a>) : stocke la carte, les photos, les réservations et l'historique des statistiques, projet « le-perroquet ». Contient aussi les petites fonctions automatiques (alerte e-mail, e-mails aux clients et statistiques). Si la carte ne s'affiche plus, ou pour une sauvegarde.</li>
         <li><b>Cloudflare</b> (<a href="https://dash.cloudflare.com" target="_blank" rel="noopener">dash.cloudflare.com</a>) : met le site en ligne (projet « le-perroquet »), gère l'adresse leperroquet-macon.fr et compte les visites. Gratuit, sans limite de mises à jour. Rarement.</li>
-        <li><b>Resend</b> (<a href="https://resend.com" target="_blank" rel="noopener">resend.com</a>) : envoie l'e-mail d'alerte des demandes de privatisation (3 000 e-mails gratuits par mois). Rarement.</li>
+        <li><b>Resend</b> (<a href="https://resend.com" target="_blank" rel="noopener">resend.com</a>) : envoie l'e-mail d'alerte des demandes de privatisation et les e-mails aux clients, depuis contact@leperroquet-macon.fr (3 000 e-mails gratuits par mois). Rarement.</li>
         <li><b>GitHub</b> (<a href="https://github.com/perroquetyb/Site-internet" target="_blank" rel="noopener">github.com</a>, compte perroquetyb) : garde le code du site. Seulement pour faire changer le site.</li>
         <li><b>OVHcloud</b> (<a href="https://www.ovh.com/manager/" target="_blank" rel="noopener">ovh.com/manager</a>) : achat et renouvellement de l'adresse leperroquet-macon.fr (payée jusqu'en novembre 2029) et boîtes e-mail du domaine. Les réglages de l'adresse se font maintenant dans Cloudflare.</li>
         <li><b>Netlify</b> (<a href="https://app.netlify.com" target="_blank" rel="noopener">app.netlify.com</a>) : ancien hébergeur, n'est plus utilisé. Peut être supprimé.</li>
@@ -207,6 +208,7 @@
         <li><b>Mot de passe de cet espace oublié</b> : Supabase → Authentication → Users → la ligne du compte → « Send password recovery ». Le lien arrive sur le Gmail du bar.</li>
         <li><b>Mail d'OVH sur le renouvellement</b> : le domaine est payé jusqu'en novembre 2029, puis environ 9,35 € TTC par an. Sans renouvellement, le site et les QR codes cessent de marcher.</li>
         <li><b>Plus d'e-mail d'alerte pour les demandes</b> : vérifier les spams du Gmail du bar, puis sur resend.com → Emails si les envois partent. Les demandes restent de toute façon visibles dans l'onglet Résas.</li>
+        <li><b>Un client n'a pas reçu son e-mail</b> : lui demander de regarder ses spams et vérifier l'adresse dans sa fiche. Sur resend.com → Emails, on voit chaque envoi et s'il a été livré.</li>
         <li><b>Les statistiques ne bougent plus</b> : appuyer sur « Actualiser maintenant » dans l'onglet Stats. Si rien ne change, la clé Cloudflare (CF_API_TOKEN) a peut-être été supprimée : contacter Johnny Germain.</li>
         <li><b>Supabase lent ou qui plante dans Chrome</b> : désactiver la traduction automatique de Chrome pour supabase.com.</li>
         <li><b>Autre souci</b> : contacter Johnny Germain.</li>
@@ -277,10 +279,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/demo-data.js?v=27"></script>
-<script src="js/api.js?v=27"></script>
+<script src="js/demo-data.js?v=28"></script>
+<script src="js/api.js?v=28"></script>
 <script src="js/qr.js"></script>
-<script src="js/stats.js?v=27"></script>
-<script src="js/admin.js?v=27"></script>
+<script src="js/stats.js?v=28"></script>
+<script src="js/admin.js?v=28"></script>
 </body>
 </html>

@@ -613,6 +613,12 @@
   const memeJour = (r) => resa.rows.filter((x) => !x._nouveau && x.id !== r.id && x.jour === r.jour && x.statut !== 'annulee');
   const saved = () => resa.rows.filter((x) => !x._nouveau);
 
+  // E-mails automatiques déjà partis vers le client.
+  function suiviEmails(r) {
+    if (!r.email) return '';
+    const e = [r.recu_envoye && 'demande reçue', r.confirme_envoye && 'confirmation', r.rappel_envoye && 'rappel de la veille'].filter(Boolean);
+    return `<small class="resa-mails">${e.length ? '✉ Envoyé au client : ' + e.join(', ') : '✉ Le client recevra la confirmation par e-mail dès que la réservation est « Confirmée », puis un rappel la veille.'}</small>`;
+  }
   function carte(r) {
     const tel = intlTel(r.telephone);
     const conflit = r.statut !== 'annulee' && memeJour(r).length;
@@ -636,6 +642,8 @@
           <div class="field"><label for="rt-${r.id}">Téléphone</label><input class="inp" type="tel" inputmode="tel" id="rt-${r.id}" data-r="telephone" value="${esc(r.telephone)}" autocomplete="off"></div>
           <div class="field"><label for="rp-${r.id}">Personnes</label><input class="inp" type="number" min="1" inputmode="numeric" id="rp-${r.id}" data-r="personnes" value="${esc(r.personnes ?? '')}"></div>
         </div>
+        <div class="field"><label for="re-${r.id}">E-mail du client (facultatif)</label><input class="inp" type="email" inputmode="email" id="re-${r.id}" data-r="email" value="${esc(r.email || '')}" placeholder="Pour l'e-mail de confirmation et le rappel" autocomplete="off"></div>
+        ${suiviEmails(r)}
         <div class="field"><label for="ro-${r.id}">Occasion</label><input class="inp" id="ro-${r.id}" data-r="evenement" value="${esc(r.evenement || '')}" placeholder="Ex. : anniversaire" autocomplete="off"></div>
         <div class="field"><label for="rn-${r.id}">Note</label><textarea class="inp" id="rn-${r.id}" data-r="note" placeholder="Ex. : anniversaire, gâteau prévu, acompte reçu…">${esc(r.note)}</textarea></div>
         <div class="field"><label for="rs-${r.id}">État</label><select class="inp" id="rs-${r.id}" data-r="statut">${opt('attente')}${opt('confirmee')}${opt('annulee')}</select></div>
@@ -677,6 +685,7 @@
     delete row._nouveau;
     card.querySelectorAll('[data-r]').forEach((el) => { row[el.dataset.r] = el.value.trim(); });
     row.personnes = row.personnes ? Math.max(1, parseInt(row.personnes, 10) || 0) : null;
+    row.email = (row.email || '').toLowerCase();
     return row;
   }
   $('resa-list').addEventListener('click', async (e) => {
@@ -685,18 +694,20 @@
     if (e.target.closest('[data-rsave]')) {
       const row = lire(card);
       if (!row.jour) return note('resa-status', 'Indiquez la date de la réservation.', 'err');
+      if (row.email && !/^[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}$/i.test(row.email)) return note('resa-status', "L'e-mail du client n'est pas valide (ou laissez-le vide).", 'err');
       if (row.statut !== 'annulee') {
         const autres = memeJour(row);
         if (autres.length && !confirm(`Attention : il y a déjà ${autres.length > 1 ? autres.length + ' réservations' : 'une réservation'} le ${dateFr(row.jour, { weekday: 'long', day: 'numeric', month: 'long' })} (${autres.map((x) => (x.client || 'sans nom') + ', ' + ETATS[x.statut].toLowerCase()).join(' ; ')}). Enregistrer quand même ?`)) return;
       }
       try {
-        const { cree_le, ...data } = row;
+        // Les cases d'envoi sont gérées par la base uniquement (évite un double e-mail).
+        const { cree_le, notifie, recu_envoye, confirme_envoye, rappel_envoye, ...data } = row;
         await Api.saveReservation(data);
         resa.rows = await Api.reservations();
         resa.open = null;
         renderResa();
         note('resa-status', row.statut === 'confirmee'
-          ? `Réservation confirmée : le site affiche « Établissement réservé » le ${dateFr(row.jour, { weekday: 'long', day: 'numeric', month: 'long' })}.`
+          ? `Réservation confirmée : le site affiche « Établissement réservé » le ${dateFr(row.jour, { weekday: 'long', day: 'numeric', month: 'long' })}.${row.email ? ' Le client reçoit la confirmation par e-mail.' : ''}`
           : 'Réservation enregistrée.', 'ok');
       } catch (err) {
         console.error(err);
@@ -721,7 +732,7 @@
     if (resa.vue !== 'avenir') $('resa-vue').querySelector('[data-vue="avenir"]').click();
     $('resa-mois').value = '';
     $('resa-statut').value = '';
-    const r = { id: newId(), jour: Api.today(), debut: '18:00', fin: '01:00', client: '', telephone: '', personnes: null, evenement: '', note: '', statut: 'attente', _nouveau: true };
+    const r = { id: newId(), jour: Api.today(), debut: '18:00', fin: '01:00', client: '', telephone: '', email: '', personnes: null, evenement: '', note: '', statut: 'attente', _nouveau: true };
     // La nouvelle fiche n'est enregistrée qu'au clic sur « Enregistrer ».
     resa.rows.push(r);
     resa.open = r.id;
@@ -734,8 +745,8 @@
     const rows = filtres().filter((x) => !x._nouveau).sort((a, b) => (a.jour + a.debut).localeCompare(b.jour + b.debut));
     if (!rows.length) return note('resa-status', 'Aucune réservation à exporter avec ces filtres.', 'err');
     const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [['Date', 'Début', 'Fin', 'Client', 'Téléphone', 'Personnes', 'Occasion', 'État', 'Origine', 'Note', 'Créée le']]
-      .concat(rows.map((r) => [r.jour, r.debut, r.fin, r.client, r.telephone, r.personnes ?? '', r.evenement || '', ETATS[r.statut] || r.statut,
+    const lines = [['Date', 'Début', 'Fin', 'Client', 'Téléphone', 'E-mail', 'Personnes', 'Occasion', 'État', 'Origine', 'Note', 'Créée le']]
+      .concat(rows.map((r) => [r.jour, r.debut, r.fin, r.client, r.telephone, r.email || '', r.personnes ?? '', r.evenement || '', ETATS[r.statut] || r.statut,
         r.source === 'site' ? 'Demande en ligne' : 'Gérant', r.note,
         r.cree_le ? new Date(r.cree_le).toLocaleString('fr-FR') : '']));
     const csv = '﻿' + lines.map((l) => l.map(cell).join(';')).join('\r\n');
