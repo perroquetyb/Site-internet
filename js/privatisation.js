@@ -50,9 +50,10 @@
     const jours = prives.map((d) => I18N.JOURS[lang][d]);
     const liste = jours.length > 1 ? jours.slice(0, -1).join(', ') + (lang === 'en' ? ' and ' : ' et ') + jours[jours.length - 1] : jours[0];
     const x = h[String(prives[0])];
-    $('dispo').textContent = `${t('Disponible à la réservation')}${lang === 'en' ? ':' : ' :'} ${liste}, ${fmt(x[0])} – ${fmt(x[1])}. ${t('Les autres jours, demandez-nous.')}`;
+    const texte = `${t('Disponible à la réservation')}${lang === 'en' ? ':' : ' :'} ${liste}, ${fmt(x[0])} – ${fmt(x[1])}. ${t('Les autres jours, demandez-nous.')}`;
+    $('dispo').innerHTML = `<span class="devis-badge">${esc(t('Réservation sur devis'))}</span><span>${esc(texte)}</span>`;
     $('dispo').hidden = false;
-    $('faq-jours').querySelector('p').textContent = $('dispo').textContent;
+    $('faq-jours').querySelector('p').textContent = `${t('Réservation sur devis')}. ${texte}`;
     $('faq-jours').hidden = false;
   }
 

@@ -430,7 +430,13 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .priv h1 { margin: 26px 0 10px; font-family: var(--serif); font-size: 24px; letter-spacing: .08em; color: var(--gold); text-align: center; line-height: 1.25; }
 .priv h2 { font-family: var(--serif); font-size: 18px; letter-spacing: .1em; color: var(--gold); text-align: center; margin: 24px 0 10px; }
 .priv-intro { color: var(--muted); line-height: 1.6; text-align: center; margin: 0 0 6px; }
-.priv-dispo { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: rgba(217, 180, 108, .1); color: var(--gold); font-size: 14px; text-align: center; }
+.priv-dispo { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(217, 180, 108, .1); border: 1px solid rgba(217, 180, 108, .35); color: var(--gold); font-size: 14px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.devis-badge { position: relative; overflow: hidden; display: inline-block; padding: 7px 18px; border-radius: 999px; background: linear-gradient(135deg, #f3d48f, #c99a4c);
+  color: #1f140e; font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 0 18px rgba(232, 196, 126, .35); }
+.devis-badge::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
+  transform: skewX(-20deg); animation: inst-reflet 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .devis-badge::after { animation: none; } }
 .priv-warn { margin: 8px 0 0; padding: 10px 14px; border-radius: 8px; background: rgba(200, 90, 80, .16); color: #f2c3bb; font-size: 14px; }
 .priv-ok { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; font-size: 14px; color: var(--muted); line-height: 1.5; }
 .priv-ok .check { flex: none; margin-top: 2px; }

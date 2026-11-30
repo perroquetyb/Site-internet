@@ -155,6 +155,7 @@ window.I18N = (() => {
     'PRIVATISER LE PERROQUET': 'BOOK LE PERROQUET PRIVATELY',
     "Anniversaire, soirée entre amis, afterwork, soirée d'entreprise : le bar rien que pour vous. Envoyez votre demande, nous vous recontactons rapidement pour la confirmer.": 'Birthday, night out with friends, afterwork, company party: the whole bar just for you. Send your request and we will get back to you quickly to confirm it.',
     'Les autres jours, demandez-nous.': 'Other days: just ask.',
+    'Réservation sur devis': 'Booking by quote',
     'Date souhaitée': 'Preferred date',
     'De': 'From',
     'À': 'To',
