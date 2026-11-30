@@ -86,7 +86,27 @@
   }
 
   // Photos d'ambiance
-  if (Galerie.afficher($('galerie'), Galerie.lire(infos))) $('galerie').hidden = false;
+  // Ambiance : billets de musique + 3 polaroïds (cadres vides → photos d'ambiance)
+  try {
+    const st = JSON.parse(infos.styles_musique || 'null');
+    if (Array.isArray(st) && st.length) {
+      $('billets').innerHTML = st.map((s, k) => `<span class="billet" style="--r:${['-3deg', '2deg', '-1deg', '3deg', '-2deg', '1deg'][k % 6]}">${esc(I18N.t(s))}</span>`).join('');
+    }
+  } catch (e) { /* billets par défaut */ }
+  const galerie = Galerie.lire(infos);
+  let pols = [];
+  try { pols = (JSON.parse(infos.polaroids || '[]') || []).filter((p) => p && p.url); } catch (e) { pols = []; }
+  for (const g of galerie) { if (pols.length >= 3) break; if (!pols.some((p) => p.url === g.url)) pols.push(g); }
+  if (pols.length) {
+    const leg = (p) => (I18N.lang === 'en' && p.legende_en) || p.legende || '';
+    const vues = galerie.slice();
+    pols.forEach((p) => { if (!vues.some((g) => g.url === p.url)) vues.push(p); });
+    $('polas').className = 'polas n' + pols.length;
+    $('polas').innerHTML = pols.slice(0, 3).map((p, k) => `<button type="button" class="pola" data-k="${vues.findIndex((g) => g.url === p.url)}" aria-label="${esc(leg(p) || I18N.t('Voir les photos'))}">
+        <span class="scotch" aria-hidden="true"></span><img src="${esc(p.url)}" alt="${esc(leg(p))}" loading="lazy" decoding="async"><span class="pola-leg">${esc(leg(p))}</span></button>`).join('');
+    $('polas').addEventListener('click', (e) => { const b = e.target.closest('.pola'); if (b) Galerie.ouvrir(vues, Math.max(0, +b.dataset.k)); });
+    $('polas').hidden = false;
+  }
 
   // Avis Google
   if (window.Avis && Avis.afficher($('avis'), infos)) $('bloc-avis').hidden = false;

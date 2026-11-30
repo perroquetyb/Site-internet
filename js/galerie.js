@@ -90,5 +90,5 @@ window.Galerie = (() => {
     return true;
   }
 
-  return { lire, afficher };
+  return { lire, afficher, ouvrir };
 })();

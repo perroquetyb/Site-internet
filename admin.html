@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#1f140e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=36">
+<link rel="stylesheet" href="css/style.css?v=37">
 </head>
 <body>
 <div class="page">
@@ -53,6 +53,7 @@
       <button class="tab on" data-panel="prix" aria-pressed="true">Prix</button>
       <button class="tab" data-panel="infos" aria-pressed="false">Infos</button>
       <button class="tab" data-panel="soirees" aria-pressed="false">Soirées</button>
+      <button class="tab" data-panel="ambiance" aria-pressed="false">Ambiance</button>
       <button class="tab" data-panel="resa" aria-pressed="false">Résas</button>
       <button class="tab" data-panel="wifi" aria-pressed="false">Wifi</button>
       <button class="tab" data-panel="stats" aria-pressed="false">Stats</button>
@@ -123,13 +124,6 @@
     </section>
 
     <section id="panel-soirees" hidden>
-      <h2>PHOTOS D'AMBIANCE</h2>
-      <p class="hint">Photos de soirées, de la salle, des cocktails… Elles défilent sur l'accueil et sur la page « Privatiser le bar ». Choisissez des photos où l'on voit l'ambiance ; évitez les visages en gros plan sans l'accord des personnes.</p>
-      <div id="galerie"></div>
-      <button class="add" type="button" id="gal-pick">+ Ajouter des photos</button>
-      <button class="btn gold" id="save-gal" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les photos</button>
-      <div class="note" id="gal-status" role="status" hidden></div>
-      <input type="file" id="gal-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
 
       <h2>AFFICHES</h2>
       <p class="hint">Affichées sur l'accueil, au-dessus des soirées (on les fait défiler du doigt s'il y en a plusieurs). Chacune disparaît seule après sa date.</p>
@@ -145,6 +139,36 @@
       <button class="add" id="add-event">+ Ajouter une soirée</button>
       <button class="btn gold" id="save-events" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer l'agenda</button>
       <div class="note" id="events-status" role="status" hidden></div>
+    </section>
+
+    <section id="panel-ambiance" hidden>
+      <h2>LES 3 POLAROÏDS DE L'ACCUEIL</h2>
+      <p class="hint">Pour chaque cadre : une photo du téléphone ou de l'ordinateur (ou en prendre une), ou une photo déjà sur le site. Écrivez la légende en dessous (traduite seule en anglais). Un cadre vide prend une photo d'ambiance.</p>
+      <div class="pola-cadres" id="pola-cadres"></div>
+
+      <h2>LES BILLETS DE MUSIQUE</h2>
+      <p class="hint">Les styles affichés sur l'accueil. Touchez × pour en retirer un.</p>
+      <div class="billets billets-edit" id="billets-edit"></div>
+      <div class="billet-ajout"><label class="sr-only" for="billet-nouveau">Nouveau style</label><input class="inp" id="billet-nouveau" maxlength="30" placeholder="Ex. : Bachata"><button class="btn gold" type="button" id="billet-plus">Ajouter</button></div>
+
+      <button class="btn gold" id="save-amb" style="width:100%;min-height:52px;font-size:16px;margin-top:20px">Enregistrer l'ambiance</button>
+      <div class="note" id="amb-status" role="status" hidden></div>
+      <input type="file" id="pola-file" accept="image/jpeg,image/png,image/webp" hidden>
+
+      <h2>PHOTOS D'AMBIANCE</h2>
+      <p class="hint">Photos de soirées, de la salle, des cocktails… Elles s'ouvrent en grand quand on touche un polaroïd de l'accueil, et défilent sur la page « Privatiser le bar ». Choisissez des photos où l'on voit l'ambiance ; évitez les visages en gros plan sans l'accord des personnes.</p>
+      <div id="galerie"></div>
+      <button class="add" type="button" id="gal-pick">+ Ajouter des photos</button>
+      <button class="btn gold" id="save-gal" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les photos</button>
+      <div class="note" id="gal-status" role="status" hidden></div>
+      <input type="file" id="gal-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+
+      <div class="fenetre" id="pola-fen" hidden role="dialog" aria-modal="true" aria-label="Photos du site">
+        <div class="fenetre-boite">
+          <div class="fenetre-tete"><b>PHOTOS DU SITE</b><button type="button" id="pola-fen-x" aria-label="Fermer">×</button></div>
+          <div id="pola-fen-liste"></div>
+        </div>
+      </div>
     </section>
 
     <section id="panel-resa" hidden>
@@ -305,10 +329,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=4"></script>
-<script src="js/demo-data.js?v=36"></script>
-<script src="js/api.js?v=36"></script>
-<script src="js/qr.js?v=36"></script>
-<script src="js/stats.js?v=36"></script>
-<script src="js/admin.js?v=36"></script>
+<script src="js/demo-data.js?v=37"></script>
+<script src="js/api.js?v=37"></script>
+<script src="js/qr.js?v=37"></script>
+<script src="js/stats.js?v=37"></script>
+<script src="js/admin.js?v=37"></script>
 </body>
 </html>

@@ -238,7 +238,7 @@
       x.classList.toggle('on', x === b);
       x.setAttribute('aria-pressed', x === b);
     });
-    ['prix', 'infos', 'soirees', 'resa', 'wifi', 'stats', 'aide'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
+    ['prix', 'infos', 'soirees', 'ambiance', 'resa', 'wifi', 'stats', 'aide'].forEach((p) => { $('panel-' + p).hidden = b.dataset.panel !== p; });
     if (b.dataset.panel === 'infos') fillMoment();
     if (b.dataset.panel === 'stats') Stats.charger();
     $('savebar').hidden = b.dataset.panel !== 'prix';
@@ -330,6 +330,7 @@
     showAffiches(i);
     showGalerie(i);
     showAvis(i);
+    showAmbiance(i);
   }
 
   // ---------- Avis Google ----------
@@ -359,6 +360,113 @@
     }
     return JSON.stringify(out);
   }
+
+  // ---------- Ambiance : polaroïds et billets ----------
+  // infos.polaroids : [{ url, legende, legende_en }] (3 cadres) ; infos.styles_musique : ["Afro vibes", …]
+  const STYLES_DEFAUT = ["Afro vibes", "Amapiano", "Reggaeton", "Kizomba", "Zouk", "Reggae", "Rap FR & Old School", "Variété française", "Concerts live", "DJs", "Cours de danse", "Good vibes"];
+  let pol = [], polOrig = [], styles = [], polCible = 0;
+  function showAmbiance(i) {
+    let p = [];
+    try { p = JSON.parse(i.polaroids || '[]') || []; } catch (e) { p = []; }
+    pol = [0, 1, 2].map((k) => ({ url: '', legende: '', legende_en: '', ...(p[k] || {}) }));
+    polOrig = pol.map((x) => ({ ...x }));
+    try { styles = JSON.parse(i.styles_musique || 'null'); } catch (e) { styles = null; }
+    if (!Array.isArray(styles)) styles = STYLES_DEFAUT.slice();
+    renderPolas();
+    renderBillets();
+  }
+  function renderPolas() {
+    $('pola-cadres').innerHTML = pol.map((p, k) => `<div class="pola-cadre" data-p="${k}">
+        <div class="pola-photo"${p.url ? ` style="background-image:url('${esc(p.url)}')"` : ''}>${p.url ? `<button type="button" class="pola-x" data-pvide aria-label="Vider le cadre ${k + 1}">×</button>` : '<span>Cadre vide</span>'}</div>
+        <label class="sr-only" for="pl-${k}">Légende du polaroïd ${k + 1}</label>
+        <input class="pola-leg" id="pl-${k}" data-pleg value="${esc(p.legende)}" placeholder="Légende" maxlength="30">
+        <div class="pola-choix">
+          <button type="button" data-pfile>📱 Téléphone / ordi</button>
+          <button type="button" data-psite>🖼 Photos du site</button>
+        </div>
+      </div>`).join('');
+  }
+  function renderBillets() {
+    $('billets-edit').innerHTML = styles.map((s, k) => `<span class="billet" style="--r:${['-3deg', '2deg', '-1deg', '3deg', '-2deg', '1deg'][k % 6]}">${esc(s)}<button type="button" data-bx="${k}" aria-label="Retirer ${esc(s)}">×</button></span>`).join('')
+      || '<p style="color:var(--dim)">Aucun style : ajoutez-en un ci-dessous.</p>';
+  }
+  // Toutes les photos déjà présentes sur le site, rangées par rubrique.
+  function photosDuSite() {
+    const vu = new Set();
+    const uniq = (l) => l.filter((u) => u && !vu.has(u) && vu.add(u));
+    return [
+      ["Photos d'ambiance", uniq(gal.map((g) => g.url))],
+      ['Photos des cocktails', uniq(state.cocktails.map((c) => c.photo_url))],
+      ['Affiches des soirées', uniq(affs.map((a) => a.url))],
+      ['Polaroïds actuels', uniq(pol.map((p) => p.url))],
+    ].filter(([, l]) => l.length);
+  }
+  $('pola-cadres').addEventListener('input', (e) => {
+    if (e.target.hasAttribute('data-pleg')) pol[+e.target.closest('[data-p]').dataset.p].legende = e.target.value;
+  });
+  $('pola-cadres').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-p]');
+    if (!c) return;
+    polCible = +c.dataset.p;
+    if (e.target.closest('[data-pfile]')) $('pola-file').click();
+    else if (e.target.closest('[data-pvide]')) { pol[polCible].url = ''; renderPolas(); note('amb-status', "Pensez à appuyer sur « Enregistrer l'ambiance ».", 'ok'); }
+    else if (e.target.closest('[data-psite]')) {
+      const l = photosDuSite();
+      $('pola-fen-liste').innerHTML = l.length ? l.map(([t, urls]) => `<h4>${esc(t)}</h4><div class="fenetre-grille">${urls.map((u) => `<button type="button" data-url="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('')
+        : '<p style="color:var(--dim)">Aucune photo sur le site pour le moment.</p>';
+      $('pola-fen').hidden = false;
+    }
+  });
+  $('pola-fen').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-url]');
+    if (b) { pol[polCible].url = b.dataset.url; renderPolas(); note('amb-status', "Pensez à appuyer sur « Enregistrer l'ambiance ».", 'ok'); }
+    if (b || e.target.closest('#pola-fen-x') || e.target === $('pola-fen')) $('pola-fen').hidden = true;
+  });
+  $('pola-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      note('amb-status', 'Envoi de la photo…', 'ok');
+      pol[polCible].url = await Api.uploadPhoto(f, 1200);
+      renderPolas();
+      note('amb-status', "Photo ajoutée : appuyez sur « Enregistrer l'ambiance ».", 'ok');
+    } catch (err) {
+      console.error(err);
+      note('amb-status', "L'envoi a échoué : " + (err.message || err), 'err');
+    }
+  });
+  $('billets-edit').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-bx]');
+    if (!b) return;
+    styles.splice(+b.dataset.bx, 1);
+    renderBillets();
+  });
+  function ajouterBillet() {
+    const v = $('billet-nouveau').value.trim();
+    if (!v) return;
+    if (!styles.some((s) => s.toLowerCase() === v.toLowerCase())) styles.push(v);
+    $('billet-nouveau').value = '';
+    renderBillets();
+  }
+  $('billet-plus').addEventListener('click', ajouterBillet);
+  $('billet-nouveau').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ajouterBillet(); } });
+  $('save-amb').addEventListener('click', async () => {
+    note('amb-status', 'Enregistrement et traduction des légendes…', 'ok');
+    try {
+      for (let k = 0; k < 3; k++) {
+        const p = pol[k], o = polOrig[k] || {};
+        p.legende = String(p.legende || '').trim();
+        p.legende_en = await autoEn(p.legende, p.legende_en, o.legende, o.legende_en);
+      }
+      await Api.saveInfos({ polaroids: JSON.stringify(pol), styles_musique: JSON.stringify(styles) });
+      polOrig = pol.map((x) => ({ ...x }));
+      note('amb-status', "Ambiance enregistrée : elle est à jour sur l'accueil.", 'ok');
+    } catch (err) {
+      console.error(err);
+      note('amb-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+    }
+  });
 
   // ---------- Photos d'ambiance ----------
   // Stockées dans infos.galerie : [{ url, legende, legende_en }], dans l'ordre d'affichage.

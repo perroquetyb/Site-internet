@@ -468,6 +468,50 @@ a.avis-carte:hover, a.avis-carte:focus-visible { border-color: var(--gold); back
 @keyframes avis-balaie-g { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(18deg); } }
 @keyframes avis-balaie-d { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-18deg); } }
 @media (prefers-reduced-motion: reduce) { .avis-scene, .avis-scene::before, .avis-spots .spot { animation: none !important; } }
+/* Ambiance : billets de musique et polaroïds */
+.billets { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; }
+.billet { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px 8px 14px; background: #f3e6cf; color: #2a1b13; font-weight: 700; font-size: 13px; letter-spacing: .03em;
+  border-radius: 4px; transform: rotate(var(--r, 0deg));
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.billet::after { content: ''; position: absolute; top: 4px; bottom: 4px; right: 9px; border-right: 1.5px dashed rgba(42, 27, 19, .35); }
+.polas { position: relative; height: 340px; margin-top: 18px; }
+.pola { position: absolute; width: 62%; padding: 9px 9px 0; border: 0; background: #fbf6ec; border-radius: 3px; box-shadow: 0 12px 28px rgba(0, 0, 0, .55);
+  transform: rotate(var(--r)); transition: transform .35s; cursor: zoom-in; text-align: center; font: inherit; }
+.pola img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; filter: sepia(.15) saturate(1.1); }
+.pola-leg { display: block; min-height: 30px; padding: 6px 2px 10px; font-family: 'Caveat', cursive; font-size: 22px; color: #3a2618; line-height: 1; }
+.pola .scotch { position: absolute; top: -9px; left: 50%; width: 54px; height: 18px; translate: -50% 0; rotate: -4deg; background: rgba(243, 230, 207, .55); }
+.pola:nth-child(1) { left: 0; top: 18px; --r: -7deg; }
+.pola:nth-child(2) { right: 0; top: 0; --r: 6deg; }
+.pola:nth-child(3) { left: 19%; top: 74px; --r: -1deg; z-index: 2; }
+.polas.n1 { height: auto; } .polas.n1 .pola { position: relative; display: block; margin: 0 auto; left: auto; top: auto; --r: -2deg; }
+.polas.n2 { height: 300px; }
+.pola:hover, .pola:focus-visible { transform: rotate(0) scale(1.05); z-index: 5; }
+/* Espace gérant : onglet Ambiance */
+.pola-cadres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.pola-cadre { background: #fbf6ec; padding: 6px; border-radius: 3px; box-shadow: 0 6px 14px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 4px; }
+.pola-photo { position: relative; aspect-ratio: 1; background: #e9dcc5 center / cover no-repeat; display: flex; align-items: center; justify-content: center; color: #7a6248; font-size: 12px; text-align: center; }
+.pola-x { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(31, 20, 14, .8); color: #fff; font-size: 16px; cursor: pointer; }
+.pola-cadre .pola-leg { width: 100%; min-height: 0; border: 0; border-bottom: 1px dashed #c9b38c; background: transparent; text-align: center; padding: 4px 0; font-size: 19px; outline: none; }
+.pola-choix { display: flex; flex-direction: column; gap: 4px; }
+.pola-choix button { min-height: 34px; padding: 4px 2px; border-radius: 6px; border: 1px solid #c9b38c; background: #f3e6cf; color: #3a2618; font-size: 11px; font-weight: 700; cursor: pointer; }
+.billets-edit { justify-content: flex-start; margin-top: 10px; }
+.billets-edit .billet button { border: 0; background: none; color: #8a3b2a; font-size: 16px; line-height: 1; padding: 0 0 0 2px; cursor: pointer; }
+.billet-ajout { display: flex; gap: 8px; margin-top: 12px; }
+.billet-ajout .inp { flex: 1; min-width: 0; }
+.billet-ajout .btn { min-height: 48px; padding: 0 16px; }
+.fenetre { position: fixed; inset: 0; z-index: 60; background: rgba(10, 6, 4, .85); display: flex; align-items: flex-end; justify-content: center; }
+.fenetre[hidden] { display: none; }
+.fenetre-boite { width: 100%; max-width: 520px; max-height: 82vh; overflow: auto; background: var(--bg2); border-radius: 18px 18px 0 0; padding: 16px 14px 24px; }
+.fenetre-tete { display: flex; justify-content: space-between; align-items: center; }
+.fenetre-tete b { font-family: var(--serif); color: var(--gold); letter-spacing: .08em; }
+.fenetre-tete button { border: 0; background: none; color: var(--muted); font-size: 28px; cursor: pointer; }
+.fenetre-boite h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+.fenetre-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fenetre-grille button { padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: #000; cursor: pointer; }
+.fenetre-grille button:hover, .fenetre-grille button:focus-visible { border-color: var(--gold); }
+.fenetre-grille img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 340px) { .pola-cadres { gap: 6px; } .pola-choix button { font-size: 10px; } }
 .resa-mails { display: block; font-size: 13px; color: var(--dim); margin: -2px 0 6px; line-height: 1.4; }
 details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); margin-top: 4px; }
 .tab.alert { color: var(--gold); font-weight: 700; }
@@ -602,6 +646,11 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .st-vide { color: var(--dim); font-size: 14px; }
 .tabs .tab { padding-left: 4px; padding-right: 4px; }
 /* Très petits écrans : les 6 onglets de l'espace gérant tiennent sur une ligne. */
+/* 8 onglets : deux lignes de 4 sur téléphone */
+@media (max-width: 480px) {
+  .admin .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .admin .tabs .tab { min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 14px; }
+}
 @media (max-width: 340px) {
   .admin .tabs { gap: 0; }
   .admin .tabs .tab { font-size: 12px; letter-spacing: 0; padding-left: 2px; padding-right: 2px; min-width: 0; }
