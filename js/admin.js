@@ -492,6 +492,10 @@
         <div class="aff-side">
           <label for="gl-${k}">Légende (facultatif)</label>
           <input class="inp" id="gl-${k}" data-gl value="${esc(g.legende || '')}" placeholder="Ex. : Soirée kizomba" maxlength="80">
+          <label for="gs-${k}">Soirée (page Soirées)</label>
+          <select class="inp" id="gs-${k}" data-gsoir>
+            ${[['', 'Toutes les soirées'], ['4', 'Jeudi'], ['5', 'Vendredi'], ['6', 'Samedi']].map(([v, n]) => `<option value="${v}"${String(g.soir || '') === v ? ' selected' : ''}>${n}</option>`).join('')}
+          </select>
           <div class="aff-btns">
             <button class="icon-btn" type="button" data-gup aria-label="Monter la photo ${k + 1}"${k ? '' : ' disabled'}>↑</button>
             <button class="icon-btn" type="button" data-gdel aria-label="Retirer la photo ${k + 1}">${TRASH}</button>
@@ -502,6 +506,10 @@
   $('galerie').addEventListener('input', (e) => {
     if (!e.target.hasAttribute('data-gl')) return;
     gal[+e.target.closest('[data-g]').dataset.g].legende = e.target.value;
+  });
+  $('galerie').addEventListener('change', (e) => {
+    if (!e.target.hasAttribute('data-gsoir')) return;
+    gal[+e.target.closest('[data-g]').dataset.g].soir = e.target.value;
   });
   $('galerie').addEventListener('click', (e) => {
     const row = e.target.closest('[data-g]');

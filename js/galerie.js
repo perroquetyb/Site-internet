@@ -81,11 +81,15 @@ window.Galerie = (() => {
     const pas = () => (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 12 : track.clientWidth);
     const index = () => Math.round(track.scrollLeft / pas());
     track.addEventListener('scroll', () => { if (pos) pos.textContent = `${Math.min(index(), list.length - 1) + 1} / ${list.length}`; }, { passive: true });
+    conteneur._gal = { list, track: () => track, pas, index };
+    if (conteneur._galEcoute) return true;
+    conteneur._galEcoute = true;
     conteneur.addEventListener('click', (e) => {
+      const g = conteneur._gal;
       const it = e.target.closest('.gal-item');
-      if (it) return ouvrir(list, +it.dataset.k);
+      if (it) return ouvrir(g.list, +it.dataset.k);
       const a = e.target.closest('.gal-arrow');
-      if (a) track.scrollTo({ left: (index() + Number(a.dataset.d)) * pas(), behavior: 'smooth' });
+      if (a) g.track().scrollTo({ left: (g.index() + Number(a.dataset.d)) * g.pas(), behavior: 'smooth' });
     });
     return true;
   }

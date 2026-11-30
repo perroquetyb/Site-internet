@@ -55,6 +55,8 @@
       styles: ['Reggaeton', 'Dembow', 'Bachata', 'Merengue', 'Dancehall', 'Shatta', 'Soca', 'Kompa', 'R&B 2000'] },
   ];
   const jourDe = (iso) => new Date(iso + 'T12:00:00').getDay();
+  // Photos d'ambiance : chacune peut être rattachée à un soir (champ « soir » = 4, 5 ou 6) ou à toutes.
+  const galerie = Galerie.lire(infos);
 
   // Affiches en cours, rattachées à leur soir par le gérant (champ « jour »).
   let affs = [];
@@ -117,6 +119,9 @@
       ${a ? `<a class="soir-affiche" href="${esc(a.url)}" target="_blank" rel="noopener">🔍 ${esc(t('Voir l’affiche'))}</a>` : ''}
       ${r ? `<a class="btn gold soir-cta" href="${esc(r.href)}"${r.ext ? ' target="_blank" rel="noopener"' : ''}>${esc(r.txt)}</a>` : ''}`;
     if (evs.length) Agenda.afficher($('soir-events'), evs, { compact: true });
+    const photos = galerie.filter((g) => !g.soir || String(g.soir) === String(s.j));
+    const ok = Galerie.afficher($('galerie'), photos);
+    $('galerie').hidden = !ok; $('t-gal').hidden = !ok;
     if (history.replaceState) history.replaceState(null, '', '#' + s.ancre);
     if (defiler) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -130,7 +135,6 @@
   const prochain = events.length ? SOIRS.findIndex((s) => s.j === jourDe(events[0].jour)) : -1;
   ouvrir(demande >= 0 ? demande : prochain >= 0 ? prochain : 0, demande >= 0);
 
-  if (Galerie.afficher($('galerie'), Galerie.lire(infos))) { $('galerie').hidden = false; $('t-gal').hidden = false; }
 })();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
