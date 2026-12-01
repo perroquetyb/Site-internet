@@ -84,6 +84,7 @@ window.I18N = (() => {
     'Soirées & cours de danse': 'Dance nights & classes',
     'Tout le programme': 'Full programme',
     'Trois soirs, trois ambiances': 'Three nights, three vibes',
+    'Sons de la soirée': 'Music of the night',
     'Agrandir la photo': 'Enlarge the photo',
     'SOIRÉES SPÉCIALES': 'SPECIAL EVENTS',
     'Faut-il venir accompagné ?': 'Do I need to come with someone?',

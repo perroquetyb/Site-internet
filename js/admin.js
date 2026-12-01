@@ -763,6 +763,11 @@
   const libJ = (j) => { const d = new Date(j + 'T12:00:00'); return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS_PG[d.getMonth()]}`; };
   const coupe = (t) => { t = String(t || ''); const k = t.indexOf(' · '); return k > 0 ? { nom: t.slice(0, k), theme: t.slice(k + 3) } : { nom: t, theme: '' }; };
   const serieCourante = () => pg.series.find((x) => x.nom === pg.serie);
+  // Sons propres à une date : dernière ligne de la description, « 🎵 Afrobeats • Amapiano… ».
+  const SONS = '\n🎵 ';
+  const sonsDe = (d) => { const t = String(d || ''); const k = t.indexOf(SONS); return k >= 0 ? t.slice(k + SONS.length).trim() : ''; };
+  const sansSons = (d) => { const t = String(d || ''); const k = t.indexOf(SONS); return k >= 0 ? t.slice(0, k) : t; };
+  const avecSons = (desc, sons) => sansSons(desc).trim() + (String(sons || '').trim() ? SONS + String(sons).trim() : '');
 
   function chargerSeries() {
     let base = [];
@@ -772,7 +777,7 @@
       const c = coupe(r.titre);
       if (!c.nom) return;
       let S = pg.series.find((x) => x.nom === c.nom);
-      if (!S) { S = { nom: c.nom, jour: jourSem(r.jour), heure: r.heure || '21:00', desc: r.description || '', themes: [] }; pg.series.push(S); }
+      if (!S) { S = { nom: c.nom, jour: jourSem(r.jour), heure: r.heure || '21:00', desc: sansSons(r.description), themes: [] }; pg.series.push(S); }
       if (c.theme && !S.themes.includes(c.theme)) S.themes.push(c.theme);
     });
     // Les samedis sont toujours proposés (heure et description modifiables).
@@ -814,9 +819,9 @@
       const j = isoJ(new Date(a, m - 1, d));
       if (j < auj || jourSem(j) !== S.jour) continue;
       const r = deja.find((x) => x.jour === j);
-      pg.lignes.push(r ? { date: j, theme: coupe(r.titre).theme, actif: true, id: r.id, modif: false } : { date: j, theme: '', actif: !deja.length, id: null, modif: !deja.length });
+      pg.lignes.push(r ? { date: j, theme: coupe(r.titre).theme, sons: sonsDe(r.description), actif: true, id: r.id, modif: false } : { date: j, theme: '', sons: '', actif: !deja.length, id: null, modif: !deja.length });
     }
-    deja.filter((r) => !pg.lignes.some((l) => l.id === r.id)).forEach((r) => pg.lignes.push({ date: r.jour, theme: coupe(r.titre).theme, actif: true, id: r.id, modif: false, exc: true }));
+    deja.filter((r) => !pg.lignes.some((l) => l.id === r.id)).forEach((r) => pg.lignes.push({ date: r.jour, theme: coupe(r.titre).theme, sons: sonsDe(r.description), actif: true, id: r.id, modif: false, exc: true }));
     pg.lignes.sort((x, y) => x.date.localeCompare(y.date));
     renderEvents();
   }
@@ -845,6 +850,8 @@
             <option value="__libre">✏️ Écrire un autre thème…</option>
           </select>
           <input class="inp pg-libre" data-libre placeholder="Écrivez le thème puis validez" maxlength="60" hidden>
+          <label class="pg-sons-l" for="pg-s${i}">🎵 Sons de la soirée (facultatif)</label>
+          <input class="inp" id="pg-s${i}" data-sons value="${esc(l.sons || '')}" placeholder="Ex. : Afrobeats • Amapiano • R&B" maxlength="120"${l.actif ? '' : ' disabled'}>
         </div>
         ${l.exc || l.ajout ? '<button type="button" class="pg-suppr" data-suppr>Supprimer cette date</button>' : ''}
       </div>`;
@@ -886,6 +893,11 @@
     }
   });
   $('events').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-libre]')) { e.preventDefault(); e.target.blur(); } });
+  $('events').addEventListener('input', (e) => {
+    if (!e.target.matches('[data-sons]')) return;
+    const l = pg.lignes[+e.target.closest('[data-i]').dataset.i];
+    l.sons = e.target.value.replace(/\s*\n\s*/g, ' '); l.modif = true;
+  });
   $('events').addEventListener('focusout', (e) => {
     if (!e.target.matches('[data-libre]')) return;
     const v = e.target.value.trim().replace(/\s*·\s*/g, ' - ');
@@ -909,7 +921,8 @@
     for (const r of ev.rows) {
       const o = orig[r.id] || {};
       r.titre_en = await autoEn(r.titre, r.titre_en, o.titre, o.titre_en);
-      r.description_en = await autoEn(r.description, r.description_en, o.description, o.description_en);
+      // Les sons (noms de styles) ne se traduisent pas : seule la description est traduite.
+      r.description_en = avecSons(await autoEn(sansSons(r.description), sansSons(r.description_en), sansSons(o.description), sansSons(o.description_en)), sonsDe(r.description));
     }
     ev.rows.sort((a, b) => (a.jour + a.heure).localeCompare(b.jour + b.heure));
     const rows = ev.rows.map((r, i) => ({ id: r.id, jour: r.jour, heure: r.heure || '', titre: r.titre.trim(), description: (r.description || '').trim(),
@@ -931,8 +944,8 @@
         const titre = l.theme ? `${S.nom} · ${l.theme}` : S.nom;
         const r = l.id && ev.rows.find((x) => x.id === l.id);
         if (!l.actif) { if (r) { ev.rows = ev.rows.filter((x) => x.id !== r.id); ev.del.push(r.id); } return; }
-        if (r) Object.assign(r, { jour: l.date, titre, heure: S.heure, description: S.desc });
-        else ev.rows.push({ id: newId(), jour: l.date, heure: S.heure, titre, description: S.desc, titre_en: '', description_en: '' });
+        if (r) Object.assign(r, { jour: l.date, titre, heure: S.heure, description: avecSons(S.desc, l.sons) });
+        else ev.rows.push({ id: newId(), jour: l.date, heure: S.heure, titre, description: avecSons(S.desc, l.sons), titre_en: '', description_en: '' });
       });
       await sauverTout();
       charger();
@@ -956,7 +969,7 @@
         ev.rows.forEach((r) => {
           const c = coupe(r.titre);
           if (c.nom !== S.nom) return;
-          r.titre = c.theme ? `${val.nom} · ${c.theme}` : val.nom; r.heure = val.heure; r.description = val.desc;
+          r.titre = c.theme ? `${val.nom} · ${c.theme}` : val.nom; r.heure = val.heure; r.description = avecSons(val.desc, sonsDe(r.description));
         });
         Object.assign(S, val);
         pg.serie = S.nom;

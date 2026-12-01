@@ -863,6 +863,10 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .story-nav:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .story-loupe { position: absolute; right: 12px; bottom: 12px; z-index: 4; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .6); background: rgba(0, 0, 0, .45); color: #fff; font-size: 18px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .story img.on, .story-barres .cours i { animation: none; } .story-barres .cours i { width: 100%; } }
+/* Sons propres à une date (programme) */
+.ev-sons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.ev-sons span { font-size: 11px; padding: 3px 9px; border-radius: 999px; color: #fff; border: 1px solid color-mix(in srgb, var(--c, var(--gold)) 70%, transparent); background: color-mix(in srgb, var(--c, var(--gold)) 16%, transparent); }
+.pg-sons-l { font-size: 12px; color: var(--dim); margin-top: 2px; }
 .soir-affiche { display: block; text-align: center; margin-top: 14px; min-height: 44px; line-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .soir-cta { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; font-size: 16px; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .pan, .pan-contenu, .soir-detail { transition: none; animation: none; } }

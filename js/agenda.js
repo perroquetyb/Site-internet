@@ -11,9 +11,15 @@ window.Agenda = (() => {
       const d = new Date(e.jour + 'T12:00:00');
       const wd = d.toLocaleDateString(loc, { weekday: 'long' });
       const mon = d.toLocaleDateString(loc, { month: 'short' }).replace('.', '');
+      // La description peut finir par une ligne « 🎵 sons de la soirée » : affichée à part, en pastilles.
+      const desc = String((lang === 'en' && e.description_en) || e.description || '');
+      const k = desc.search(/\n\s*🎵/);
+      const texte = k >= 0 ? desc.slice(0, k).trim() : desc.trim();
+      const sons = k >= 0 ? desc.slice(k).replace(/^\s*🎵\s*/, '').trim() : '';
+      const pastilles = sons ? `<div class="ev-sons" aria-label="${esc(t('Sons de la soirée'))}">${sons.split(/\s*[•·,|]\s*/).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
       return `<div class="event" id="soiree-${esc(e.jour)}"><div class="date"><b>${d.getDate()}</b><span>${esc(mon)}</span></div>
         <div><div class="t">${esc((lang === 'en' && e.titre_en) || e.titre)}</div><div class="m">${esc(wd)}${e.heure ? ' · ' + esc(lang === 'en' ? e.heure : e.heure.replace(':', 'h')) : ''}</div>
-        ${e.description && !compact ? `<div class="d">${esc((lang === 'en' && e.description_en) || e.description)}</div>` : ''}
+        ${texte && !compact ? `<div class="d">${esc(texte)}</div>` : ''}${pastilles}
         <div class="ev-actions"><button type="button" class="ev-btn" data-cal="${esc(e.id)}">📅 ${esc(t('Ajouter à mon agenda'))}</button><button type="button" class="ev-btn" data-share="${esc(e.id)}">↗ ${esc(t('Partager'))}</button></div>
         </div></div>`;
     }).join('');
