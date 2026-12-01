@@ -836,7 +836,7 @@
     const etat = etatMois(S.nom, pg.mois);
     const libEtat = { vide: 'Mois vide', brouillon: '📝 Brouillon : pas encore sur le site', publie: '✅ Publié : visible sur le site' }[etat];
     $('pg-resume').innerHTML = `<span>Chaque <b>${esc(JOURS[S.jour])}</b> à <b>${esc(String(S.heure).replace(':', 'h'))}</b></span>
-      <div class="pg-etat-mois ${etat}"><span>${libEtat}</span>${etat === 'brouillon' ? '<button type="button" class="pg-publier" id="pg-publier">📢 Publier le mois</button>' : ''}${etat === 'publie' ? '<button type="button" class="pg-retirer" id="pg-retirer">Retirer du site</button>' : ''}</div>
+      <div class="pg-etat-mois ${etat}"><span>${libEtat}</span>${etat === 'brouillon' ? '<button type="button" class="pg-publier" id="pg-publier">📢 Publier le mois</button>' : ''}${etat === 'publie' ? '<button type="button" class="pg-retirer" id="pg-retirer">↩ Retirer du site</button>' : ''}</div>
       <button type="button" class="pg-modif" id="pg-modif">✏️ Modifier le nom, le jour, l'heure ou la description</button>`;
     renderVue();
     const [a, m] = pg.mois.split('-').map(Number), auj = Api.today();

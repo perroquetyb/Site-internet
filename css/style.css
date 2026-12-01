@@ -329,7 +329,8 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .pg-etat-mois.publie { background: rgba(61, 220, 132, .1); border-color: rgba(61, 220, 132, .5); }
 .pg-etat-mois.vide { color: var(--dim); }
 .pg-publier { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--gold); color: #1c120c; font-weight: 700; font-size: 14px; cursor: pointer; }
-.pg-retirer { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .35); background: none; color: var(--text); font-size: 13px; cursor: pointer; }
+.pg-retirer { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 120, 110, .55); background: rgba(255, 120, 110, .08); color: #ffb1a8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s; }
+.pg-retirer:hover, .pg-retirer:focus-visible { background: rgba(255, 120, 110, .18); border-color: rgba(255, 120, 110, .85); }
 .pg-etiq.brouillon { background: rgba(232, 160, 60, .2); color: #f3c27a; }
 .pg-vue-box { overflow-x: auto; max-width: 100%; }
 .pg-vue { width: 100%; min-width: 300px; border-collapse: separate; border-spacing: 3px; margin: 6px 0 2px; font-size: 12px; }
@@ -412,7 +413,10 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .lang { display: flex; gap: 6px; align-self: flex-end; margin: -24px 0 -12px; }
 /* Barre du haut de l'accueil : Installer à gauche, FR/EN à droite */
 .barre-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; align-self: stretch; width: 100%; margin: -24px 0 -12px; }
-.barre-haut .lang { margin: 0 0 0 auto; align-self: auto; }
+.barre-haut .lang { margin: 0; align-self: auto; }
+.lang-bloc { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-left: auto; }
+.version-site { font-size: 11px; letter-spacing: .04em; color: var(--muted); opacity: .75; }
+.version-site:empty { display: none; }
 .installer { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px 0 6px; border-radius: 999px;
   border: 1px solid rgba(217, 180, 108, .55); background: linear-gradient(135deg, rgba(232, 196, 126, .18), rgba(232, 196, 126, .05)); color: var(--gold);
   font-size: 13px; font-weight: 700; letter-spacing: .03em; cursor: pointer; animation: inst-halo 2.4s ease-in-out infinite; }

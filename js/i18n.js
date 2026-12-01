@@ -257,6 +257,12 @@ window.I18N = (() => {
       b.classList.toggle('on', b.dataset.lang === lang);
     });
   }
+  // Numéro de version du site (sous FR / EN), lu sur la feuille de style : il suit tout seul chaque mise à jour.
+  document.addEventListener('DOMContentLoaded', () => {
+    const v = document.getElementById('version-site');
+    const l = document.querySelector('link[href*="style.css?v="]');
+    if (v && l) v.textContent = 'Version ' + l.getAttribute('href').split('v=')[1];
+  });
   // Boutons FR / EN : on mémorise le choix puis on recharge la page dans la langue choisie.
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang]');
