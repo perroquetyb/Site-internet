@@ -14,7 +14,7 @@
       accroche: { fr: 'Cours de danse puis soirée dansante', en: 'Dance class, then a dance party' },
       etapes: [
         [{ fr: '20h30 – 21h30 : l’initiation', en: '8:30–9:30 pm: the beginner class' },
-         { fr: 'Un cours pour tous les niveaux, débutants compris, avec Erwan Geneviève, professeur de l’association Sonrisa de Baile. 5 €.', en: 'A class for all levels, beginners included, with Erwan Geneviève, teacher at the Sonrisa de Baile association. €5.' }],
+         { fr: 'Un cours pour tous les niveaux, débutants compris, avec {prof}. 5 €.', en: 'A class for all levels, beginners included, with {prof}. €5.' }],
         [{ fr: '21h30 – 1h : la soirée dansante', en: '9:30 pm – 1 am: the dance party' },
          { fr: 'Entrée gratuite : on met en pratique sur la piste, sur les meilleurs sons tropicaux.', en: 'Free entry: put it into practice on the dance floor, to the best tropical sounds.' }],
         [{ fr: 'Toute la soirée : le bar à cocktails', en: 'All evening: the cocktail bar' },
@@ -54,6 +54,8 @@
       titreStyles: { fr: 'LES SONS', en: 'THE SOUNDS' },
       styles: ['Reggaeton', 'Dembow', 'Bachata', 'Merengue', 'Dancehall', 'Shatta', 'Soca', 'Kompa', 'R&B 2000'] },
   ];
+  // {prof} : le prof enregistré dans l'onglet Infos (ou « notre professeur » si vide).
+  const avecProf = (txt) => txt.replace('{prof}', (infos.prof_jeudi_nom || '').trim() || (lang === 'en' ? 'our teacher' : 'notre professeur'));
   const jourDe = (iso) => new Date(iso + 'T12:00:00').getDay();
   // Photos d'ambiance : chacune peut être rattachée à un soir (champ « soir » = 4, 5 ou 6) ou à toutes.
   const galerie = Galerie.lire(infos);
@@ -96,9 +98,23 @@
     return d;
   };
   const insc = String(infos.resa_soirees_url || '').trim();
+  // Prof de l'initiation du jeudi (onglet Infos de l'espace gérant).
+  const profNom = String(infos.prof_jeudi_nom || '').trim();
+  const profPrenom = profNom.split(/\s+/)[0] || '';
+  const profWa = intl(infos.prof_jeudi_whatsapp);
   const wa = intl(infos.whatsapp), tel = intl(infos.telephone);
   const reserver = (s) => {
     if (s.j === 4 && /^https:\/\//.test(insc)) return { href: insc, txt: t('Réserver ma place'), ext: true };
+    // Jeudi sans lien d'inscription : « Réserver ma place » par WhatsApp chez le prof de l'initiation
+    // (onglet Infos), avec la date du prochain jeudi et la mention que la personne vient du site.
+    if (s.j === 4 && (profWa || wa)) {
+      const proch = events.find((e) => soirDe(e) === 4);
+      const quand = proch ? new Date(proch.jour + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+      const msg = lang === 'en'
+        ? `Hello${profWa && profPrenom ? ' ' + profPrenom : ''}, I found the Tropical Thursdays on Le Perroquet's website and I would like to book my spot for the beginner class${quand ? ' on ' + quand : ''}.`
+        : `Bonjour${profWa && profPrenom ? ' ' + profPrenom : ''}, j’ai vu les Jeudis Tropicaux sur le site internet du Perroquet et je voudrais réserver ma place pour l’initiation${quand ? ' du ' + quand : ''}.`;
+      return { href: `https://wa.me/${(profWa || wa).slice(1)}?text=${encodeURIComponent(msg)}`, txt: t('Réserver ma place'), ext: true };
+    }
     if (wa) return { href: `https://wa.me/${wa.slice(1)}?text=${encodeURIComponent(t('Bonjour, je voudrais réserver une table au Perroquet.') + ' (' + L(s.nom) + ')')}`, txt: t('Réserver une table'), ext: true };
     if (tel) return { href: 'tel:' + tel, txt: t('Réserver une table'), ext: false };
     return null;
@@ -121,7 +137,7 @@
     d.style.setProperty('--c', s.c);
     d.innerHTML = `<h2 class="soir-titre">${esc(L(s.nom))}</h2>
       <h3>${esc(t('COMMENT ÇA SE PASSE ?'))}</h3>
-      <ol class="sd-etapes">${s.etapes.map(([b, x]) => `<li><b>${esc(L(b))}</b><span>${esc(L(x))}</span></li>`).join('')}</ol>
+      <ol class="sd-etapes">${s.etapes.map(([b, x]) => `<li><b>${esc(L(b))}</b><span>${esc(avecProf(L(x)))}</span></li>`).join('')}</ol>
       <h3>${esc(L(s.titreStyles))}</h3>
       ${typeof s.styles[0] === 'string' ? `<div class="soir-styles">${s.styles.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`
         : `<ul class="priv-occ">${s.styles.map(([b, x]) => `<li><b>${esc(L(b))}</b><span>${esc(L(x))}</span></li>`).join('')}</ul>`}

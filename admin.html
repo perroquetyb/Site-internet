@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=57">
+<link rel="stylesheet" href="css/style.css?v=59">
 </head>
 <body>
 <div class="page">
@@ -90,7 +90,12 @@
         <input class="inp" id="i-happy-en" type="text" placeholder="Ex. : Happy hour 6–8 pm: cocktails €7"></div>
 
       <h2>JEUDIS TROPICAUX</h2>
-      <div class="field"><label for="i-resa-soirees">Lien d'inscription aux soirées (bouton « Réserver ma place » de la page Soirées, laisser vide sinon)</label>
+      <p class="hint">Le prof de l'initiation : son prénom et son WhatsApp servent au bouton « Réserver ma place » du jeudi (page Soirées). En cas de changement de prof, modifiez-les puis « Enregistrer les infos » : tout le site suit.</p>
+      <div class="field"><label for="i-prof-nom">Prof de l'initiation (prénom et nom)</label>
+        <input class="inp" id="i-prof-nom" type="text" placeholder="Ex. : Erwan Geneviève" maxlength="60" autocomplete="off"></div>
+      <div class="field"><label for="i-prof-wa">WhatsApp du prof</label>
+        <input class="inp" id="i-prof-wa" type="tel" inputmode="tel" placeholder="Ex. : 07 66 28 16 13" autocomplete="off"></div>
+      <div class="field"><label for="i-resa-soirees">Lien d'inscription en ligne (facultatif : s'il est rempli, « Réserver ma place » ouvre ce lien au lieu du WhatsApp du prof)</label>
         <input class="inp" id="i-resa-soirees" type="url" inputmode="url" placeholder="https://…"></div>
 
       <h2>PRIVATISATION</h2>
@@ -354,11 +359,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/demo-data.js?v=57"></script>
-<script src="js/api.js?v=57"></script>
-<script src="js/qr.js?v=57"></script>
-<script src="js/stats.js?v=57"></script>
-<script src="js/drive.js?v=57"></script>
-<script src="js/admin.js?v=57"></script>
+<script src="js/demo-data.js?v=59"></script>
+<script src="js/api.js?v=59"></script>
+<script src="js/qr.js?v=59"></script>
+<script src="js/stats.js?v=59"></script>
+<script src="js/drive.js?v=59"></script>
+<script src="js/admin.js?v=59"></script>
 </body>
 </html>

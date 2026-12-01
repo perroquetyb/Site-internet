@@ -324,6 +324,8 @@
     $('i-message-en').value = i.message_en || '';
     $('i-cap').value = i.priv_capacite || '';
     $('i-resa-soirees').value = i.resa_soirees_url || '';
+    $('i-prof-nom').value = i.prof_jeudi_nom || '';
+    $('i-prof-wa').value = i.prof_jeudi_whatsapp || '';
     $('i-form').value = i.priv_formules || '';
     $('i-form-en').value = i.priv_formules_en || '';
     fillMoment();
@@ -722,8 +724,8 @@
   function note(id, msg, kind) { const n = $(id); n.hidden = false; n.className = 'note ' + kind; n.textContent = msg; }
   const badNum = (x) => x && /\D/.test(x.replace(/[\s.\-()]/g, '').replace(/^\+/, ''));
   $('save-infos').addEventListener('click', async () => {
-    const tel = $('i-tel').value.trim(), wa = $('i-wa').value.trim();
-    const bad = [tel, wa].find(badNum);
+    const tel = $('i-tel').value.trim(), wa = $('i-wa').value.trim(), profWa = $('i-prof-wa').value.trim();
+    const bad = [tel, wa, profWa].find(badNum);
     if (bad) return note('infos-status', `Numéro mal écrit : « ${bad} ».`, 'err');
     const lienSoirees = $('i-resa-soirees').value.trim();
     if (lienSoirees && !/^https:\/\/\S+$/.test(lienSoirees)) return note('infos-status', "Le lien d'inscription doit commencer par https://", 'err');
@@ -734,6 +736,7 @@
     const obj = { horaires: readHoraires(), message: $('i-message').value.trim(), telephone: tel, whatsapp: wa,
       happy_hour: $('i-happy').value.trim(), cocktail_moment: $('i-moment').value,
       priv_capacite: $('i-cap').value.trim(), priv_formules: $('i-form').value.trim(), resa_soirees_url: lienSoirees,
+      prof_jeudi_nom: $('i-prof-nom').value.trim(), prof_jeudi_whatsapp: profWa,
       avis_note: avNote, avis_nombre: $('av-nb').value.trim(), avis: await readAvis(o) };
     obj.message_en = await autoEn(obj.message, $('i-message-en').value, o.message, o.message_en);
     obj.happy_hour_en = await autoEn(obj.happy_hour, $('i-happy-en').value, o.happy_hour, o.happy_hour_en);
