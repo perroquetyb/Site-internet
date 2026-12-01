@@ -95,7 +95,7 @@ window.Stats = (() => {
     if (!rows.length) return vide;
     const t = somme(rows);
     const tailles = [[3, 2], [3, 1], [3, 1], [2, 1], [2, 1], [2, 1]];
-    return `<div class="st-tuiles">${rows.slice(0, 6).map(([k, n], i) => `<div style="grid-column:span ${tailles[i][0]};grid-row:span ${tailles[i][1]};background:${TUILES[i]}" title="${esc(k)} : ${fmt(n)} (${pc(n, t)} %)">
+    return `<div class="st-tuiles">${rows.slice(0, 6).map(([k, n], i) => `<div${i >= 3 ? ' class="clair"' : ''} style="grid-column:span ${tailles[i][0]};grid-row:span ${tailles[i][1]};background:${TUILES[i]}" title="${esc(k)} : ${fmt(n)} (${pc(n, t)} %)">
       <span>${esc(k)}</span><b>${fmt(n)} <small>${pc(n, t)} %</small></b></div>`).join('')}</div>
       ${rows.length > 6 ? `<p class="st-autres">Puis : ${rows.slice(6, 12).map(([k, n]) => `${esc(k)} ${fmt(n)}`).join(' · ')}</p>` : ''}`;
   }
