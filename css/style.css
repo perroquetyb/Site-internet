@@ -346,6 +346,27 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 #pg-ajouter { margin-top: 16px; }
 #save-events:disabled { opacity: .45; }
 .fenetre-drive { margin-top: 10px; width: 100%; }
+/* Avancement des envois de photos (espace gérant) */
+.progres { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2000; width: min(420px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 16px; border-radius: 14px; background: #1c120c; border: 1px solid rgba(232, 196, 126, .6); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); color: #fff; font-size: 14px; animation: progres-entre .3s ease both; }
+.progres[hidden] { display: none; }
+@keyframes progres-entre { from { opacity: 0; transform: translate(-50%, 14px); } }
+.progres-barre { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.progres-barre i { display: block; height: 100%; border-radius: 4px; transition: width .4s ease;
+  background: repeating-linear-gradient(45deg, #e8c47e 0 10px, #f5dca6 10px 20px); background-size: 28px 28px; animation: progres-raye 1s linear infinite; }
+@keyframes progres-raye { to { background-position: 28px 0; } }
+.progres.fin, .progres.erreur { flex-direction: row; align-items: center; gap: 12px; }
+.progres.fin { border-color: #3ddc84; }
+.progres.erreur { border-color: #ff4d5e; }
+.progres-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff; animation: progres-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.progres.fin .progres-ico { background: #2bb36b; box-shadow: 0 0 14px rgba(61, 220, 132, .6); }
+.progres.erreur .progres-ico { background: #d9384a; }
+@keyframes progres-pop { from { transform: scale(0); } }
+.progres-txt { flex: 1; line-height: 1.4; }
+.progres-x { flex: none; width: 36px; height: 36px; border: 0; background: none; color: #fff; font-size: 22px; cursor: pointer; }
+.aff-nouvelle { animation: aff-flash 1.6s ease; }
+@keyframes aff-flash { 0%, 40% { background: rgba(61, 220, 132, .22); box-shadow: 0 0 0 2px #3ddc84; } 100% { background: transparent; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .progres, .progres-barre i, .progres-ico, .aff-nouvelle { animation: none; } }
 .fenetre-drive[hidden] { display: none; }
 .evt { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-bottom: 1px solid rgba(217, 180, 108, .12); }
 .evt-top { display: grid; grid-template-columns: minmax(0, 1fr) 100px 44px; gap: 8px; align-items: center; }

@@ -413,18 +413,36 @@
     $('photo-fen').hidden = false;
   }
   function fermerChoixPhoto() { $('photo-fen').hidden = true; }
+  // Panneau d'avancement (bas de l'écran) : barre qui avance, puis ✓ animé à la fin.
+  function progres(txt, fait, total) {
+    let b = $('progres');
+    if (!b) { b = document.createElement('div'); b.id = 'progres'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); }
+    clearTimeout(progres.t);
+    const pct = total ? Math.round((fait / total) * 100) : 0;
+    b.className = 'progres';
+    b.innerHTML = `<span class="progres-txt">${esc(txt)}</span><span class="progres-barre"><i style="width:${Math.max(pct, 6)}%"></i></span>`;
+    b.hidden = false;
+  }
+  function progresFin(txt, ok = true) {
+    progres('', 1, 1);
+    const b = $('progres');
+    b.className = 'progres ' + (ok ? 'fin' : 'erreur');
+    b.innerHTML = `<span class="progres-ico" aria-hidden="true">${ok ? '✓' : '!'}</span><span class="progres-txt">${esc(txt)}</span><button type="button" class="progres-x" aria-label="Fermer">×</button>`;
+    b.querySelector('.progres-x').onclick = () => { b.hidden = true; };
+    progres.t = setTimeout(() => { b.hidden = true; }, ok ? 6000 : 15000);
+  }
   // Photos du Drive : elles passent ensuite par le même chemin qu'une photo du téléphone (compression, envoi, légende…).
   async function depuisDrive(champ) {
     try {
-      const fichiers = await Drive.choisir({ plusieurs: champ.multiple });
-      if (!fichiers.length) return;
+      const fichiers = await Drive.choisir({ plusieurs: champ.multiple, suivi: (k, n) => progres(`☁️ Récupération depuis le Drive : photo ${k + 1} sur ${n}…`, k, n) });
+      if (!fichiers.length) { const b = $('progres'); if (b) b.hidden = true; return; }
       const dt = new DataTransfer();
       (champ.multiple ? fichiers : fichiers.slice(0, 1)).forEach((f) => dt.items.add(f));
       champ.files = dt.files;
       champ.dispatchEvent(new Event('change', { bubbles: true }));
     } catch (err) {
       console.error(err);
-      alert('Drive du Perroquet : ' + (err.message || err));
+      progresFin('Drive du Perroquet : ' + (err.message || err), false);
     }
   }
   $('photo-fen').addEventListener('click', (e) => {
@@ -549,17 +567,27 @@
     const files = [...e.target.files];
     e.target.value = '';
     if (!files.length) return;
+    const N = files.length;
     let n = 0;
     try {
       for (const f of files) {
-        note('gal-status', `Envoi de la photo ${++n} sur ${files.length}…`, 'ok');
-        gal.push({ url: await Api.uploadPhoto(f, 1400), legende: '', legende_en: '' });
+        n++;
+        const quoi = (e) => (e === 'conversion' ? 'conversion de la photo iPhone' : 'envoi sur le site');
+        const msg = (e) => `Photo ${n} sur ${N} : ${quoi(e)}…`;
+        progres(msg('envoi'), n - 1, N); note('gal-status', msg('envoi'), 'ok');
+        const url = await Api.uploadPhoto(f, 1400, (e) => { progres(msg(e), n - 1, N); note('gal-status', msg(e), 'ok'); });
+        gal.push({ url, legende: '', legende_en: '' });
         renderGalerie();
+        const rows = document.querySelectorAll('#galerie .aff-row');
+        if (rows.length) { rows[rows.length - 1].classList.add('aff-nouvelle'); rows[rows.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        progres(`Photo ${n} sur ${N} ajoutée ✓`, n, N);
       }
-      note('gal-status', `${files.length > 1 ? files.length + ' photos ajoutées' : 'Photo ajoutée'} : appuyez sur « Enregistrer les photos ».`, 'ok');
+      const fin = `${N > 1 ? N + ' photos ajoutées' : 'Photo ajoutée'}. Choisissez la soirée de chaque photo, puis appuyez sur « Enregistrer les photos » pour les mettre en ligne.`;
+      note('gal-status', fin, 'ok'); progresFin(fin);
     } catch (err) {
       console.error(err);
-      note('gal-status', "L'envoi a échoué : " + (err.message || err), 'err');
+      const m = `L'envoi de la photo ${n} sur ${N} a échoué : ` + (err.message || err);
+      note('gal-status', m, 'err'); progresFin(m, false);
     }
   });
   $('save-gal').addEventListener('click', async () => {
@@ -573,6 +601,7 @@
       await Api.saveInfos({ galerie: JSON.stringify(gal) });
       galOrig = Object.fromEntries(gal.map((g) => [g.url, { ...g }]));
       note('gal-status', gal.length ? `${gal.length} photo${gal.length > 1 ? 's' : ''} en ligne sur le site.` : 'Aucune photo sur le site.', 'ok');
+      progresFin(gal.length ? `C'est en ligne : ${gal.length} photo${gal.length > 1 ? 's' : ''} d'ambiance sur le site.` : 'Aucune photo sur le site.');
     } catch (err) {
       console.error(err);
       note('gal-status', "L'enregistrement a échoué : " + (err.message || err), 'err');

@@ -218,17 +218,24 @@ window.Api = (() => {
         document.head.appendChild(sc);
       });
     }
-    const r = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+    // Jamais bloqué : au-delà de 2 minutes, on abandonne avec un message clair.
+    const r = await Promise.race([
+      window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 }),
+      new Promise((_, ko) => setTimeout(() => ko(new Error('La conversion de la photo iPhone a pris trop de temps')), 120000)),
+    ]);
     return Array.isArray(r) ? r[0] : r;
   }
 
-  async function uploadPhoto(file, max) {
+  // etape(nom) est appelé pour suivre l'avancement : 'conversion' puis 'envoi'.
+  async function uploadPhoto(file, max, etape = () => {}) {
     let blob;
     try { blob = await compress(file, max); }
     catch (e) {
       if (!estHeic(file)) throw e;
+      etape('conversion');
       blob = await compress(await versJpeg(file), max);
     }
+    etape('envoi');
     if (!live) {
       return new Promise((resolve) => {
         const fr = new FileReader();

@@ -40,7 +40,7 @@ window.Drive = (() => {
   }
 
   // Ouvre le sélecteur ; renvoie la liste des photos choisies (File), vide si on ferme.
-  async function choisir({ plusieurs = false } = {}) {
+  async function choisir({ plusieurs = false, suivi = () => {} } = {}) {
     if (!pret()) throw new Error('Le Drive n’est pas encore relié au site');
     await outils();
     const tk = await connexion();
@@ -61,7 +61,7 @@ window.Drive = (() => {
       b.build().setVisible(true);
     });
     const fichiers = [];
-    for (const d of docs) fichiers.push(await telecharger(d, tk));
+    for (const [k, d] of docs.entries()) { suivi(k, docs.length, d.name || ''); fichiers.push(await telecharger(d, tk)); }
     return fichiers;
   }
   return { pret, choisir };
