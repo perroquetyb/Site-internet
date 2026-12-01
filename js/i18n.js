@@ -261,7 +261,7 @@ window.I18N = (() => {
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.getElementById('version-site');
     const l = document.querySelector('link[href*="style.css?v="]');
-    if (v && l) v.textContent = 'Version ' + l.getAttribute('href').split('v=')[1];
+    if (v && l) v.textContent = 'V.' + l.getAttribute('href').split('v=')[1];
   });
   // Boutons FR / EN : on mémorise le choix puis on recharge la page dans la langue choisie.
   document.addEventListener('click', (e) => {
