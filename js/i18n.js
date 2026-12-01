@@ -86,6 +86,7 @@ window.I18N = (() => {
     'Trois soirs, trois ambiances': 'Three nights, three vibes',
     'Rechercher une boisson ou un cocktail': 'Search a drink or a cocktail',
     'Filtrer la carte': 'Filter the menu',
+    'Suggestions': 'Suggestions',
     'Tout': 'All',
     'Bières': 'Beers',
     'Vins': 'Wines',

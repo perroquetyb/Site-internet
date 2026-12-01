@@ -271,14 +271,20 @@ I18N.apply();
   const FILTRES = [['', 'Tout'], ['sans-alcool', 'Sans alcool'], ['cocktails', 'Cocktails'], ['bieres', 'Bières'], ['vins', 'Vins'], ['spiritueux', 'Spiritueux'], ['shooters', 'Shooters'], ['bouteilles', 'Bouteilles'], ['nouveautes', 'Nouveautés']];
   let filtreHtml = '';
   function outils() { return filtreHtml; }
+  // Noms proposés en complétant ce qu'on tape (boissons et cocktails, sans doublon).
+  let noms = [];
   function preparerOutils(prods, cocks) {
+    const vus = new Set();
+    noms = [...prods, ...cocks].map((x) => String(x.nom || '').trim()).filter((n) => n && !vus.has(sansAccent(n)) && vus.add(sansAccent(n)));
     const tous = [...prods.map(tagsProduit), ...cocks.map((c) => ['cocktails', c.section === 'sans-alcool' ? 'sans-alcool' : '', badges[c.id] === 'nouveau' ? 'nouveautes' : ''].join(' '))].join(' ');
     const chips = FILTRES.filter(([v]) => !v || new RegExp('(^|\\s)' + v + '(\\s|$)').test(tous));
     filtreHtml = `<div class="outils" role="search">
       <label class="cherche"><span class="sr" style="position:absolute;left:-9999px">${esc(I18N.t('Rechercher une boisson ou un cocktail'))}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input type="search" id="cherche" placeholder="${esc(I18N.t('Rechercher une boisson ou un cocktail'))}…" autocomplete="off" enterkeyhint="search">
+        <input type="search" id="cherche" placeholder="${esc(I18N.t('Rechercher une boisson ou un cocktail'))}…" autocomplete="off" enterkeyhint="search"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
       </label>
+      <ul class="sugg" id="sugg" role="listbox" aria-label="${esc(I18N.t('Suggestions'))}" hidden></ul>
       <div class="chips" role="group" aria-label="${esc(I18N.t('Filtrer la carte'))}">${chips.map(([v, t], i) => `<button type="button" class="chip" data-filtre="${v}" aria-pressed="${i === 0}">${esc(I18N.t(t))}</button>`).join('')}</div>
       <p class="compte" id="compte" aria-live="polite"></p>
     </div>`;
@@ -308,6 +314,38 @@ I18N.apply();
     onScroll();
   }
 
+  // Suggestions : d'abord les noms qui commencent par le texte, puis ceux dont un mot commence par lui, puis le reste.
+  let sIndex = -1, sListe = [];
+  function suggerer() {
+    const inp = document.getElementById('cherche'), ul = document.getElementById('sugg');
+    const q = sansAccent(inp.value.trim());
+    sIndex = -1;
+    if (q.length < 2) { fermerSugg(); return; }
+    const rang = (n) => { const s = sansAccent(n); if (s.startsWith(q)) return 0; if (s.split(/[\s'’–-]+/).some((m) => m.startsWith(q))) return 1; return s.includes(q) ? 2 : -1; };
+    sListe = noms.map((n) => [n, rang(n)]).filter(([, r]) => r >= 0).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], 'fr')).slice(0, 6).map(([n]) => n);
+    if (!sListe.length || (sListe.length === 1 && sansAccent(sListe[0]) === q)) { fermerSugg(); return; }
+    const gras = (n) => { const s = sansAccent(n), k = s.indexOf(q); return k < 0 ? esc(n) : esc(n.slice(0, k)) + '<b>' + esc(n.slice(k, k + q.length)) + '</b>' + esc(n.slice(k + q.length)); };
+    ul.innerHTML = sListe.map((n, i) => `<li role="option" id="sg-${i}" data-i="${i}" aria-selected="false">${gras(n)}</li>`).join('');
+    ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  }
+  function fermerSugg() {
+    const inp = document.getElementById('cherche'), ul = document.getElementById('sugg');
+    if (!ul) return;
+    ul.hidden = true; ul.innerHTML = ''; sIndex = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant');
+  }
+  function choisirSugg(i) {
+    const inp = document.getElementById('cherche');
+    inp.value = sListe[i]; fermerSugg(); filtrer();
+    const premier = box.querySelector('.prod:not(.cache), .card:not(.cache)');
+    if (premier) premier.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function surligner(i) {
+    const inp = document.getElementById('cherche');
+    sIndex = (i + sListe.length) % sListe.length;
+    document.querySelectorAll('#sugg li').forEach((li, k) => li.setAttribute('aria-selected', String(k === sIndex)));
+    inp.setAttribute('aria-activedescendant', 'sg-' + sIndex);
+  }
+
   (async () => {
     try {
       const [prods, cocks, infos] = await Promise.all([Api.produits(), Api.cocktails(), Api.infos().catch(() => ({}))]);
@@ -324,7 +362,17 @@ I18N.apply();
     cards = [...box.querySelectorAll('.card')];
     const ch = document.getElementById('cherche');
     if (ch) {
-      ch.addEventListener('input', filtrer);
+      ch.addEventListener('input', () => { filtrer(); suggerer(); });
+      ch.addEventListener('keydown', (e) => {
+        const ouvert = !document.getElementById('sugg').hidden;
+        if (e.key === 'ArrowDown' && ouvert) { e.preventDefault(); surligner(sIndex + 1); }
+        else if (e.key === 'ArrowUp' && ouvert) { e.preventDefault(); surligner(sIndex - 1); }
+        else if (e.key === 'Enter') { if (ouvert && sIndex >= 0) { e.preventDefault(); choisirSugg(sIndex); } else { fermerSugg(); ch.blur(); } }
+        else if (e.key === 'Escape') fermerSugg();
+      });
+      ch.addEventListener('blur', () => setTimeout(fermerSugg, 150));
+      // pointerdown : choisir avant que le champ perde le focus
+      document.getElementById('sugg').addEventListener('pointerdown', (e) => { const li = e.target.closest('[data-i]'); if (li) { e.preventDefault(); choisirSugg(+li.dataset.i); } });
       box.addEventListener('click', (e) => {
         const b = e.target.closest('[data-filtre]'); if (!b) return;
         filtre = b.dataset.filtre;
