@@ -50,12 +50,27 @@
     if (state.cat === 'cocktails') return renderCocktails();
     const cat = CATEGORIES.find((c) => c.id === state.cat);
     const items = state.produits.filter((p) => p.categorie === state.cat);
+    // Rubriques de la catégorie (ex. : Vodkas — 4 cl, Rhums — 4 cl, Whiskys — 4 cl) : proposées dans la liste, ou à écrire.
+    const rubs = [];
+    items.forEach((p) => { if (p.sous_categorie && !rubs.includes(p.sous_categorie)) rubs.push(p.sous_categorie); });
     let html = `<h2>${esc(cat.titreCarte)}</h2>
+      <p class="hint">« Rubrique » range le produit sous un titre de la carte (ex. : Whiskys — 4 cl) : choisissez-en une dans la liste ou écrivez-en une nouvelle. « Format » s'affiche à côté du nom (ex. : 4 cl, la bouteille). Les deux sont facultatifs.</p>
+      <datalist id="rubriques">${rubs.map((r) => `<option value="${esc(r)}">`).join('')}</datalist>
       <div class="grid-head"><span>Produit</span><span style="text-align:right">Prix (€)</span><span style="text-align:center">Dispo</span><span></span></div>`;
-    for (const p of items) {
-      const extra = [p.sous_categorie, p.unite].filter(Boolean).join(' · ');
+    // Affichage groupé par rubrique, dans l'ordre de la carte (sans rubrique d'abord).
+    const ordre = ['', ...rubs];
+    // Un produit tout juste ajouté reste en bas de la liste (là où on l'a créé) jusqu'à l'enregistrement.
+    const rang = (p) => (p._neuf ? 1e6 : ordre.indexOf(p.sous_categorie || ''));
+    const vues = [...items].sort((a, b) => rang(a) - rang(b));
+    let rubCourante = null;
+    for (const p of vues) {
+      if (!p._neuf && (p.sous_categorie || '') !== rubCourante) { rubCourante = p.sous_categorie || ''; if (rubCourante) html += `<div class="rub-titre">${esc(rubCourante)}</div>`; }
       html += `<div class="line" data-id="${p.id}">
-        <div><label class="sr-only" for="n-${p.id}">Nom</label><input class="inp ghost" id="n-${p.id}" data-f="nom" value="${esc(p.nom)}" placeholder="Nom du produit">${extra ? `<div class="sub-unit">${esc(extra)}</div>` : ''}</div>
+        <div><label class="sr-only" for="n-${p.id}">Nom</label><input class="inp ghost" id="n-${p.id}" data-f="nom" value="${esc(p.nom)}" placeholder="Nom du produit">
+          <div class="rub-champs">
+            <label class="sr-only" for="r-${p.id}">Rubrique de ${esc(p.nom)}</label><input class="inp rub" id="r-${p.id}" data-f="sous_categorie" list="rubriques" value="${esc(p.sous_categorie || '')}" placeholder="Rubrique" autocomplete="off">
+            <label class="sr-only" for="u-${p.id}">Format de ${esc(p.nom)}</label><input class="inp rub fmt" id="u-${p.id}" data-f="unite" value="${esc(p.unite || '')}" placeholder="Format" autocomplete="off">
+          </div></div>
         <div><label class="sr-only" for="p-${p.id}">Prix de ${esc(p.nom)}</label><input class="inp num" id="p-${p.id}" data-f="prix" inputmode="decimal" value="${toInput(p.prix)}" placeholder="—"></div>
         <input type="checkbox" class="check" data-f="dispo" aria-label="${esc(p.nom)} disponible"${p.dispo ? ' checked' : ''}>
         <button class="icon-btn" data-del aria-label="Supprimer ${esc(p.nom)}">${TRASH}</button>
@@ -141,6 +156,7 @@
       setDirty();
       return;
     }
+    if (e.target.dataset.f === 'sous_categorie') { render(); return; }
     if (e.target.dataset.f === 'section') {
       const hit = find(e.target);
       hit.row._open = true;
@@ -187,7 +203,7 @@
     if (state.cat === 'cocktails') {
       state.cocktails.push({ id: newId(), section: 'signatures', nom: '', classique: '', description: '', prix: null, photo_url: '', description_en: '', dispo: true, _open: true });
     } else {
-      state.produits.push({ id: newId(), categorie: state.cat, sous_categorie: '', nom: '', prix: null, unite: '', dispo: true });
+      state.produits.push({ id: newId(), categorie: state.cat, sous_categorie: '', nom: '', prix: null, unite: '', dispo: true, _neuf: true });
     }
     setDirty();
     render();
@@ -203,7 +219,7 @@
     $('save').textContent = 'Enregistrement…';
     status('Enregistrement en cours (et traduction des recettes en anglais)…', '');
     try {
-      const clean = (rows) => rows.map(({ _open, ...r }) => r);
+      const clean = (rows) => rows.map(({ _open, _neuf, ...r }) => r);
       // Recettes : version anglaise remplie automatiquement.
       const orig = state.origC || {};
       for (const c of state.cocktails) {
@@ -218,6 +234,7 @@
       state.badges = Object.fromEntries(Object.entries(state.badges).filter(([id]) => ids.has(id)));
       await Api.saveInfos({ badges: JSON.stringify(state.badges) });
       state.delP = []; state.delC = [];
+      state.produits.forEach((p) => { delete p._neuf; });
       render();
       setDirty(false);
       status('Enregistré : les prix sont à jour sur le site.', 'ok');
