@@ -927,6 +927,7 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 /* Onglet Stats */
 .st-filtres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
 .st-filtres .field { margin-top: 12px; }
+#st-comparer-l { margin-top: 16px; align-items: center; gap: 12px; }
 .st-hero { position: relative; margin-top: 16px; border-radius: 20px; padding: 18px 18px 10px; background: linear-gradient(160deg, #3a2618, #22160f); border: 1px solid rgba(232, 196, 126, .35); }
 .st-hero small { display: block; color: var(--dim); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .st-grand { display: block; font-size: 52px; font-weight: 900; color: var(--gold); line-height: 1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
