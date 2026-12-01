@@ -976,3 +976,5 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
   .admin .tabs { gap: 0; }
   .admin .tabs .tab { font-size: 12px; letter-spacing: 0; padding-left: 2px; padding-right: 2px; min-width: 0; }
 }
+/* Version ordinateur : éléments réservés aux grands écrans (affichés par desktop.css, jamais sur téléphone) */
+.v2 { display: none; }

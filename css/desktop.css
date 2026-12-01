@@ -1,0 +1,137 @@
+/* Version ordinateur (V2). Cette feuille n'est chargée qu'au-dessus de 1024 px de large
+   (<link media="(min-width: 1024px)">) : elle ne touche jamais à l'affichage sur téléphone. */
+:root { --v2-max: 1200px; --v2-menu: 76px; }
+/* Barre de défilement aux couleurs du site (au lieu de la barre blanche de Windows) */
+html { scrollbar-color: #8a6a3a #140c08; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #140c08; }
+::-webkit-scrollbar-thumb { background: #6b5030; border-radius: 999px; border: 3px solid #140c08; }
+::-webkit-scrollbar-thumb:hover { background: #a8834a; }
+
+/* ---------- Menu du haut ---------- */
+.v2-menu { display: block; position: sticky; top: 0; z-index: 50; background: rgba(20, 12, 8, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(184, 145, 79, .28); }
+.v2-menu.v2-menu-fixe { position: relative; }
+.v2-in { max-width: var(--v2-max); margin: 0 auto; padding: 0 32px; }
+.v2-menu .v2-in { height: var(--v2-menu); display: flex; align-items: center; gap: 28px; }
+.v2-marque { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: none; }
+.v2-marque img { height: 46px; width: auto; filter: drop-shadow(0 0 10px rgba(232, 196, 126, .25)); }
+.v2-marque span { display: flex; flex-direction: column; line-height: 1.1; }
+.v2-marque b { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 19px; letter-spacing: .14em; color: #e8c47e; }
+.v2-marque small { font-family: Cinzel, Georgia, serif; font-size: 10px; letter-spacing: .32em; color: #d9b46c; margin-top: 3px; }
+.v2-liens { display: flex; gap: 6px; margin: 0 auto; }
+.v2-liens a { position: relative; padding: 10px 14px; text-decoration: none; color: #d8c6a8; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em; white-space: nowrap; transition: color .25s; }
+.v2-liens a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px; background: #e8c47e; transform: scaleX(0); transition: transform .35s; }
+.v2-liens a:hover, .v2-liens a[aria-current] { color: #e8c47e; }
+.v2-liens a:hover::after, .v2-liens a[aria-current]::after { transform: scaleX(1); }
+.v2-droite { display: flex; align-items: center; gap: 14px; flex: none; }
+.v2-lang { display: flex; gap: 4px; }
+.v2-lang button { min-width: 40px; min-height: 34px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .4); background: transparent; color: #d8c6a8; font: 13px Lato, sans-serif; cursor: pointer; }
+.v2-lang button.on { background: #e8c47e; border-color: #e8c47e; color: #1f140e; font-weight: 700; }
+.v2-resa { display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: 999px; background: #e8c47e; color: #1f140e; text-decoration: none; font: 700 14px Lato, sans-serif; letter-spacing: .02em;
+  box-shadow: 0 0 0 0 rgba(232, 196, 126, .5); transition: background .2s, box-shadow .3s; }
+.v2-resa:hover { background: #f3d89c; color: #1f140e; box-shadow: 0 0 22px rgba(232, 196, 126, .45); }
+.v2-resa[hidden] { display: none; }
+
+/* ---------- Pied de page ---------- */
+.v2-pied { display: block; margin-top: 40px; border-top: 1px solid rgba(184, 145, 79, .3); background: linear-gradient(180deg, #1a110b, #120a06); color: #d8c6a8; font-family: Lato, sans-serif; }
+.v2-pied .v2-in { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-top: 48px; padding-bottom: 36px; }
+.v2-col { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.v2-col h2 { margin: 0 0 6px; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .14em; color: #d9b46c; text-transform: uppercase; }
+.v2-col a { display: inline-flex; align-items: center; gap: 8px; color: #d8c6a8; text-decoration: none; width: fit-content; }
+.v2-col a:hover { color: #e8c47e; }
+.v2-col-marque { flex-direction: row; gap: 18px; align-items: flex-start; }
+.v2-col-marque img { height: 92px; width: auto; }
+.v2-col-marque b { display: block; font-family: Cinzel, Georgia, serif; font-size: 20px; letter-spacing: .12em; color: #e8c47e; }
+.v2-col-marque small { display: block; font-family: Cinzel, Georgia, serif; font-size: 11px; letter-spacing: .3em; color: #d9b46c; margin: 2px 0 12px; }
+.v2-col-marque address { font-style: normal; line-height: 1.6; margin-bottom: 10px; }
+.v2-lien-or { color: #e8c47e !important; font-weight: 700; }
+.v2-version { font-size: 12px; color: #bfae93; opacity: .75; margin-top: 6px; }
+.v2-alcool { margin: 0; padding: 16px 32px 26px; text-align: center; font-size: 12px; font-style: italic; color: #bfae93; border-top: 1px solid rgba(184, 145, 79, .15); }
+
+/* Éléments du mobile remplacés par le menu et le pied de page */
+.v2-large .barre-haut, .v2-large .home > .socials, .v2-large .home > .admin-zone, .v2-large .home > .foot-links, .v2-large .home > .legal,
+.v2-large .priv-top, .v2-large .priv > .legal, .v2-large .doc > a.btn:first-child,
+.v2-large .top .lang, .v2-large .top .brand, .v2-large main.wrap > .legal { display: none !important; }
+
+/* ---------- Pages au format large ---------- */
+.v2-large .page { max-width: var(--v2-max); }
+.v2-large .page.home, .v2-large .page.priv { padding-left: 48px; padding-right: 48px; }
+
+/* Accueil */
+.v2-large .home { padding-top: 56px; gap: 56px; background: radial-gradient(80% 50% at 30% 0%, #3a2416 0%, var(--bg) 60%); }
+.v2-hero { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: start; }
+.v2-hero:has(> #agenda[hidden]) { grid-template-columns: minmax(0, 560px); justify-content: center; }
+.v2-hero-g { display: flex; flex-direction: column; align-items: center; gap: 26px; position: sticky; top: calc(var(--v2-menu) + 24px); }
+.v2-hero-g .logo-img { height: 230px; }
+.v2-hero-g .brand h1 { font-size: 44px; }
+.v2-hero #agenda { padding: 26px; border-radius: 24px; background: rgba(20, 12, 8, .45); border: 1px solid rgba(217, 180, 108, .22); }
+.v2-large .home > .block:not(#agenda), .v2-large .home > .avis-scene { max-width: 100%; }
+.v2-large .home .block h2 { font-size: 20px; }
+/* Ambiance : billets sur une ligne, polaroïds plus grands et étalés */
+.v2-large .home .polas { height: 420px; max-width: 880px; margin-left: auto; margin-right: auto; width: 100%; }
+.v2-large .home .pola { width: 34%; }
+.v2-large .home .pola:nth-child(1) { left: 2%; top: 30px; }
+.v2-large .home .pola:nth-child(2) { right: 2%; top: 10px; }
+.v2-large .home .pola:nth-child(3) { left: 33%; top: 60px; }
+.v2-large .home .polas.n2 { height: 400px; }
+.v2-large .home .polas.n1 .pola { width: 40%; }
+/* Avis : sur trois colonnes */
+.v2-large .avis-scene { padding: 34px 40px 32px; }
+.v2-large .avis-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.v2-large .avis > .duo { max-width: 560px; margin: 0 auto; width: 100%; }
+/* Horaires et plan côte à côte */
+.v2-infos { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: start; }
+.v2-infos > .block { padding: 26px; border-radius: 20px; background: rgba(20, 12, 8, .35); border: 1px solid rgba(217, 180, 108, .18); height: 100%; }
+.v2-infos .map { height: 300px; }
+
+/* Carte des boissons */
+.v2-large .top .wrap, .v2-large main.wrap { max-width: var(--v2-max); padding: 0 32px; }
+.v2-large .top .tabs { max-width: 620px; margin: 0 auto; }
+/* Les rubriques coulent sur deux colonnes ; titres, recherche et « à la une » restent sur toute la largeur */
+.v2-large #carte { column-count: 2; column-gap: 64px; }
+.v2-large #carte > .band, .v2-large #carte > .outils, .v2-large #carte > .une, .v2-large #carte > .msg { column-span: all; }
+.v2-large #carte > .sec { break-inside: avoid; display: inline-block; width: 100%; }
+.v2-large #carte .card { break-inside: avoid; }
+.v2-large .hero { max-width: 760px; margin-left: auto; margin-right: auto; }
+
+/* Soirées */
+.v2-large .soirees h1 { font-size: 34px; margin-top: 30px; }
+.v2-large .soirees .priv-intro, .v2-large .soirees .priv-sub { max-width: 760px; margin-left: auto; margin-right: auto; text-align: center; }
+.v2-large .soirees .panneaux { height: 460px; gap: 12px; }
+.v2-large .soirees .pan.ouvert { flex: 3; }
+.v2-large .soirees .pan-nom { font-size: 30px; }
+.v2-large .soirees .soir-detail { max-width: 920px; margin-left: auto; margin-right: auto; width: 100%; }
+.v2-large .soirees #autres { max-width: 920px; margin-left: auto; margin-right: auto; width: 100%; }
+.v2-large .soirees #galerie { max-width: 640px; margin-left: auto; margin-right: auto; width: 100%; }
+.v2-large .priv-faq { columns: 2; column-gap: 48px; }
+.v2-large .priv-faq details { break-inside: avoid; }
+
+/* Privatiser : présentation à gauche, demande à droite */
+.v2-deux { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 10px; }
+.v2-princ { display: flex; flex-direction: column; }
+.v2-princ h1 { text-align: left; font-size: 34px; margin-top: 30px; }
+.v2-princ .priv-sub, .v2-princ .priv-intro { text-align: left; }
+.v2-princ .priv-occ, .v2-princ .priv-atouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v2-princ .priv-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.v2-cote { padding: 8px 26px 26px; border-radius: 22px; background: rgba(20, 12, 8, .55); border: 1px solid rgba(217, 180, 108, .3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
+.v2-cote h2 { margin-top: 18px !important; }
+.v2-faq { max-width: 960px; margin: 30px auto 0; width: 100%; }
+
+/* Mentions légales */
+.v2-large .doc { max-width: 860px; padding-top: 48px; }
+
+/* Écrans ordinateur plus étroits (1024 à 1399 px) : menu resserré */
+@media (max-width: 1399px) {
+  .v2-in { padding: 0 20px; }
+  .v2-menu .v2-in { gap: 14px; }
+  .v2-marque span { display: none; }
+  .v2-liens { gap: 0; }
+  .v2-liens a { padding: 10px 9px; font-size: 12.5px; letter-spacing: .04em; }
+  .v2-liens a::after { left: 9px; right: 9px; }
+  .v2-resa { padding: 0 14px; font-size: 13px; }
+  .v2-hero { gap: 32px; }
+  .v2-large .page.home, .v2-large .page.priv { padding-left: 28px; padding-right: 28px; }
+  .v2-deux { gap: 32px; }
+}

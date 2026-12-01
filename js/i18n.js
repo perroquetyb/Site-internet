@@ -12,6 +12,9 @@ window.I18N = (() => {
 
   const EN = {
     'COCKTAIL BAR': 'COCKTAIL BAR',
+    'Accueil': 'Home',
+    'Suivez-nous': 'Follow us',
+    'Infos pratiques': 'Useful info',
     'Carte des boissons': 'Drinks menu',
     'Cocktails': 'Cocktails',
     'Cocktails sans alcool': 'Alcohol-free cocktails',
@@ -259,7 +262,7 @@ window.I18N = (() => {
   }
   // Numéro de version du site (sous FR / EN) : « V.majeure.mise à jour ». La mise à jour est lue sur la feuille de style
   // et suit toute seule ; la majeure ne change que sur décision de Johnny (passage en version 2).
-  const VERSION_MAJEURE = 1;
+  const VERSION_MAJEURE = 2;
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.getElementById('version-site');
     const l = document.querySelector('link[href*="style.css?v="]');
