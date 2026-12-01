@@ -34,6 +34,7 @@ html { scrollbar-color: #8a6a3a #140c08; }
   box-shadow: 0 0 0 0 rgba(232, 196, 126, .5); transition: background .2s, box-shadow .3s; }
 .v2-resa:hover { background: #f3d89c; color: #1f140e; box-shadow: 0 0 22px rgba(232, 196, 126, .45); }
 .v2-resa[hidden] { display: none; }
+.v2-gerant { gap: 8px; }
 
 /* ---------- Pied de page ---------- */
 .v2-pied { display: block; margin-top: 40px; border-top: 1px solid rgba(184, 145, 79, .3); background: linear-gradient(180deg, #1a110b, #120a06); color: #d8c6a8; font-family: Lato, sans-serif; }

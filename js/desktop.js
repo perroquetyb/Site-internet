@@ -27,7 +27,7 @@ window.Desktop = (() => {
       <nav class="v2-liens" aria-label="Menu">${LIENS.map(([href, txt, cle]) => `<a href="${href}"${cle === page || (cle === 'carte' && page === 'carte' && !location.hash) ? ' aria-current="page"' : ''} data-i18n>${txt}</a>`).join('')}</nav>
       <div class="v2-droite">
         <div class="v2-lang-bloc"><div class="v2-lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div>${window.I18N && I18N.version ? `<span class="v2-version-haut">V.${I18N.version}</span>` : ''}</div>
-        <a class="v2-resa" id="v2-resa" href="index.html#contact" hidden data-i18n>Réserver une table</a>
+        <a class="v2-resa v2-gerant" href="admin.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n>Se connecter</span></a>
       </div></div>`;
     return h;
   }
@@ -57,20 +57,6 @@ window.Desktop = (() => {
       </div></div>
       <p class="v2-alcool" data-i18n>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>`;
     return f;
-  }
-
-  // Bouton « Réserver une table » : WhatsApp du bar, sinon téléphone (mêmes règles que l'accueil).
-  async function reserver() {
-    const b = $('#v2-resa'); if (!b || !window.Api) return;
-    try {
-      const infos = await Api.infos();
-      const intl = (n) => { const d = String(n || '').replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : d.startsWith('0') ? '+33' + d.slice(1) : d ? '+' + d : ''; };
-      const tel = intl(infos.telephone), wa = intl(infos.whatsapp);
-      if (wa) { b.href = `https://wa.me/${wa.slice(1)}?text=${encodeURIComponent(t('Bonjour, je voudrais réserver une table au Perroquet.'))}`; b.target = '_blank'; b.rel = 'noopener'; }
-      else if (tel) b.href = 'tel:' + tel;
-      else return;
-      b.hidden = false;
-    } catch (e) { /* le bouton reste caché */ }
   }
 
   // Regroupe des éléments existants dans un nouveau bloc (les écouteurs et les identifiants sont conservés).
@@ -113,12 +99,12 @@ window.Desktop = (() => {
     document.body.prepend(h);
     document.body.append(f);
     if (window.I18N) { I18N.apply(h); I18N.apply(f); }
-    if (LARGE.matches) { miseEnPage(); reserver(); }
+    if (LARGE.matches) miseEnPage();
     // Fenêtre agrandie : on passe en version ordinateur. Fenêtre rétrécie après réorganisation de la page :
     // on recharge (sauf si on quitte déjà la page) pour retrouver exactement la version téléphone.
     LARGE.addEventListener('change', () => {
       clearTimeout(minuteur);
-      if (LARGE.matches) { miseEnPage(); reserver(); }
+      if (LARGE.matches) miseEnPage();
       else if (reorganise) minuteur = setTimeout(() => location.reload(), 400);
     });
     addEventListener('beforeunload', () => clearTimeout(minuteur));
