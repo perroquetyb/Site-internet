@@ -207,8 +207,28 @@ window.Api = (() => {
     });
   }
 
+  // Photos d'iPhone (HEIC/HEIF) : Chrome et Android ne savent pas les lire → conversion en JPEG avant compression.
+  const estHeic = (f) => /image\/hei[cf]/i.test(f.type || '') || /\.hei[cf]$/i.test(f.name || '');
+  async function versJpeg(file) {
+    if (!window.heic2any) {
+      await new Promise((ok, ko) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+        sc.onload = ok; sc.onerror = () => ko(new Error('Conversion de la photo iPhone impossible'));
+        document.head.appendChild(sc);
+      });
+    }
+    const r = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+    return Array.isArray(r) ? r[0] : r;
+  }
+
   async function uploadPhoto(file, max) {
-    const blob = await compress(file, max);
+    let blob;
+    try { blob = await compress(file, max); }
+    catch (e) {
+      if (!estHeic(file)) throw e;
+      blob = await compress(await versJpeg(file), max);
+    }
     if (!live) {
       return new Promise((resolve) => {
         const fr = new FileReader();

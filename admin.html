@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=52">
+<link rel="stylesheet" href="css/style.css?v=53">
 </head>
 <body>
 <div class="page">
@@ -234,6 +234,7 @@
         <li><b>E-mails automatiques au client</b> : les demandes faites sur le site ont toujours un e-mail (obligatoire) ; pour une réservation prise par téléphone, saisir l'e-mail dans la fiche. Le client reçoit tout seul « Demande bien reçue », puis « Réservation confirmée » dès que la fiche passe en « Confirmée », puis un rappel la veille vers 16h. La fiche indique ce qui est déjà parti. S'il répond, la réponse arrive sur le Gmail du bar. Changer la date ou l'heure d'une réservation confirmée renvoie une confirmation corrigée.</li>
         <li><b>Suivre les réservations</b> : onglet Résas, « À venir » ou « Historique », filtres par mois et par état, bilan du mois en haut. Un message prévient si deux réservations tombent le même jour. « Exporter » télécharge un fichier à ouvrir dans Excel ou Google Sheets. Pour garder une trace, préférer l'état « Annulée » à la suppression.</li>
         <li><b>Ajouter des photos d'ambiance</b> : onglet Ambiance, rubrique Photos d'ambiance, « + Ajouter des photos » (plusieurs à la fois possible), une légende si besoin, puis « Enregistrer les photos ». Elles s'ouvrent en grand quand on touche un polaroïd de l'accueil et défilent sur la page « Privatiser le bar ». Le choix « Soirée » de chaque photo (Toutes, Jeudi, Vendredi ou Samedi) décide sous quel soir elle apparaît sur la page Soirées. La flèche ↑ change l'ordre, la poubelle en retire une. Éviter les visages en gros plan sans l'accord des personnes.</li>
+        <li><b>Prendre une photo dans le Drive du bar</b> : partout où l'on ajoute une photo (cocktails, affiches, ambiance, polaroïds), la fenêtre « Choisir une photo » propose « ☁️ Depuis le Drive du Perroquet ». Se connecter avec perroquet.yb@gmail.com (la première fois, Google peut afficher « Google n'a pas validé cette application » : cliquer sur Continuer), puis choisir une ou plusieurs photos ; l'onglet « Partagés avec moi » montre les dossiers partagés. Les photos d'iPhone (HEIC) sont converties toutes seules. Les photos sont recopiées sur le site : les retirer du Drive ne les enlève pas du site. Les vidéos ne sont pas prises.</li>
         <li><b>Choisir les 3 polaroïds de l'accueil</b> : onglet Ambiance. Sous chaque cadre : « Téléphone / ordi » pour envoyer ou prendre une photo, ou « Photos du site » pour en choisir une déjà sur le site (ambiance, cocktails, affiches). Écrire la légende sous le cadre, puis « Enregistrer l'ambiance ». Le × vide un cadre ; un cadre vide prend une photo d'ambiance.</li>
         <li><b>Changer les styles de musique</b> (billets de l'accueil) : onglet Ambiance, rubrique Billets de musique : × pour en retirer un, « Ajouter » pour en créer un, puis « Enregistrer l'ambiance ».</li>
         <li><b>Mettre une affiche</b> : onglet Soirées, « + Ajouter une affiche », vérifier la date « Afficher jusqu'au », choisir la « Soirée » (jeudi, vendredi ou samedi), puis « Enregistrer les affiches ». On peut en mettre plusieurs : sur l'accueil, elles défilent au doigt ; sur la page Soirées, chacune sert de fond au panneau de son soir. La flèche ↑ change l'ordre, la poubelle en retire une.</li>
@@ -252,6 +253,7 @@
         <li><b>Resend</b> (<a href="https://resend.com" target="_blank" rel="noopener">resend.com</a>) : envoie l'e-mail d'alerte des demandes de privatisation et les e-mails aux clients, depuis contact@leperroquet-macon.fr (3 000 e-mails gratuits par mois). Rarement.</li>
         <li><b>GitHub</b> (<a href="https://github.com/perroquetyb/Site-internet" target="_blank" rel="noopener">github.com</a>, compte perroquetyb) : garde le code du site. Seulement pour faire changer le site.</li>
         <li><b>OVHcloud</b> (<a href="https://www.ovh.com/manager/" target="_blank" rel="noopener">ovh.com/manager</a>) : achat et renouvellement de l'adresse leperroquet-macon.fr (payée jusqu'en novembre 2029) et boîtes e-mail du domaine. Les réglages de l'adresse se font maintenant dans Cloudflare.</li>
+        <li><b>Google Cloud</b> (<a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>, compte perroquet.yb@gmail.com) : projet « Le Perroquet site », qui permet à l'espace gérant d'ouvrir le Drive du bar. Gratuit. Seulement si le bouton Drive ne marche plus (Google Auth Platform → Audience : comptes autorisés).</li>
         <li><b>Netlify</b> (<a href="https://app.netlify.com" target="_blank" rel="noopener">app.netlify.com</a>) : ancien hébergeur, n'est plus utilisé. Peut être supprimé.</li>
       </ul>
       <p>Les mots de passe ne sont écrits nulle part : le gérant les choisit et les garde lui-même.</p>
@@ -342,6 +344,7 @@
   <div class="fenetre-boite">
     <div class="fenetre-tete"><b id="photo-fen-t">CHOISIR UNE PHOTO</b><button type="button" id="photo-fen-x" aria-label="Fermer">×</button></div>
     <button type="button" class="btn gold fenetre-tel" id="photo-fen-tel">📱 Depuis le téléphone ou l'ordinateur</button>
+    <button type="button" class="btn fenetre-tel fenetre-drive" id="photo-fen-drive" hidden>☁️ Depuis le Drive du Perroquet</button>
     <p class="fenetre-ou">ou une photo déjà sur le site :</p>
     <div id="photo-fen-liste"></div>
   </div>
@@ -350,11 +353,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=4"></script>
-<script src="js/demo-data.js?v=52"></script>
-<script src="js/api.js?v=52"></script>
-<script src="js/qr.js?v=52"></script>
-<script src="js/stats.js?v=52"></script>
-<script src="js/admin.js?v=52"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/demo-data.js?v=53"></script>
+<script src="js/api.js?v=53"></script>
+<script src="js/qr.js?v=53"></script>
+<script src="js/stats.js?v=53"></script>
+<script src="js/drive.js?v=53"></script>
+<script src="js/admin.js?v=53"></script>
 </body>
 </html>

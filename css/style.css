@@ -345,6 +345,8 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .pg-etiq.mod { background: rgba(232, 196, 126, .2); color: var(--gold); }
 #pg-ajouter { margin-top: 16px; }
 #save-events:disabled { opacity: .45; }
+.fenetre-drive { margin-top: 10px; width: 100%; }
+.fenetre-drive[hidden] { display: none; }
 .evt { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-bottom: 1px solid rgba(217, 180, 108, .12); }
 .evt-top { display: grid; grid-template-columns: minmax(0, 1fr) 100px 44px; gap: 8px; align-items: center; }
 

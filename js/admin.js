@@ -408,15 +408,31 @@
   // fichier : le champ <input type=file> à ouvrir ; site(url) : appelé avec la photo du site choisie.
   function ouvrirChoixPhoto(fichier, site) {
     choixPhoto = { fichier, site };
+    $('photo-fen-drive').hidden = !(window.Drive && Drive.pret());
     $('photo-fen-liste').innerHTML = photosDuSite().map(([t, urls]) => `<h4>${esc(t)}</h4><div class="fenetre-grille">${urls.map((u) => `<button type="button" data-url="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
     $('photo-fen').hidden = false;
   }
   function fermerChoixPhoto() { $('photo-fen').hidden = true; }
+  // Photos du Drive : elles passent ensuite par le même chemin qu'une photo du téléphone (compression, envoi, légende…).
+  async function depuisDrive(champ) {
+    try {
+      const fichiers = await Drive.choisir({ plusieurs: champ.multiple });
+      if (!fichiers.length) return;
+      const dt = new DataTransfer();
+      (champ.multiple ? fichiers : fichiers.slice(0, 1)).forEach((f) => dt.items.add(f));
+      champ.files = dt.files;
+      champ.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (err) {
+      console.error(err);
+      alert('Drive du Perroquet : ' + (err.message || err));
+    }
+  }
   $('photo-fen').addEventListener('click', (e) => {
     if (!choixPhoto) return;
     const b = e.target.closest('[data-url]');
     if (b) { fermerChoixPhoto(); choixPhoto.site(b.dataset.url); return; }
     if (e.target.closest('#photo-fen-tel')) { fermerChoixPhoto(); choixPhoto.fichier.value = ''; choixPhoto.fichier.click(); return; }
+    if (e.target.closest('#photo-fen-drive')) { fermerChoixPhoto(); depuisDrive(choixPhoto.fichier); return; }
     if (e.target.closest('#photo-fen-x') || e.target === $('photo-fen')) fermerChoixPhoto();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('photo-fen').hidden) fermerChoixPhoto(); });
