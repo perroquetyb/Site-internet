@@ -150,11 +150,36 @@ window.Api = (() => {
     return check(await sb.rpc('creneaux_reserves'));
   }
 
-  // Traduction automatique français → anglais (service gratuit MyMemory, sans compte).
+  // Traduction automatique français → anglais.
+  //  1. Mémoire locale : un texte déjà traduit n'est jamais renvoyé au service (économise le quota).
+  //  2. MyMemory (gratuit, 50 000 caractères par jour avec l'adresse du bar).
+  //  3. Roue de secours : traducteur de Cloudflare (Workers AI, gratuit) via /api/traduire, sur le site en ligne.
   // Seuls des textes publics y sont envoyés. Renvoie '' en cas d'échec : le site affiche alors le français.
+  const LS_TRAD = 'perroquet-traductions';
+  const memTrad = () => { try { return JSON.parse(store.get(LS_TRAD) || '{}') || {}; } catch (e) { return {}; } };
   async function traduire(texte) {
     const fr = String(texte || '').trim();
     if (!fr) return '';
+    const mem = memTrad();
+    if (mem[fr]) return mem[fr];
+    let en = await viaMyMemory(fr).catch(() => '');
+    if (!en && live) en = await viaCloudflare(fr);
+    if (en) {
+      const m = memTrad(); m[fr] = en;
+      const cles = Object.keys(m); if (cles.length > 400) cles.slice(0, cles.length - 400).forEach((k) => delete m[k]);
+      store.set(LS_TRAD, JSON.stringify(m));
+    }
+    return en;
+  }
+  async function viaCloudflare(fr) {
+    try {
+      const r = await fetch('/api/traduire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: fr.slice(0, 1000) }) });
+      if (!r.ok) return '';
+      const j = await r.json();
+      return String((j && j.traduction) || '').trim();
+    } catch (e) { return ''; }
+  }
+  async function viaMyMemory(fr) {
     // Le service accepte 500 caractères par appel : on découpe par phrases.
     const morceaux = fr.match(/[^.!?\n]+[.!?]*\s*|\n/g) || [fr];
     const paquets = [];
