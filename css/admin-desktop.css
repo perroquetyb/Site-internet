@@ -1,0 +1,97 @@
+/* Espace gérant, version ordinateur (V2). Chargée seulement au-dessus de 1024 px
+   (<link media="(min-width: 1024px)">) : l'espace gérant sur téléphone ne change pas. */
+
+html { scrollbar-color: #8a6a3a #140c08; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #140c08; }
+::-webkit-scrollbar-thumb { background: #6b5030; border-radius: 999px; border: 3px solid #140c08; }
+::-webkit-scrollbar-thumb:hover { background: #a8834a; }
+
+.page { max-width: 1320px; }
+/* Connexion : carte centrée */
+.login { max-width: 460px; margin: 0 auto; padding-top: 80px; }
+
+/* Colonne de gauche (titre, boutons, onglets) + contenu à droite */
+.admin { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 44px; padding: 28px 36px 140px; align-items: start; }
+.admin > .admin-head { grid-column: 1; grid-row: 1; flex-direction: column; align-items: stretch; gap: 16px; padding: 4px 4px 18px; border-bottom: 1px solid var(--hair); }
+.admin > .admin-head .t1 { font-size: 22px; letter-spacing: .08em; }
+.admin > .admin-head .admin-actions, .admin > .admin-head .admin-btns { flex-direction: column; align-items: stretch; }
+.admin > .admin-head .btn { width: 100%; }
+/* Boutons de la colonne de gauche : même hauteur, même forme, pictogramme aligné à gauche */
+.admin > .admin-head .site-link, .admin > .admin-head .admin-btns .btn { min-height: 48px !important; border-radius: 12px; justify-content: flex-start; gap: 12px; padding: 0 14px 0 8px !important; font-size: 14px !important; }
+.admin > .admin-head .site-link .fl { margin-left: auto; }
+.admin > .admin-head .admin-btns .btn::before { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: rgba(217, 180, 108, .12); font-size: 15px; }
+.admin > .admin-head .admin-btns [data-panel="aide"]::before { content: "📖"; }
+.admin > .admin-head .admin-btns #logout::before { content: "🚪"; }
+.admin > .admin-head .admin-btns .btn.on { background: rgba(232, 196, 126, .12); }
+.admin > nav.tabs { grid-column: 1; grid-row: 2; position: sticky; top: 20px; flex-direction: column; gap: 4px; margin-top: 16px !important; }
+.admin > section { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+
+/* Onglets verticaux avec pictogramme */
+.admin .tabs .tab { flex: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px !important; text-align: left; justify-content: flex-start;
+  border: 0 !important; border-left: 3px solid transparent !important; border-radius: 0 12px 12px 0; font-size: 15px; color: var(--muted); transition: background .2s, color .2s; }
+.admin .tabs .tab:hover { background: rgba(217, 180, 108, .08); color: var(--text); }
+.admin .tabs .tab.on { border-left-color: var(--gold) !important; background: linear-gradient(90deg, rgba(232, 196, 126, .16), rgba(232, 196, 126, .02)); color: var(--gold); }
+.admin .tabs .tab::before { width: 24px; text-align: center; font-size: 17px; }
+.admin .tabs .tab[data-panel="prix"]::before { content: "🍹"; }
+.admin .tabs .tab[data-panel="infos"]::before { content: "🕘"; }
+.admin .tabs .tab[data-panel="soirees"]::before { content: "🎉"; }
+.admin .tabs .tab[data-panel="ambiance"]::before { content: "📸"; }
+.admin .tabs .tab[data-panel="resa"]::before { content: "📅"; }
+.admin .tabs .tab[data-panel="wifi"]::before { content: "📶"; }
+.admin .tabs .tab[data-panel="stats"]::before { content: "📊"; }
+
+/* Contenu : titres de section plus présents */
+.admin > section > h2:first-of-type { margin-top: 6px; }
+.admin h2 { font-size: 19px; }
+
+/* Prix : chaque produit sur une seule ligne (nom, rubrique, format, badge, prix, dispo, supprimer) */
+#panel-prix #list .line > div:first-child { display: grid; grid-template-columns: minmax(200px, 1.1fr) minmax(0, 2fr); gap: 12px; align-items: center; }
+#panel-prix #list .rub-champs { margin-top: 0; }
+#panel-prix #list .line { padding: 6px 0; border-bottom: 1px solid rgba(217, 180, 108, .1); }
+#panel-prix .line { grid-template-columns: minmax(0, 1fr) 110px 60px 52px; }
+#panel-prix .grid-head { grid-template-columns: minmax(0, 1fr) 110px 60px 52px; }
+
+/* Rubriques en cartes (regroupées par admin-desktop.js) */
+.v2-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.v2-cartes > :not(.v2-carte) { grid-column: 1 / -1; }
+.v2-carte { min-width: 0; padding: 4px 22px 22px; border-radius: 18px; background: rgba(20, 12, 8, .38); border: 1px solid rgba(217, 180, 108, .2); }
+.v2-carte > h2:first-child { margin-top: 18px; }
+.v2-cartes > .btn, .v2-cartes > .note { margin-top: 0 !important; }
+/* Infos : cartes en deux colonnes qui s'emboîtent (hauteurs différentes) */
+#panel-infos.v2-cartes { display: block; column-count: 2; column-gap: 20px; }
+#panel-infos .v2-carte { break-inside: avoid; display: inline-block; width: 100%; margin-bottom: 20px; }
+#panel-infos.v2-cartes > :not(.v2-carte) { column-span: all; }
+/* Ambiance : la carte des photos prend toute la largeur */
+#panel-ambiance .v2-carte:has(#galerie) { grid-column: 1 / -1; }
+/* Mode d'emploi : une seule colonne */
+#panel-aide.v2-cartes { grid-template-columns: minmax(0, 1fr); }
+
+/* Soirées : affiches en grille, dates du mois sur deux colonnes */
+#panel-soirees #affiches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+#panel-soirees .pg-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#panel-soirees .pg-vue-box { overflow-x: visible; }
+#panel-soirees .pg-rang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+/* Ambiance : les 4 cartes de soirées sur une ligne, photos en grille */
+#panel-ambiance .gal-jours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#panel-ambiance .gal-jour-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+#panel-ambiance .gal-jour-detail > h3, #panel-ambiance .gal-jour-detail > .add { grid-column: 1 / -1; }
+#panel-ambiance .pola-cadres { max-width: 760px; }
+
+/* Résas : bilan et filtres en haut, réservations sur deux colonnes */
+#panel-resa .resa-filtres { max-width: 620px; }
+#panel-resa #resa-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+
+/* Wifi : réglages à gauche, aperçu du chevalet à droite (cartes) */
+
+/* Stats : grand chiffre et pastilles en haut, cartes sur deux colonnes */
+#panel-stats .st-filtres { grid-template-columns: repeat(2, minmax(0, 260px)); }
+#panel-stats #st-contenu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+#panel-stats #st-contenu > .st-hero, #panel-stats #st-contenu > .st-kpis, #panel-stats #st-contenu > .st-vide { grid-column: 1 / -1; }
+#panel-stats .st-courbe svg { height: 120px; }
+
+
+/* Barre « Enregistrer » : alignée sur le contenu */
+.savebar > div { max-width: 1320px; padding-left: calc(36px + 250px + 44px); padding-right: 36px; background: rgba(23, 15, 10, .96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.savebar .btn { max-width: 520px; }
