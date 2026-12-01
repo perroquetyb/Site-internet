@@ -94,11 +94,13 @@ window.Api = (() => {
 
   // Agenda : soirées à venir (aujourd'hui compris), par date.
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
-  async function evenements({ toutes = false } = {}) {
+  // brouillons : true seulement pour l'espace gérant ; le site public n'affiche que les dates publiées.
+  async function evenements({ toutes = false, brouillons = false } = {}) {
     const sortE = (a, b) => (a.jour + a.heure).localeCompare(b.jour + b.heure);
-    if (!live) return (demo().evenements || []).filter((e) => toutes || e.jour >= today()).sort(sortE);
+    if (!live) return (demo().evenements || []).filter((e) => (toutes || e.jour >= today()) && (brouillons || e.publie !== false)).sort(sortE);
     let q = sb.from('evenements').select('*');
     if (!toutes) q = q.gte('jour', today());
+    if (!brouillons) q = q.eq('publie', true);
     return check(await q.order('jour').order('heure'));
   }
   async function saveEvenements(rows, deletedIds) {

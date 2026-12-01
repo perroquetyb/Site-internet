@@ -833,7 +833,12 @@
     pg.lignes = []; pg.suppr = [];
     afficherForm(pg.serie === '+' ? 'nouvelle' : null);
     if (!S) { $('events').innerHTML = ''; $('pg-resume').innerHTML = ''; majBouton(); return; }
-    $('pg-resume').innerHTML = `<span>Chaque <b>${esc(JOURS[S.jour])}</b> à <b>${esc(String(S.heure).replace(':', 'h'))}</b></span><button type="button" class="pg-modif" id="pg-modif">✏️ Modifier le nom, le jour, l'heure ou la description</button>`;
+    const etat = etatMois(S.nom, pg.mois);
+    const libEtat = { vide: 'Mois vide', brouillon: '📝 Brouillon : pas encore sur le site', publie: '✅ Publié : visible sur le site' }[etat];
+    $('pg-resume').innerHTML = `<span>Chaque <b>${esc(JOURS[S.jour])}</b> à <b>${esc(String(S.heure).replace(':', 'h'))}</b></span>
+      <div class="pg-etat-mois ${etat}"><span>${libEtat}</span>${etat === 'brouillon' ? '<button type="button" class="pg-publier" id="pg-publier">📢 Publier le mois</button>' : ''}${etat === 'publie' ? '<button type="button" class="pg-retirer" id="pg-retirer">Retirer du site</button>' : ''}</div>
+      <button type="button" class="pg-modif" id="pg-modif">✏️ Modifier le nom, le jour, l'heure ou la description</button>`;
+    renderVue();
     const [a, m] = pg.mois.split('-').map(Number), auj = Api.today();
     const deja = ev.rows.filter((r) => coupe(r.titre).nom === S.nom && r.jour.slice(0, 7) === pg.mois);
     for (let d = 1; d <= new Date(a, m, 0).getDate(); d++) {
@@ -873,6 +878,21 @@
     const b = $('pg-reprendre'); if (b) b.remove();
     note('events-status', `${n} date${n > 1 ? 's' : ''} préremplie${n > 1 ? 's' : ''} avec les thèmes et les sons du mois précédent. Vérifiez, modifiez si besoin, puis « Enregistrer le programme ».`, 'ok');
   }
+  // Vue d'ensemble : une ligne par soirée, une colonne par mois (6 mois) ; toucher une case ouvre ce mois.
+  function renderVue() {
+    const t = new Date(Api.today() + 'T12:00:00');
+    const mois = Array.from({ length: 6 }, (_, k) => isoJ(new Date(t.getFullYear(), t.getMonth() + k, 1)).slice(0, 7));
+    const court = (m) => MOIS_PG[Number(m.slice(5)) - 1].slice(0, 4) + '.';
+    const ico = { vide: '·', brouillon: '📝', publie: '✅' };
+    const nb = (nom, m) => ev.rows.filter((r) => coupe(r.titre).nom === nom && r.jour.slice(0, 7) === m).length;
+    $('pg-vue').innerHTML = pg.series.length ? `<div class="pg-vue-box"><table class="pg-vue"><thead><tr><th></th>${mois.map((m) => `<th>${esc(court(m))}</th>`).join('')}</tr></thead><tbody>
+      ${pg.series.map((S) => `<tr><th>${esc(S.nom.replace(/^Les /, ''))}</th>${mois.map((m) => {
+        const e = etatMois(S.nom, m), n = nb(S.nom, m);
+        const sel = S.nom === pg.serie && m === pg.mois ? ' sel' : '';
+        return `<td><button type="button" class="pg-case ${e}${sel}" data-vs="${esc(S.nom)}" data-vm="${m}" aria-label="${esc(S.nom)}, ${esc(m)} : ${e === 'vide' ? 'vide' : e === 'publie' ? 'publié' : 'brouillon'}">${ico[e]}${n ? `<small>${n}</small>` : ''}</button></td>`;
+      }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="pg-vue-leg">✅ publié · 📝 brouillon (pas sur le site) · · vide — touchez une case pour l'ouvrir</p>` : '';
+  }
   function majBouton() {
     const n = pg.lignes.filter((l) => l.actif).length;
     $('save-events').textContent = pg.serie === '+' ? 'Enregistrer le programme' : `Enregistrer le programme (${n} soirée${n > 1 ? 's' : ''})`;
@@ -884,7 +904,9 @@
     if (!S) { majBouton(); return; }
     $('events').innerHTML = pg.lignes.map((l, i) => {
       const connu = !l.theme || S.themes.includes(l.theme);
-      const etiq = l.id && !l.modif && l.actif ? '<span class="pg-etiq ok">en ligne</span>' : (l.modif || (l.id && !l.actif)) ? '<span class="pg-etiq mod">à enregistrer</span>' : '';
+      const rr = l.id && ev.rows.find((x) => x.id === l.id);
+      const etiq = (l.modif || (l.id && !l.actif)) ? '<span class="pg-etiq mod">à enregistrer</span>'
+        : rr && l.actif ? (rr.publie !== false ? '<span class="pg-etiq ok">en ligne</span>' : '<span class="pg-etiq brouillon">brouillon</span>') : '';
       return `<div class="pg-ligne${l.actif ? '' : ' off'}${l.exc || !l.id && l.ajout ? ' nouv' : ''}" data-i="${i}">
         <div class="pg-haut"><span class="pg-jour">${esc(libJ(l.date))}${etiq}</span>
           <span class="pg-etat">${l.actif ? 'Soirée' : 'Pas de soirée'}<button type="button" class="pg-sw" data-sw role="switch" aria-checked="${l.actif}" aria-label="Soirée le ${esc(libJ(l.date))}"></button></span></div>
@@ -918,11 +940,20 @@
     $('pg-form-ok').textContent = pg.edition ? 'Enregistrer la soirée' : 'Créer cette soirée';
     $('pg-form-annuler').hidden = !pg.edition;
   }
+  $('pg-vue').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vs]'); if (!b) return;
+    pg.serie = b.dataset.vs; pg.mois = b.dataset.vm;
+    $('pg-serie').value = pg.serie; remplirMois(); $('pg-mois').value = pg.mois;
+    charger();
+    $('pg-resume').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   $('pg-serie').addEventListener('change', () => { pg.serie = $('pg-serie').value; pg.mois = ''; remplirMois(); charger(); });
   $('pg-mois').addEventListener('change', () => { pg.mois = $('pg-mois').value; charger(); });
   $('pg-resume').addEventListener('click', (e) => {
     if (e.target.id === 'pg-modif') { afficherForm('edition'); $('pg-nom').focus(); }
     if (e.target.id === 'pg-reprendre') reprendrePrecedent();
+    if (e.target.id === 'pg-publier') publierMois(true);
+    if (e.target.id === 'pg-retirer' && confirm('Retirer ce mois du site ? Il repassera en brouillon (rien n’est effacé).')) publierMois(false);
   });
   $('pg-form-annuler').addEventListener('click', () => afficherForm(null));
   $('events').addEventListener('click', (e) => {
@@ -977,7 +1008,7 @@
     }
     ev.rows.sort((a, b) => (a.jour + a.heure).localeCompare(b.jour + b.heure));
     const rows = ev.rows.map((r, i) => ({ id: r.id, jour: r.jour, heure: r.heure || '', titre: r.titre.trim(), description: (r.description || '').trim(),
-      titre_en: r.titre_en || '', description_en: r.description_en || '', ordre: i + 1 }));
+      titre_en: r.titre_en || '', description_en: r.description_en || '', publie: r.publie !== false, ordre: i + 1 }));
     await Api.saveEvenements(rows, ev.del);
     ev.del = [];
     ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }]));
@@ -985,28 +1016,57 @@
     await Api.saveInfos({ soirees_series: series });
     infosCache.soirees_series = series;
   }
+  // Reporte les lignes de l'écran dans la liste des soirées. Une date ajoutée suit l'état du mois
+  // (mois déjà publié → publiée ; sinon brouillon, invisible sur le site jusqu'à « Publier le mois »).
+  function appliquerLignes(S) {
+    const dejaPublie = etatMois(S.nom, pg.mois) === 'publie';
+    pg.suppr.forEach((id) => { ev.rows = ev.rows.filter((r) => r.id !== id); ev.del.push(id); });
+    pg.suppr = [];
+    pg.lignes.forEach((l) => {
+      const titre = l.theme ? `${S.nom} · ${l.theme}` : S.nom;
+      const r = l.id && ev.rows.find((x) => x.id === l.id);
+      if (!l.actif) { if (r) { ev.rows = ev.rows.filter((x) => x.id !== r.id); ev.del.push(r.id); } return; }
+      if (r) Object.assign(r, { jour: l.date, titre, heure: S.heure, description: avecSons(S.desc, l.sons) });
+      else ev.rows.push({ id: newId(), jour: l.date, heure: S.heure, titre, description: avecSons(S.desc, l.sons), titre_en: '', description_en: '', publie: dejaPublie });
+    });
+  }
+  // État d'un mois pour une soirée : 'vide', 'brouillon' (au moins une date non publiée) ou 'publie'.
+  function etatMois(nom, mois) {
+    const rs = ev.rows.filter((r) => coupe(r.titre).nom === nom && r.jour.slice(0, 7) === mois);
+    if (!rs.length) return 'vide';
+    return rs.every((r) => r.publie !== false) ? 'publie' : 'brouillon';
+  }
   $('save-events').addEventListener('click', async () => {
     const S = serieCourante(); if (!S) return;
     const btn = $('save-events'); btn.disabled = true;
     note('events-status', 'Enregistrement et traduction en anglais…', 'ok');
     try {
-      pg.suppr.forEach((id) => { ev.rows = ev.rows.filter((r) => r.id !== id); ev.del.push(id); });
-      pg.lignes.forEach((l) => {
-        const titre = l.theme ? `${S.nom} · ${l.theme}` : S.nom;
-        const r = l.id && ev.rows.find((x) => x.id === l.id);
-        if (!l.actif) { if (r) { ev.rows = ev.rows.filter((x) => x.id !== r.id); ev.del.push(r.id); } return; }
-        if (r) Object.assign(r, { jour: l.date, titre, heure: S.heure, description: avecSons(S.desc, l.sons) });
-        else ev.rows.push({ id: newId(), jour: l.date, heure: S.heure, titre, description: avecSons(S.desc, l.sons), titre_en: '', description_en: '' });
-      });
+      appliquerLignes(S);
       await sauverTout();
       charger();
-      note('events-status', 'Programme enregistré : il est à jour sur le site.', 'ok');
+      note('events-status', etatMois(S.nom, pg.mois) === 'publie' ? 'Programme enregistré : il est à jour sur le site.'
+        : 'Programme enregistré en brouillon : il n’est pas encore sur le site. Touchez « 📢 Publier le mois » quand il est prêt.', 'ok');
     } catch (err) {
       console.error(err);
       note('events-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
     }
     btn.disabled = false;
   });
+  // Publier / retirer du site toutes les dates de la soirée pour le mois choisi (en enregistrant d'abord l'écran).
+  async function publierMois(publier) {
+    const S = serieCourante(); if (!S) return;
+    note('events-status', publier ? 'Publication du mois…' : 'Retrait du site…', 'ok');
+    try {
+      appliquerLignes(S);
+      ev.rows.filter((r) => coupe(r.titre).nom === S.nom && r.jour.slice(0, 7) === pg.mois).forEach((r) => { r.publie = publier; });
+      await sauverTout();
+      charger();
+      note('events-status', publier ? '📢 Mois publié : ses dates sont sur le site, avec les autres soirées.' : 'Mois retiré du site : il est de nouveau en brouillon.', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('events-status', "L'opération a échoué : " + (err.message || err), 'err');
+    }
+  }
   $('pg-form-ok').addEventListener('click', async () => {
     const nom = $('pg-nom').value.trim().replace(/\s*·\s*/g, ' - ');
     if (!nom) return note('events-status', 'Donnez un nom à la soirée.', 'err');
@@ -1043,7 +1103,7 @@
   });
   function initProgramme() {
     chargerSeries(); remplirSeries(); remplirMois(); charger();
-    Api.evenements({ toutes: true }).then((h) => { pg.historique = h; if (!pg.lignes.some((l) => l.modif && l.theme)) charger(); }).catch(() => {});
+    Api.evenements({ toutes: true, brouillons: true }).then((h) => { pg.historique = h; if (!pg.lignes.some((l) => l.modif && l.theme)) charger(); }).catch(() => {});
   }
 
   // ---------- Réservations privées ----------
@@ -1245,7 +1305,7 @@
     note('backup-status', 'Préparation de la sauvegarde…', 'ok');
     try {
       const [produits, cocktails, infos, evenements, reservations, reglages] = await Promise.all([
-        Api.produits(), Api.cocktails(), Api.infos(), Api.evenements({ toutes: true }),
+        Api.produits(), Api.cocktails(), Api.infos(), Api.evenements({ toutes: true, brouillons: true }),
         Api.reservations().catch(() => []), Api.reglages().catch(() => ({}))]);
       const data = { site: 'leperroquet-macon.fr', date: new Date().toISOString(), produits, cocktails, infos, evenements, reservations, reglages };
       const a = document.createElement('a');
@@ -1283,7 +1343,7 @@
       const MAJ = "la mise à jour de la base (fichier maj-2) n'a peut-être pas été lancée.";
       try { showInfos(await Api.infos()); } catch (e) { console.error(e); showInfos({}); note('infos-status', 'Infos indisponibles : ' + MAJ, 'err'); }
       try { resa.rows = await Api.reservations(); renderResa(); } catch (e) { console.error(e); renderResa(); note('resa-status', "Réservations indisponibles : la mise à jour de la base (fichier maj-3) n'a peut-être pas été lancée.", 'err'); }
-      try { ev.rows = await Api.evenements(); ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }])); initProgramme(); } catch (e) { console.error(e); initProgramme(); note('events-status', 'Programme indisponible : ' + MAJ, 'err'); }
+      try { ev.rows = await Api.evenements({ brouillons: true }); ev.orig = Object.fromEntries(ev.rows.map((r) => [r.id, { ...r }])); initProgramme(); } catch (e) { console.error(e); initProgramme(); note('events-status', 'Programme indisponible : ' + MAJ, 'err'); }
       status(Api.live ? 'Les prix enregistrés sont visibles immédiatement sur le site.'
         : 'Mode démo : les modifications restent dans ce navigateur.', Api.live ? 'ok' : '');
     } catch (err) {
