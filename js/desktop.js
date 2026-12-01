@@ -12,7 +12,6 @@ window.Desktop = (() => {
 
   const LIENS = [
     ['boissons.html', 'Carte des boissons', 'carte'],
-    ['boissons.html#cocktails', 'Cocktails', 'cocktails'],
     ['soirees.html', 'Soirées & cours de danse', 'soirees'],
     ['privatisation.html', 'Privatiser le bar', 'privatisation'],
   ];
@@ -27,7 +26,7 @@ window.Desktop = (() => {
       <a class="v2-marque" href="index.html" aria-label="Le Perroquet, accueil"><img src="img/logo.webp" alt="" width="30" height="70"><span><b>LE PERROQUET</b><small data-i18n>COCKTAIL BAR</small></span></a>
       <nav class="v2-liens" aria-label="Menu">${LIENS.map(([href, txt, cle]) => `<a href="${href}"${cle === page || (cle === 'carte' && page === 'carte' && !location.hash) ? ' aria-current="page"' : ''} data-i18n>${txt}</a>`).join('')}</nav>
       <div class="v2-droite">
-        <div class="v2-lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div>
+        <div class="v2-lang-bloc"><div class="v2-lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div>${window.I18N && I18N.version ? `<span class="v2-version-haut">V.${I18N.version}</span>` : ''}</div>
         <a class="v2-resa" id="v2-resa" href="index.html#contact" hidden data-i18n>Réserver une table</a>
       </div></div>`;
     return h;
@@ -36,8 +35,7 @@ window.Desktop = (() => {
   function pied() {
     const f = document.createElement('footer');
     f.className = 'v2 v2-pied';
-    const l = document.querySelector('link[href*="style.css?v="], link[href*="carte.css?v="]');
-    const v = l ? l.getAttribute('href').split('v=')[1] : '';
+    const v = window.I18N && I18N.version;
     f.innerHTML = `<div class="v2-in">
       <div class="v2-col v2-col-marque">
         <img src="img/logo.webp" alt="" width="44" height="104">
@@ -55,7 +53,7 @@ window.Desktop = (() => {
       <div class="v2-col"><h2 data-i18n>Infos pratiques</h2>
         <a href="mentions-legales.html" data-i18n>Mentions légales</a>
         <a href="admin.html" data-i18n>Espace gérant</a>
-        ${v ? `<span class="v2-version">V.2.${v}</span>` : ''}
+        ${v ? `<span class="v2-version">V.${v}</span>` : ''}
       </div></div>
       <p class="v2-alcool" data-i18n>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>`;
     return f;

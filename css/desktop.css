@@ -25,7 +25,9 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-liens a:hover, .v2-liens a[aria-current] { color: #e8c47e; }
 .v2-liens a:hover::after, .v2-liens a[aria-current]::after { transform: scaleX(1); }
 .v2-droite { display: flex; align-items: center; gap: 14px; flex: none; }
+.v2-lang-bloc { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .v2-lang { display: flex; gap: 4px; }
+.v2-version-haut { font-size: 10px; letter-spacing: .04em; color: #bfae93; opacity: .8; line-height: 1; }
 .v2-lang button { min-width: 40px; min-height: 34px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .4); background: transparent; color: #d8c6a8; font: 13px Lato, sans-serif; cursor: pointer; }
 .v2-lang button.on { background: #e8c47e; border-color: #e8c47e; color: #1f140e; font-weight: 700; }
 .v2-resa { display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: 999px; background: #e8c47e; color: #1f140e; text-decoration: none; font: 700 14px Lato, sans-serif; letter-spacing: .02em;

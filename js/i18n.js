@@ -260,13 +260,13 @@ window.I18N = (() => {
       b.classList.toggle('on', b.dataset.lang === lang);
     });
   }
-  // Numéro de version du site (sous FR / EN) : « V.majeure.mise à jour ». La mise à jour est lue sur la feuille de style
-  // et suit toute seule ; la majeure ne change que sur décision de Johnny (passage en version 2).
-  const VERSION_MAJEURE = 2;
+  // Numéro de version affiché sur le site : « V.majeure.mineure » (règles de Johnny, 02/12/2026) :
+  // la mineure augmente de 1 à chaque mise en ligne ; la majeure ne change que sur décision de Johnny,
+  // et la mineure repart alors à 1 (2.1, 2.2… puis 3.1). Sans rapport avec les ?v=N des fichiers (cache).
+  const VERSION = '2.1';
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.getElementById('version-site');
-    const l = document.querySelector('link[href*="style.css?v="]');
-    if (v && l) v.textContent = 'V.' + VERSION_MAJEURE + '.' + l.getAttribute('href').split('v=')[1];
+    if (v) v.textContent = 'V.' + VERSION;
   });
   // Boutons FR / EN : on mémorise le choix puis on recharge la page dans la langue choisie.
   document.addEventListener('click', (e) => {
@@ -353,5 +353,5 @@ window.I18N = (() => {
     });
   }
 
-  return { lang, t, apply, catTitle, secTitle, status, lines, parse, ORDRE, JOURS };
+  return { version: VERSION, lang, t, apply, catTitle, secTitle, status, lines, parse, ORDRE, JOURS };
 })();
