@@ -9,7 +9,7 @@
   try { [infos, events] = await Promise.all([Api.infos(), Api.evenements()]); } catch (e) { /* page lisible sans données */ }
 
   const SOIRS = [
-    { j: 4, ancre: 'jeudi', c: '#ff1f3d',
+    { j: 4, ancre: 'jeudi', c: '#ff1f3d', ambiance: { fr: 'L’ambiance du jeudi', en: 'Thursday vibes' },
       jour: { fr: 'JEUDI', en: 'THURSDAY' }, nom: { fr: 'Les Jeudis Tropicaux', en: 'Tropical Thursdays' },
       accroche: { fr: 'Cours de danse puis soirée dansante', en: 'Dance class, then a dance party' },
       etapes: [
@@ -27,7 +27,7 @@
         [{ fr: 'Kompa', en: 'Kompa' }, { fr: 'La danse d’Haïti : un balancement tranquille, idéal pour débuter.', en: 'Haiti’s dance: a gentle sway, perfect for beginners.' }],
         [{ fr: 'Kizomba', en: 'Kizomba' }, { fr: 'Originaire d’Angola : une danse lente et connectée, tout en douceur.', en: 'From Angola: a slow, connected and gentle dance.' }],
       ] },
-    { j: 5, ancre: 'vendredi', c: '#d4a537',
+    { j: 5, ancre: 'vendredi', c: '#d4a537', ambiance: { fr: 'L’ambiance du vendredi', en: 'Friday vibes' },
       jour: { fr: 'VENDREDI', en: 'FRIDAY' }, nom: { fr: 'Les Vendredis', en: 'Fridays' },
       accroche: { fr: 'Le week-end commence ici', en: 'The weekend starts here' },
       etapes: [
@@ -40,7 +40,7 @@
       ],
       titreStyles: { fr: 'LES SONS', en: 'THE SOUNDS' },
       styles: ['Afrobeats', 'Amapiano', 'Afro House', 'R&B', 'Hip-hop', 'Rap FR & US', 'Dancehall', 'Soul'] },
-    { j: 6, ancre: 'samedi', c: '#1b6b3f',
+    { j: 6, ancre: 'samedi', c: '#1b6b3f', ambiance: { fr: 'L’ambiance du samedi', en: 'Saturday vibes' },
       jour: { fr: 'SAMEDI', en: 'SATURDAY' }, nom: { fr: 'Les Samedis', en: 'Saturdays' },
       accroche: { fr: 'Latino, caribéen et afro', en: 'Latin, Caribbean and afro' },
       etapes: [
@@ -131,12 +131,57 @@
       ${a ? `<a class="soir-affiche" href="${esc(a.url)}" target="_blank" rel="noopener">🔍 ${esc(t('Voir l’affiche'))}</a>` : ''}
       ${r ? `<a class="btn gold soir-cta" href="${esc(r.href)}"${r.ext ? ' target="_blank" rel="noopener"' : ''}>${esc(r.txt)}</a>` : ''}`;
     if (evs.length) Agenda.afficher($('soir-events'), evs, { compact: true });
-    const photos = galerie.filter((g) => !g.soir || String(g.soir) === String(s.j));
-    const ok = Galerie.afficher($('galerie'), photos);
-    $('galerie').hidden = !ok; $('t-gal').hidden = !ok;
+    // Photos d'ambiance du soir : d'abord celles de ce soir, puis celles « toutes les soirées ».
+    const photos = [...galerie.filter((g) => String(g.soir || '') === String(s.j)), ...galerie.filter((g) => !g.soir)];
+    stories(s, photos);
     if (history.replaceState) history.replaceState(null, '', '#' + s.ancre);
     if (defiler) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // Carte « L'ambiance du soir » façon stories : photo plein cadre qui zoome, barres de progression, fondu.
+  let stTimer = null, stIndex = 0, stListe = [];
+  const DUREE = 5000;
+  const legendeDe = (g) => (lang === 'en' && g.legende_en) || g.legende || '';
+  function stories(s, liste) {
+    clearTimeout(stTimer);
+    const box = $('galerie');
+    stListe = liste;
+    if (!liste.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.className = 'story-carte';
+    box.style.setProperty('--c', s.c);
+    box.innerHTML = `<h3 class="story-titre">${esc(L(s.ambiance))}<small>${esc(L(s.nom))}</small></h3>
+      <div class="story" role="region" aria-roledescription="carrousel" aria-label="${esc(L(s.ambiance))}">
+        ${liste.map((g, k) => `<img src="${esc(g.url)}" alt="${esc(legendeDe(g) || t('Ambiance au Perroquet'))}" ${k ? 'loading="lazy"' : ''} decoding="async">`).join('')}
+        ${liste.length > 1 ? `<div class="story-barres" aria-hidden="true">${liste.map(() => '<span><i></i></span>').join('')}</div>` : ''}
+        <div class="story-tete"><b aria-hidden="true">P</b>Le Perroquet · ${esc(L(s.jour).toLowerCase())}</div>
+        <div class="story-bas"><span class="story-leg"></span><small>${esc(L(s.accroche))}</small></div>
+        ${liste.length > 1 ? `<button type="button" class="story-nav prec" aria-label="${esc(t('Photo précédente'))}"></button><button type="button" class="story-nav suiv" aria-label="${esc(t('Photo suivante'))}"></button>` : ''}
+        <button type="button" class="story-loupe" aria-label="${esc(t('Agrandir la photo'))}">⤢</button>
+      </div>`;
+    montrer(0);
+  }
+  function montrer(n) {
+    clearTimeout(stTimer);
+    const box = $('galerie');
+    if (!stListe.length || !box.querySelector('.story')) return;
+    stIndex = (n + stListe.length) % stListe.length;
+    box.querySelectorAll('.story img').forEach((im, k) => { im.classList.remove('on'); if (k === stIndex) { void im.offsetWidth; im.classList.add('on'); } });
+    box.querySelectorAll('.story-barres span').forEach((b, k) => {
+      b.className = k < stIndex ? 'fait' : k === stIndex ? 'cours' : '';
+      const i = b.firstElementChild; i.style.animation = 'none'; void i.offsetWidth; i.style.animation = '';
+    });
+    box.querySelector('.story-leg').textContent = legendeDe(stListe[stIndex]);
+    const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (stListe.length > 1 && !calme) stTimer = setTimeout(() => montrer(stIndex + 1), DUREE);
+  }
+  $('galerie').addEventListener('click', (e) => {
+    if (e.target.closest('.story-loupe')) { clearTimeout(stTimer); Galerie.ouvrir(stListe, stIndex); return; }
+    if (e.target.closest('.story-nav.suiv')) montrer(stIndex + 1);
+    else if (e.target.closest('.story-nav.prec')) montrer(stIndex - 1);
+  });
+  // Pause quand l'onglet est caché, reprise au retour.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(stTimer); else montrer(stIndex); });
+
   $('panneaux').addEventListener('click', (e) => {
     const p = e.target.closest('.pan');
     if (p) ouvrir(+p.dataset.i, false);

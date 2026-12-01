@@ -823,6 +823,31 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .events.compact .event { border-left: 3px solid var(--c); }
 .events.compact .event .date b { color: #fff; }
 .events.compact .event .t { color: #fff; }
+/* Carte « L'ambiance du soir » façon stories (page Soirées) */
+.story-carte { margin-top: 22px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 18%, #140c07), #140c07 60%); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+.story-carte[hidden] { display: none; }
+.story-titre { margin: 0 0 12px; font-family: var(--serif); font-size: 17px; color: #fff; letter-spacing: .05em; }
+.story-titre small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.story { position: relative; aspect-ratio: 4 / 5; max-height: 520px; width: 100%; border-radius: 14px; overflow: hidden; background: #000; }
+.story img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease; }
+.story img.on { opacity: 1; animation: story-zoom 5s ease-out forwards; }
+@keyframes story-zoom { from { transform: scale(1.12) translate(2%, 2%); } to { transform: scale(1) translate(0, 0); } }
+.story::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .5), transparent 22%, transparent 62%, rgba(0, 0, 0, .82)); }
+.story-barres { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3; display: flex; gap: 5px; }
+.story-barres span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.story-barres i { display: block; width: 0; height: 100%; background: #fff; }
+.story-barres .fait i { width: 100%; }
+.story-barres .cours i { animation: story-barre 5s linear forwards; }
+@keyframes story-barre { to { width: 100%; } }
+.story-tete { position: absolute; top: 22px; left: 12px; z-index: 3; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000; }
+.story-tete b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--c); font-family: var(--serif); box-shadow: 0 0 0 2px #fff; }
+.story-bas { position: absolute; left: 14px; right: 56px; bottom: 14px; z-index: 3; color: #fff; font-family: var(--serif); font-size: 17px; text-shadow: 0 1px 4px #000; }
+.story-bas small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 12px; opacity: .85; }
+.story-nav { position: absolute; top: 60px; bottom: 70px; z-index: 2; width: 50%; border: 0; padding: 0; background: none; cursor: pointer; }
+.story-nav.prec { left: 0; } .story-nav.suiv { right: 0; }
+.story-nav:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.story-loupe { position: absolute; right: 12px; bottom: 12px; z-index: 4; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .6); background: rgba(0, 0, 0, .45); color: #fff; font-size: 18px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .story img.on, .story-barres .cours i { animation: none; } .story-barres .cours i { width: 100%; } }
 .soir-affiche { display: block; text-align: center; margin-top: 14px; min-height: 44px; line-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .soir-cta { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; font-size: 16px; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .pan, .pan-contenu, .soir-detail { transition: none; animation: none; } }

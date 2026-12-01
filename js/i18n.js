@@ -84,6 +84,7 @@ window.I18N = (() => {
     'Soirées & cours de danse': 'Dance nights & classes',
     'Tout le programme': 'Full programme',
     'Trois soirs, trois ambiances': 'Three nights, three vibes',
+    'Agrandir la photo': 'Enlarge the photo',
     'SOIRÉES SPÉCIALES': 'SPECIAL EVENTS',
     'Faut-il venir accompagné ?': 'Do I need to come with someone?',
     'Non, pas besoin de partenaire pour l’initiation du jeudi. Mais plus on est de fous, plus on rit !': 'No, you don’t need a partner for the Thursday beginner class. But the more, the merrier!',
