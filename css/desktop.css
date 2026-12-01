@@ -95,6 +95,21 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-large #carte > .band, .v2-large #carte > .outils, .v2-large #carte > .une, .v2-large #carte > .msg { column-span: all; }
 .v2-large #carte > .sec { break-inside: avoid; display: inline-block; width: 100%; }
 .v2-large #carte .card { break-inside: avoid; }
+/* Recherche et filtres de la carte : panneau flottant, recherche à gauche, filtres à droite sur la même ligne */
+.v2-large #carte > .outils { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: center; gap: 10px 20px;
+  margin: 14px 0 10px; padding: 14px 18px; border-radius: 22px;
+  background: linear-gradient(135deg, rgba(58, 38, 24, .94), rgba(20, 12, 8, .94)); border: 1px solid rgba(232, 196, 126, .28);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 236, 190, .06); }
+.v2-large #carte > .outils .cherche { height: 46px; padding: 0 18px; background: rgba(20, 12, 8, .6); border-color: rgba(232, 196, 126, .5); }
+.v2-large #carte > .outils .cherche input { font-size: 14px; }
+.v2-large #carte > .outils .cherche { padding: 0 14px; }
+.v2-large #carte > .outils .chips { padding: 0; gap: 8px; justify-content: flex-end; }
+.v2-large #carte > .outils .chip { min-height: 38px; padding: 0 14px; font-size: 14px; letter-spacing: .02em; border-color: rgba(232, 196, 126, .3); background: rgba(232, 196, 126, .05);
+  transition: background .2s, border-color .2s, color .2s, box-shadow .2s, transform .2s; }
+.v2-large #carte > .outils .chip:hover { border-color: rgba(232, 196, 126, .7); background: rgba(232, 196, 126, .12); transform: translateY(-1px); }
+.v2-large #carte > .outils .chip[aria-pressed="true"] { background: linear-gradient(135deg, #f0d293, #d9b46c); border-color: #e8c47e; color: #1f140e; box-shadow: 0 0 16px rgba(232, 196, 126, .35); }
+.v2-large #carte > .outils .compte { grid-column: 1 / -1; margin: 0 4px; }
+.v2-large #carte > .outils .sugg { left: 18px; right: auto; width: 320px; top: 66px; }
 .v2-large .hero { max-width: 760px; margin-left: auto; margin-right: auto; }
 
 /* Soirées */
