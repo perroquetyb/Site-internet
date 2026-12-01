@@ -34,7 +34,19 @@ html { scrollbar-color: #8a6a3a #140c08; }
   box-shadow: 0 0 0 0 rgba(232, 196, 126, .5); transition: background .2s, box-shadow .3s; }
 .v2-resa:hover { background: #f3d89c; color: #1f140e; box-shadow: 0 0 22px rgba(232, 196, 126, .45); }
 .v2-resa[hidden] { display: none; }
-.v2-gerant { gap: 8px; }
+/* Bouton « Espace gérant » : le même que sur téléphone (reflet doré qui passe, cadenas qui oscille).
+   Recopié ici car la page Carte ne charge pas style.css. */
+.v2-gerant { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  border: 1px solid #e8c47e; color: #e8c47e; background: rgba(217, 180, 108, .08); font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em; text-decoration: none; white-space: nowrap;
+  animation: v2-gerant-glow 2.8s ease-in-out infinite; }
+.v2-gerant::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(246, 220, 164, .45), transparent);
+  transform: skewX(-20deg); animation: v2-gerant-reflet 2.8s ease-in-out infinite; }
+.v2-gerant svg { animation: v2-gerant-cadenas 2.8s ease-in-out infinite; transform-origin: 50% 30%; flex: none; }
+.v2-gerant:hover { color: #1f140e; background: #e8c47e; }
+@keyframes v2-gerant-reflet { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes v2-gerant-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 196, 126, 0); } 50% { box-shadow: 0 0 18px 2px rgba(232, 196, 126, .35); } }
+@keyframes v2-gerant-cadenas { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-14deg); } 82% { transform: rotate(12deg); } 88% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .v2-gerant, .v2-gerant::after, .v2-gerant svg { animation: none; } }
 
 /* ---------- Pied de page ---------- */
 .v2-pied { display: block; margin-top: 40px; border-top: 1px solid rgba(184, 145, 79, .3); background: linear-gradient(180deg, #1a110b, #120a06); color: #d8c6a8; font-family: Lato, sans-serif; }
@@ -149,6 +161,7 @@ html { scrollbar-color: #8a6a3a #140c08; }
   .v2-liens a { padding: 10px 9px; font-size: 12.5px; letter-spacing: .04em; }
   .v2-liens a::after { left: 9px; right: 9px; }
   .v2-resa { padding: 0 14px; font-size: 13px; }
+  .v2-gerant { padding: 0 14px; font-size: 12.5px; letter-spacing: .04em; gap: 8px; }
   .v2-hero { gap: 32px; }
   .v2-large .page.home, .v2-large .page.priv { padding-left: 28px; padding-right: 28px; }
   .v2-deux { gap: 32px; }
