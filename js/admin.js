@@ -844,7 +844,34 @@
     }
     deja.filter((r) => !pg.lignes.some((l) => l.id === r.id)).forEach((r) => pg.lignes.push({ date: r.jour, theme: coupe(r.titre).theme, sons: sonsDe(r.description), actif: true, id: r.id, modif: false, exc: true }));
     pg.lignes.sort((x, y) => x.date.localeCompare(y.date));
+    // Mois encore vide : proposer de reprendre les thèmes et les sons du mois précédent (même soirée).
+    pg.precedent = [];
+    if (!deja.length && pg.lignes.length) {
+      const avant = isoJ(new Date(a, m - 2, 1)).slice(0, 7);
+      // Historique (mois passés) + soirées à jour de l'éditeur, sans doublon ni date supprimée.
+      const source = [...(pg.historique || []).filter((h) => !ev.rows.some((r) => r.id === h.id) && !ev.del.includes(h.id)), ...ev.rows];
+      pg.precedent = source.filter((r) => coupe(r.titre).nom === S.nom && r.jour.slice(0, 7) === avant)
+        .sort((x, y) => x.jour.localeCompare(y.jour));
+      if (pg.precedent.length) {
+        const nomMois = MOIS_PG[new Date(a, m - 2, 1).getMonth()];
+        $('pg-resume').insertAdjacentHTML('beforeend', `<button type="button" class="pg-modif pg-reprendre" id="pg-reprendre">↻ Reprendre les thèmes et les sons de ${esc(nomMois)} (${pg.precedent.length} date${pg.precedent.length > 1 ? 's' : ''})</button>`);
+      }
+    }
     renderEvents();
+  }
+  // Recopie dans l'ordre : 1re date du mois ← 1re date du mois précédent, etc. Tout reste modifiable avant d'enregistrer.
+  function reprendrePrecedent() {
+    const S = serieCourante(); if (!S || !pg.precedent.length) return;
+    const cibles = pg.lignes.filter((l) => !l.exc);
+    cibles.forEach((l, i) => {
+      const r = pg.precedent[i]; if (!r) return;
+      l.theme = coupe(r.titre).theme; l.sons = sonsDe(r.description); l.actif = true; l.modif = true;
+      if (l.theme && !S.themes.includes(l.theme)) S.themes.push(l.theme);
+    });
+    const n = Math.min(cibles.length, pg.precedent.length);
+    renderEvents();
+    const b = $('pg-reprendre'); if (b) b.remove();
+    note('events-status', `${n} date${n > 1 ? 's' : ''} préremplie${n > 1 ? 's' : ''} avec les thèmes et les sons du mois précédent. Vérifiez, modifiez si besoin, puis « Enregistrer le programme ».`, 'ok');
   }
   function majBouton() {
     const n = pg.lignes.filter((l) => l.actif).length;
@@ -893,7 +920,10 @@
   }
   $('pg-serie').addEventListener('change', () => { pg.serie = $('pg-serie').value; pg.mois = ''; remplirMois(); charger(); });
   $('pg-mois').addEventListener('change', () => { pg.mois = $('pg-mois').value; charger(); });
-  $('pg-resume').addEventListener('click', (e) => { if (e.target.id === 'pg-modif') { afficherForm('edition'); $('pg-nom').focus(); } });
+  $('pg-resume').addEventListener('click', (e) => {
+    if (e.target.id === 'pg-modif') { afficherForm('edition'); $('pg-nom').focus(); }
+    if (e.target.id === 'pg-reprendre') reprendrePrecedent();
+  });
   $('pg-form-annuler').addEventListener('click', () => afficherForm(null));
   $('events').addEventListener('click', (e) => {
     const L = e.target.closest('[data-i]'); if (!L) return;
@@ -1011,7 +1041,10 @@
       note('events-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
     }
   });
-  function initProgramme() { chargerSeries(); remplirSeries(); remplirMois(); charger(); }
+  function initProgramme() {
+    chargerSeries(); remplirSeries(); remplirMois(); charger();
+    Api.evenements({ toutes: true }).then((h) => { pg.historique = h; if (!pg.lignes.some((l) => l.modif && l.theme)) charger(); }).catch(() => {});
+  }
 
   // ---------- Réservations privées ----------
   const resa = { rows: [], vue: 'avenir', open: null };
