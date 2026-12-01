@@ -520,8 +520,25 @@
     galOrig = Object.fromEntries(gal.map((g) => [g.url, { ...g }]));
     renderGalerie();
   }
+  // Une carte cliquable par soir (+ « Toutes les soirées ») : on l'ouvre pour voir et ajouter ses photos.
+  const GAL_JOURS = [['4', 'Jeudi', '#ff1f3d'], ['5', 'Vendredi', '#d4a537'], ['6', 'Samedi', '#1b6b3f'], ['', 'Toutes les soirées', '#e8c47e']];
+  let galOuvert = '4';
+  const soirDePhoto = (g) => String(g.soir || '');
   function renderGalerie() {
-    $('galerie').innerHTML = gal.length ? gal.map((g, k) => `<div class="aff-row" data-g="${k}">
+    const cartes = GAL_JOURS.map(([v, nom, c]) => {
+      const ph = gal.filter((g) => soirDePhoto(g) === v);
+      return `<button type="button" class="gal-jour${galOuvert === v ? ' ouvert' : ''}" data-gjour="${v}" aria-expanded="${galOuvert === v}" style="--c:${c}">
+        <span class="gal-jour-nom">${esc(nom)}</span>
+        <span class="gal-jour-nb">${ph.length ? `${ph.length} photo${ph.length > 1 ? 's' : ''}` : 'Aucune photo'}</span>
+        <span class="gal-jour-mini" aria-hidden="true">${ph.slice(0, 3).map((g) => `<img src="${esc(g.url)}" alt="" loading="lazy">`).join('') || '<i>＋</i>'}</span>
+      </button>`;
+    }).join('');
+    const [, nomOuvert, cOuvert] = GAL_JOURS.find(([v]) => v === galOuvert);
+    const lignes = gal.map((g, k) => [g, k]).filter(([g]) => soirDePhoto(g) === galOuvert);
+    $('galerie').innerHTML = `<div class="gal-jours">${cartes}</div>
+      <div class="gal-jour-detail" style="--c:${cOuvert}">
+        <h3>${esc(nomOuvert === 'Toutes les soirées' ? 'Photos pour toutes les soirées' : 'Photos du ' + nomOuvert.toLowerCase())}</h3>
+        ${lignes.length ? lignes.map(([g, k]) => `<div class="aff-row" data-g="${k}">
         <img src="${esc(g.url)}" alt="Photo ${k + 1}">
         <div class="aff-side">
           <label for="gl-${k}">Légende (facultatif)</label>
@@ -531,11 +548,13 @@
             ${[['', 'Toutes les soirées'], ['4', 'Jeudi'], ['5', 'Vendredi'], ['6', 'Samedi']].map(([v, n]) => `<option value="${v}"${String(g.soir || '') === v ? ' selected' : ''}>${n}</option>`).join('')}
           </select>
           <div class="aff-btns">
-            <button class="icon-btn" type="button" data-gup aria-label="Monter la photo ${k + 1}"${k ? '' : ' disabled'}>↑</button>
+            <button class="icon-btn" type="button" data-gup aria-label="Monter la photo ${k + 1}"${lignes[0][1] === k ? ' disabled' : ''}>↑</button>
             <button class="icon-btn" type="button" data-gdel aria-label="Retirer la photo ${k + 1}">${TRASH}</button>
           </div>
         </div>
-      </div>`).join('') : '<p style="color:var(--dim)">Aucune photo pour le moment.</p>';
+      </div>`).join('') : `<p class="gal-vide">Aucune photo ${galOuvert ? 'pour ce soir' : 'commune'} pour le moment.</p>`}
+        <button class="add gal-jour-add" type="button" data-gadd>+ Ajouter des photos ${esc(galOuvert ? 'du ' + nomOuvert.toLowerCase() : 'pour toutes les soirées')}</button>
+      </div>`;
   }
   $('galerie').addEventListener('input', (e) => {
     if (!e.target.hasAttribute('data-gl')) return;
@@ -544,22 +563,30 @@
   $('galerie').addEventListener('change', (e) => {
     if (!e.target.hasAttribute('data-gsoir')) return;
     gal[+e.target.closest('[data-g]').dataset.g].soir = e.target.value;
+    renderGalerie();
+    note('gal-status', 'Photo déplacée dans un autre soir. Pensez à appuyer sur « Enregistrer les photos ».', 'ok');
   });
   $('galerie').addEventListener('click', (e) => {
+    const carte = e.target.closest('[data-gjour]');
+    if (carte) { galOuvert = carte.dataset.gjour; renderGalerie(); return; }
+    if (e.target.closest('[data-gadd]')) { $('gal-pick').click(); return; }
     const row = e.target.closest('[data-g]');
     if (!row) return;
     const k = +row.dataset.g;
+    // Monter : échange avec la photo précédente du même soir.
+    let k0 = -1;
+    for (let j = k - 1; j >= 0; j--) if (soirDePhoto(gal[j]) === soirDePhoto(gal[k])) { k0 = j; break; }
     if (e.target.closest('[data-gdel]')) {
       if (!confirm('Retirer cette photo ?')) return;
       gal.splice(k, 1);
-    } else if (e.target.closest('[data-gup]') && k > 0) {
-      [gal[k - 1], gal[k]] = [gal[k], gal[k - 1]];
+    } else if (e.target.closest('[data-gup]') && k0 >= 0) {
+      [gal[k0], gal[k]] = [gal[k], gal[k0]];
     } else return;
     renderGalerie();
     note('gal-status', 'Pensez à appuyer sur « Enregistrer les photos ».', 'ok');
   });
   $('gal-pick').addEventListener('click', () => ouvrirChoixPhoto($('gal-file'), (url) => {
-    gal.push({ url, legende: '', legende_en: '' });
+    gal.push({ url, legende: '', legende_en: '', soir: galOuvert });
     renderGalerie();
     note('gal-status', 'Photo ajoutée : appuyez sur « Enregistrer les photos ».', 'ok');
   }));
@@ -576,13 +603,13 @@
         const msg = (e) => `Photo ${n} sur ${N} : ${quoi(e)}…`;
         progres(msg('envoi'), n - 1, N); note('gal-status', msg('envoi'), 'ok');
         const url = await Api.uploadPhoto(f, 1400, (e) => { progres(msg(e), n - 1, N); note('gal-status', msg(e), 'ok'); });
-        gal.push({ url, legende: '', legende_en: '' });
+        gal.push({ url, legende: '', legende_en: '', soir: galOuvert });
         renderGalerie();
         const rows = document.querySelectorAll('#galerie .aff-row');
         if (rows.length) { rows[rows.length - 1].classList.add('aff-nouvelle'); rows[rows.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         progres(`Photo ${n} sur ${N} ajoutée ✓`, n, N);
       }
-      const fin = `${N > 1 ? N + ' photos ajoutées' : 'Photo ajoutée'}. Choisissez la soirée de chaque photo, puis appuyez sur « Enregistrer les photos » pour les mettre en ligne.`;
+      const fin = `${N > 1 ? N + ' photos ajoutées' : 'Photo ajoutée'}. Appuyez sur « Enregistrer les photos » pour les mettre en ligne.`;
       note('gal-status', fin, 'ok'); progresFin(fin);
     } catch (err) {
       console.error(err);
