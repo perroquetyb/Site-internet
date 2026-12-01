@@ -206,3 +206,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-grad
 .bdg.nouveau{background:#e8c47e;color:#1f140e}
 .bdg.coeur{background:rgba(214,92,92,.18);color:#f2b8b8;border:1px solid rgba(214,92,92,.5)}
 .bdg.maison{background:transparent;color:#e8c47e;border:1px solid rgba(232,196,126,.6)}
+
+/* Recherche et filtres de la carte */
+.outils{position:sticky;top:var(--hh);z-index:15;margin:8px -16px 6px;padding:10px 16px 8px;background:rgba(20,12,8,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(184,145,79,.2)}
+.cherche{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(232,196,126,.45);background:rgba(232,196,126,.06)}
+.cherche:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,196,126,.18)}
+.cherche svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round}
+.cherche input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--text);font:16px Lato,sans-serif;outline:none}
+.cherche input::placeholder{color:rgba(242,228,204,.45)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}
+.chip{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(232,196,126,.4);background:none;color:var(--text);font:13px Lato,sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.chip[aria-pressed="true"]{background:var(--gold);color:#1f140e;font-weight:700;border-color:var(--gold)}
+.compte{margin:6px 2px 0;font-size:12px;color:var(--muted);min-height:1em}
+.compte:empty{display:none}
+.cache{display:none!important}
+.filtre .row,.filtre .card,.filtre .sec,.filtre .sub{opacity:1!important;transform:none!important}
+.aucun{text-align:center;padding:30px 0}
+.nm .bdg{margin-left:8px;vertical-align:middle}

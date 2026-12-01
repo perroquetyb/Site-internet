@@ -348,7 +348,7 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .fenetre-drive { margin-top: 10px; width: 100%; }
 /* Espace gérant : rubrique et format des produits */
 .rub-titre { margin: 16px 0 2px; font-family: var(--serif); color: var(--gold); font-size: 14px; letter-spacing: .06em; }
-.rub-champs { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px; margin-top: 4px; }
+.rub-champs { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1fr); gap: 6px; margin-top: 4px; }
 .rub-champs .inp.rub { height: 34px; font-size: 13px; padding: 0 8px; border-radius: 8px; color: var(--muted); }
 /* Espace gérant : photos d'ambiance rangées par soir */
 .gal-jours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }

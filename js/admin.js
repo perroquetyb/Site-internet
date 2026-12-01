@@ -54,7 +54,7 @@
     const rubs = [];
     items.forEach((p) => { if (p.sous_categorie && !rubs.includes(p.sous_categorie)) rubs.push(p.sous_categorie); });
     let html = `<h2>${esc(cat.titreCarte)}</h2>
-      <p class="hint">« Rubrique » range le produit sous un titre de la carte (ex. : Whiskys — 4 cl) : choisissez-en une dans la liste ou écrivez-en une nouvelle. « Format » s'affiche à côté du nom (ex. : 4 cl, la bouteille). Les deux sont facultatifs.</p>
+      <p class="hint">« Rubrique » range le produit sous un titre de la carte (ex. : Whiskys — 4 cl) : choisissez-en une dans la liste ou écrivez-en une nouvelle. « Format » s'affiche à côté du nom (ex. : 4 cl, la bouteille). Le badge (Nouveau, Coup de cœur, Maison) s'affiche à côté du nom ; « Nouveau » le met aussi dans le filtre « Nouveautés ». Tout est facultatif.</p>
       <datalist id="rubriques">${rubs.map((r) => `<option value="${esc(r)}">`).join('')}</datalist>
       <div class="grid-head"><span>Produit</span><span style="text-align:right">Prix (€)</span><span style="text-align:center">Dispo</span><span></span></div>`;
     // Affichage groupé par rubrique, dans l'ordre de la carte (sans rubrique d'abord).
@@ -70,6 +70,7 @@
           <div class="rub-champs">
             <label class="sr-only" for="r-${p.id}">Rubrique de ${esc(p.nom)}</label><input class="inp rub" id="r-${p.id}" data-f="sous_categorie" list="rubriques" value="${esc(p.sous_categorie || '')}" placeholder="Rubrique" autocomplete="off">
             <label class="sr-only" for="u-${p.id}">Format de ${esc(p.nom)}</label><input class="inp rub fmt" id="u-${p.id}" data-f="unite" value="${esc(p.unite || '')}" placeholder="Format" autocomplete="off">
+            <label class="sr-only" for="b-${p.id}">Badge de ${esc(p.nom)}</label><select class="inp rub" id="b-${p.id}" data-badge>${['', 'nouveau', 'coeur', 'maison'].map((b) => `<option value="${b}"${(state.badges[p.id] || '') === b ? ' selected' : ''}>${{ '': 'Sans badge', nouveau: 'Nouveau', coeur: 'Coup de cœur', maison: 'Maison' }[b]}</option>`).join('')}</select>
           </div></div>
         <div><label class="sr-only" for="p-${p.id}">Prix de ${esc(p.nom)}</label><input class="inp num" id="p-${p.id}" data-f="prix" inputmode="decimal" value="${toInput(p.prix)}" placeholder="—"></div>
         <input type="checkbox" class="check" data-f="dispo" aria-label="${esc(p.nom)} disponible"${p.dispo ? ' checked' : ''}>
@@ -230,7 +231,7 @@
       await Api.saveProduits(clean(state.produits), state.delP);
       await Api.saveCocktails(clean(state.cocktails), state.delC);
       // Badges : on ne garde que ceux des cocktails encore présents.
-      const ids = new Set(state.cocktails.map((c) => c.id));
+      const ids = new Set([...state.cocktails, ...state.produits].map((c) => c.id));
       state.badges = Object.fromEntries(Object.entries(state.badges).filter(([id]) => ids.has(id)));
       await Api.saveInfos({ badges: JSON.stringify(state.badges) });
       state.delP = []; state.delC = [];

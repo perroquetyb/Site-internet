@@ -33,7 +33,18 @@ I18N.apply();
     <g clip-path="url(#gc${n})"><g class="liq"><path class="wave" d="M-40 12q5-2.5 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V30H-40z" fill="rgba(232,196,126,.55)"/>
     <circle class="bub" cx="17" cy="20" r=".9" fill="#fff1c9"/><circle class="bub b2" cx="22" cy="19" r=".7" fill="#fff1c9"/></g></g>
     <path d="M8 8h24L20 22z" stroke="#d9b46c" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 22v10M14 33h12" stroke="#d9b46c" stroke-width="1.4" stroke-linecap="round"/></svg>`;
-  const prow = (p, i) => `<div class="row" style="--i:${i};--d:${i % 2 ? 1 : -1}"><span class="nm">${esc(p.nom)}${p.unite ? `<span class="un">${esc(p.unite)}</span>` : ''}</span><span class="lead"></span><span class="price" data-v="${p.prix ?? ''}">${formatPrix(p.prix)}</span></div>`;
+  // Recherche / filtres : chaque produit et cocktail porte ses étiquettes (data-f) et son texte (data-q).
+  const sansAccent = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const tagsProduit = (p) => {
+    const t = [p.categorie];
+    const s = `${p.sous_categorie || ''} ${p.unite || ''} ${p.nom || ''}`;
+    if (/shooter/i.test(s)) t.push('shooters');
+    if (/bouteille/i.test(s)) t.push('bouteilles');
+    if (p.categorie === 'sans-alcool' || /sans alcool/i.test(p.nom || '')) t.push('sans-alcool');
+    if (badges[p.id] === 'nouveau') t.push('nouveautes');
+    return t.join(' ');
+  };
+  const prow = (p, i) => `<div class="row prod" data-f="${esc(tagsProduit(p))}" data-q="${esc(sansAccent(`${p.nom} ${p.sous_categorie || ''} ${p.unite || ''}`))}" style="--i:${i};--d:${i % 2 ? 1 : -1}"><span class="nm">${esc(p.nom)}${p.unite ? `<span class="un">${esc(p.unite)}</span>` : ''}${badge(p)}</span><span class="lead"></span><span class="price" data-v="${p.prix ?? ''}">${formatPrix(p.prix)}</span></div>`;
 
   // Badges « Nouveau », « Coup de cœur », « Maison » choisis par le gérant (infos.badges = { id: clé }).
   let badges = {};
@@ -43,7 +54,8 @@ I18N.apply();
   function card(c, common) {
     const n = k++;
     flat.push({ ...c, prixAffiche: common !== null ? common : c.prix });
-    return `<article class="card" id="c-${esc(c.id)}" style="--k:${n}"><button class="ph" data-i="${n}" aria-label="Voir la photo de ${esc(c.nom)} en plein écran">${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="" loading="lazy">` : glass(n)}<span class="zoom" aria-hidden="true">⤢</span></button><div class="ct">
+    const f = ['cocktails', c.section === 'sans-alcool' ? 'sans-alcool' : '', badges[c.id] === 'nouveau' ? 'nouveautes' : ''].filter(Boolean).join(' ');
+    return `<article class="card" id="c-${esc(c.id)}" data-f="${f}" data-q="${esc(sansAccent(`${c.nom} ${c.classique || ''} ${desc(c)}`))}" style="--k:${n}"><button class="ph" data-i="${n}" aria-label="Voir la photo de ${esc(c.nom)} en plein écran">${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="" loading="lazy">` : glass(n)}<span class="zoom" aria-hidden="true">⤢</span></button><div class="ct">
       <div class="l1"><span class="cn">${esc(c.nom)}</span>${badge(c)}</div>
       ${c.classique ? `<div class="cl">${esc(c.classique)}</div>` : ''}
       <div class="cd">${esc(desc(c))}</div>
@@ -145,7 +157,7 @@ I18N.apply();
     let cur = local[0].dataset.t;
     for (const t of local) {
       const el = document.getElementById(t.dataset.t);
-      if (el && el.getBoundingClientRect().top <= line) cur = t.dataset.t;
+      if (el && el.offsetParent !== null && !el.classList.contains('cache') && el.getBoundingClientRect().top <= line) cur = t.dataset.t;
     }
     for (const t of local) {
       const on = t.dataset.t === cur;
@@ -255,12 +267,54 @@ I18N.apply();
     })();
   }
 
+  // Filtres proposés (seulement ceux qui ont au moins une boisson).
+  const FILTRES = [['', 'Tout'], ['sans-alcool', 'Sans alcool'], ['cocktails', 'Cocktails'], ['bieres', 'Bières'], ['vins', 'Vins'], ['spiritueux', 'Spiritueux'], ['shooters', 'Shooters'], ['bouteilles', 'Bouteilles'], ['nouveautes', 'Nouveautés']];
+  let filtreHtml = '';
+  function outils() { return filtreHtml; }
+  function preparerOutils(prods, cocks) {
+    const tous = [...prods.map(tagsProduit), ...cocks.map((c) => ['cocktails', c.section === 'sans-alcool' ? 'sans-alcool' : '', badges[c.id] === 'nouveau' ? 'nouveautes' : ''].join(' '))].join(' ');
+    const chips = FILTRES.filter(([v]) => !v || new RegExp('(^|\\s)' + v + '(\\s|$)').test(tous));
+    filtreHtml = `<div class="outils" role="search">
+      <label class="cherche"><span class="sr" style="position:absolute;left:-9999px">${esc(I18N.t('Rechercher une boisson ou un cocktail'))}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" id="cherche" placeholder="${esc(I18N.t('Rechercher une boisson ou un cocktail'))}…" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div class="chips" role="group" aria-label="${esc(I18N.t('Filtrer la carte'))}">${chips.map(([v, t], i) => `<button type="button" class="chip" data-filtre="${v}" aria-pressed="${i === 0}">${esc(I18N.t(t))}</button>`).join('')}</div>
+      <p class="compte" id="compte" aria-live="polite"></p>
+    </div>`;
+  }
+  // Applique la recherche et le filtre : cache ce qui ne correspond pas, et les titres devenus vides.
+  let filtre = '';
+  function filtrer() {
+    const q = sansAccent(document.getElementById('cherche').value.trim());
+    const actif = !!(q || filtre);
+    root.classList.toggle('filtre', actif);
+    let n = 0;
+    box.querySelectorAll('.prod, .card').forEach((el) => {
+      const ok = (!filtre || (' ' + el.dataset.f + ' ').includes(' ' + filtre + ' ')) && (!q || q.split(/\s+/).every((m) => el.dataset.q.includes(m)));
+      el.classList.toggle('cache', !ok);
+      if (ok) n++;
+    });
+    // Sous-titres (Vodkas — 4 cl…) : cachés s'ils n'ont plus de produit visible jusqu'au suivant.
+    box.querySelectorAll('.sub').forEach((s) => {
+      let el = s.nextElementSibling, vu = false;
+      while (el && !el.classList.contains('sub')) { if (el.classList.contains('prod') && !el.classList.contains('cache')) { vu = true; break; } el = el.nextElementSibling; }
+      s.classList.toggle('cache', !vu);
+    });
+    box.querySelectorAll('.sec').forEach((s) => s.classList.toggle('cache', !s.querySelector('.prod:not(.cache), .card:not(.cache)')));
+    box.querySelectorAll('.band, .une').forEach((b) => b.classList.toggle('cache', actif));
+    document.getElementById('aucun').hidden = n > 0;
+    document.getElementById('compte').textContent = actif ? `${n} ${I18N.t(n > 1 ? 'résultats' : 'résultat')}` : '';
+    onScroll();
+  }
+
   (async () => {
     try {
       const [prods, cocks, infos] = await Promise.all([Api.produits(), Api.cocktails(), Api.infos().catch(() => ({}))]);
       try { badges = JSON.parse(infos.badges || '{}') || {}; } catch (e) { badges = {}; }
+      preparerOutils(prods.filter((p) => p.dispo), cocks.filter((c) => c.dispo));
       const html = renderBoissons(prods.filter((p) => p.dispo)) + renderCocktails(cocks.filter((c) => c.dispo));
-      box.innerHTML = html ? une(infos, cocks) + html : '<p class="msg">' + esc(I18N.t('La carte arrive bientôt.')) + '</p>';
+      box.innerHTML = html ? une(infos, cocks) + outils() + html + `<p class="msg aucun" id="aucun" hidden>${esc(I18N.t('Aucune boisson ne correspond.'))}</p>` : '<p class="msg">' + esc(I18N.t('La carte arrive bientôt.')) + '</p>';
     } catch (e) {
       console.error(e);
       box.innerHTML = '<p class="msg">' + esc(I18N.t('Impossible de charger la carte. Réessayez dans un instant.')) + '</p>';
@@ -268,6 +322,17 @@ I18N.apply();
     }
     root.style.setProperty('--hh', top.offsetHeight + 'px');
     cards = [...box.querySelectorAll('.card')];
+    const ch = document.getElementById('cherche');
+    if (ch) {
+      ch.addEventListener('input', filtrer);
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-filtre]'); if (!b) return;
+        filtre = b.dataset.filtre;
+        box.querySelectorAll('[data-filtre]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        filtrer();
+        const o = box.querySelector('.outils'); if (o && o.getBoundingClientRect().top < 0) o.scrollIntoView({ block: 'start' });
+      });
+    }
     onScroll();
     try { animate(); particles(); touchFx(); } catch (e) { console.error(e); root.classList.remove('anim'); }
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
