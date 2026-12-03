@@ -98,7 +98,12 @@ html { scrollbar-color: #8a6a3a #140c08; }
 /* Horaires et plan côte à côte */
 .v2-infos { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: start; }
 .v2-infos > .block { padding: 26px; border-radius: 20px; background: rgba(20, 12, 8, .35); border: 1px solid rgba(217, 180, 108, .18); height: 100%; }
-.v2-infos .map { height: 300px; }
+.v2-infos:has(> #horaires[hidden]) { grid-template-columns: minmax(0, 760px); justify-content: center; }
+.v2-infos #plan { display: grid; grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: auto auto 1fr; gap: 14px 20px; align-content: start; }
+.v2-infos #plan > h2 { grid-column: 1 / -1; }
+.v2-infos #plan .map { grid-column: 1; grid-row: 2 / span 2; height: 230px; }
+.v2-infos #plan .address { grid-column: 2; grid-row: 2; }
+.v2-infos #plan .duo { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; align-content: start; gap: 10px; }
 
 /* Carte des boissons */
 .v2-large .top .wrap, .v2-large main.wrap { max-width: var(--v2-max); padding: 0 32px; }
