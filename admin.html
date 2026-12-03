@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=86">
-<link rel="stylesheet" href="css/admin-desktop.css?v=86" media="(min-width: 1024px)">
+<link rel="stylesheet" href="css/style.css?v=87">
+<link rel="stylesheet" href="css/admin-desktop.css?v=87" media="(min-width: 1024px)">
 </head>
 <body>
 <div class="page">
@@ -200,15 +200,16 @@
           <span>Déposez la photo dans le dossier <b>TABLEAUX</b> : elle arrive sur le site dans l'heure. <b>Avant de la déposer, nommez-la avec sa date</b> en 6 chiffres collés <b>JJMMAA</b> (jour, mois, année ; sans espace, sans tiret, sans lettres). Exemple : le tableau du 9 mai 2026 → <b class="tab-ex">090526</b>. Une photo mal nommée n'est pas mise sur le site.</span>
         </div>
       </div>
-      <p class="tab-astuce">💡 Tous les formats de photo sont acceptés (JPEG, PNG, HEIC de l'iPhone…), le site les convertit. La date d'un tableau se change à tout moment ci-dessous, puis « Enregistrer les tableaux ». Décochez « Afficher sur le site » pour cacher un tableau sans le supprimer.</p>
+      <p class="tab-astuce">💡 Tous les formats de photo sont acceptés (JPEG, PNG, HEIC de l'iPhone…), le site les convertit. Pour changer la date d'un tableau ou le cacher, touchez-le ci-dessous : tout s'enregistre tout seul.</p>
       <div class="tab-refus" id="tab-refus" hidden></div>
       <div class="tab-actions">
         <button class="btn" type="button" id="tab-sync">↻ Récupérer maintenant</button>
         <a class="btn" id="tab-drive" href="https://drive.google.com/drive/folders/1gCNj87HU3Xorz9JZgs4zSavYfEghYfAu" target="_blank" rel="noopener">📂 Ouvrir le dossier TABLEAUX</a>
       </div>
       <p class="hint" id="tab-derniere"></p>
-      <div class="tab-liste" id="tab-liste"></div>
-      <button class="btn gold" id="save-tab" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les tableaux</button>
+      <p class="tab-planche-aide">Touchez un tableau pour changer sa date, le cacher ou le retirer. Tout s'enregistre tout seul.</p>
+      <div class="tab-zone"><div class="tab-liste" id="tab-liste"></div><div class="tab-fondu" id="tab-fondu"></div></div>
+      <p class="tab-defile" id="tab-defile"></p>
       <div class="note" id="tab-status" role="status" hidden></div>
 
     </section>
@@ -268,7 +269,7 @@
         <li><b>E-mails automatiques au client</b> : les demandes faites sur le site ont toujours un e-mail (obligatoire) ; pour une réservation prise par téléphone, saisir l'e-mail dans la fiche. Le client reçoit tout seul « Demande bien reçue », puis « Réservation confirmée » dès que la fiche passe en « Confirmée », puis un rappel la veille vers 16h. La fiche indique ce qui est déjà parti. S'il répond, la réponse arrive sur le Gmail du bar. Changer la date ou l'heure d'une réservation confirmée renvoie une confirmation corrigée.</li>
         <li><b>Suivre les réservations</b> : onglet Résas, « À venir » ou « Historique », filtres par mois et par état, bilan du mois en haut. Un message prévient si deux réservations tombent le même jour. « Exporter » télécharge un fichier à ouvrir dans Excel ou Google Sheets. Pour garder une trace, préférer l'état « Annulée » à la suppression.</li>
         <li><b>Ajouter des photos d'ambiance</b> : onglet Ambiance, rubrique Photos d'ambiance : toucher la carte du soir (Jeudi, Vendredi, Samedi ou Toutes les soirées), puis « + Ajouter des photos du jeudi » (par exemple ; plusieurs à la fois possible) : elles sont rangées dans ce soir. Une légende si besoin, puis « Enregistrer les photos ». Un panneau en bas de l'écran montre l'avancement et se termine par un ✓ vert. Elles s'ouvrent en grand quand on touche un polaroïd de l'accueil et défilent sur la page « Privatiser le bar ». Changer le menu « Soirée » d'une photo la déplace dans une autre carte. Sur la page Soirées, les photos du soir ouvert défilent façon stories dans la carte « L'ambiance du jeudi » (ou du vendredi, du samedi). La flèche ↑ change l'ordre, la poubelle en retire une. Éviter les visages en gros plan sans l'accord des personnes.</li>
-        <li><b>Ajouter un tableau (le tableau noir des clients)</b> : onglet Ambiance, carte « Le mur des tableaux ». Deux façons : <b>1) Tout de suite depuis le téléphone</b> : « 📷 Ajouter un tableau depuis le téléphone », prendre la photo (ou la choisir dans la galerie) : elle est en ligne aussitôt sur le « Mur du Perroquet » de l'accueil, <b>datée du jour</b> (ou de la date du nom s'il est en JJMMAA). Un tableau ajouté ainsi se retire avec le bouton 🗑 Retirer. <b>2) Par le Drive</b> : avant de la déposer dans le dossier <b>TABLEAUX</b> (dossier SOUVENIRS), nommer la photo avec sa date en 6 chiffres collés <b>JJMMAA</b> (jour, mois, année ; sans espace ni tiret ; ex. le 9 mai 2026 → <b>090526</b>) ; elle arrive dans l'heure (ou « ↻ Récupérer maintenant »). Une photo du Drive mal nommée n'est pas mise sur le site : elle apparaît en rouge dans la carte, il suffit de la renommer ; supprimer la photo du Drive la retire du site. Tous les formats sont acceptés (JPEG, PNG, HEIC de l'iPhone…). Pour tous les tableaux : corriger la date affichée (elle n'est alors plus jamais changée automatiquement), décocher « Afficher sur le site » pour en cacher un, puis « Enregistrer les tableaux ». Moins de 15 tableaux : une rangée qu'on fait glisser ; à partir de 15 : un mur sans fin.</li>
+        <li><b>Ajouter un tableau (le tableau noir des clients)</b> : onglet Ambiance, carte « Le mur des tableaux ». Deux façons : <b>1) Tout de suite depuis le téléphone</b> : « 📷 Ajouter un tableau depuis le téléphone », prendre la photo (ou la choisir dans la galerie) : elle est en ligne aussitôt sur le « Mur du Perroquet » de l'accueil, <b>datée du jour</b> (ou de la date du nom s'il est en JJMMAA). Un tableau ajouté ainsi se retire depuis sa fiche avec « 🗑 Retirer ce tableau du site ». <b>2) Par le Drive</b> : avant de la déposer dans le dossier <b>TABLEAUX</b> (dossier SOUVENIRS), nommer la photo avec sa date en 6 chiffres collés <b>JJMMAA</b> (jour, mois, année ; sans espace ni tiret ; ex. le 9 mai 2026 → <b>090526</b>) ; elle arrive dans l'heure (ou « ↻ Récupérer maintenant »). Une photo du Drive mal nommée n'est pas mise sur le site : elle apparaît en rouge dans la carte, il suffit de la renommer ; supprimer la photo du Drive la retire du site. Tous les formats sont acceptés (JPEG, PNG, HEIC de l'iPhone…). <b>Gérer les tableaux</b> : ils sont en petites vignettes datées, 3 rangées à la fois ; faire glisser la planche pour voir les plus anciens. Toucher un tableau ouvre sa fiche en bas de l'écran : toucher la date ouvre le calendrier du téléphone, ou utiliser les boutons « ‹ 1 jour », « 1 jour › », « Hier », « Aujourd'hui » (une date choisie à la main n'est plus jamais changée automatiquement) ; décocher « Afficher sur le site » pour le cacher. Tout s'enregistre tout seul (« Enregistré ✓ »). La fiche se ferme avec ✕ ou en touchant à côté. Moins de 15 tableaux : une rangée qu'on fait glisser ; à partir de 15 : un mur sans fin.</li>
         <li><b>Prendre une photo dans le Drive du bar</b> : partout où l'on ajoute une photo (cocktails, affiches, ambiance, polaroïds), la fenêtre « Choisir une photo » propose « ☁️ Depuis le Drive du Perroquet ». Se connecter avec perroquet.yb@gmail.com (la première fois, Google peut afficher « Google n'a pas validé cette application » : cliquer sur Continuer), puis choisir une ou plusieurs photos ; l'onglet « Partagés avec moi » montre les dossiers partagés. Les photos d'iPhone (HEIC) sont converties toutes seules. Les photos sont recopiées sur le site : les retirer du Drive ne les enlève pas du site. Les vidéos ne sont pas prises.</li>
         <li><b>Choisir les 3 polaroïds de l'accueil</b> : onglet Ambiance. Sous chaque cadre : « Téléphone / ordi » pour envoyer ou prendre une photo, ou « Photos du site » pour en choisir une déjà sur le site (ambiance, cocktails, affiches). Écrire la légende sous le cadre, puis « Enregistrer l'ambiance ». Le × vide un cadre ; un cadre vide prend une photo d'ambiance.</li>
         <li><b>Changer les styles de musique</b> (billets de l'accueil) : onglet Ambiance, rubrique Billets de musique : × pour en retirer un, « Ajouter » pour en créer un, puis « Enregistrer l'ambiance ».</li>
@@ -390,12 +391,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/demo-data.js?v=86"></script>
-<script src="js/api.js?v=86"></script>
-<script src="js/qr.js?v=86"></script>
-<script src="js/stats.js?v=86"></script>
-<script src="js/drive.js?v=86"></script>
-<script src="js/admin.js?v=86"></script>
-<script src="js/admin-desktop.js?v=86"></script>
+<script src="js/demo-data.js?v=87"></script>
+<script src="js/api.js?v=87"></script>
+<script src="js/qr.js?v=87"></script>
+<script src="js/stats.js?v=87"></script>
+<script src="js/drive.js?v=87"></script>
+<script src="js/admin.js?v=87"></script>
+<script src="js/admin-desktop.js?v=87"></script>
 </body>
 </html>

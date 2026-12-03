@@ -658,7 +658,7 @@
 
   // ---------- Le mur des tableaux (photos du dossier TABLEAUX du Drive) ----------
   // infos.tableaux : [{ id, url, depot, date, masque }] rempli par la fonction Supabase « tableaux-drive ».
-  // Le gérant peut seulement cacher un tableau ou corriger la date affichée.
+  // Le gérant peut cacher un tableau, corriger sa date, ou retirer un tableau ajouté depuis son téléphone.
   let tabs = [];
   const jourIso = (d) => String(d || '').slice(0, 10);
   function showTableaux(i) {
@@ -674,20 +674,136 @@
     $('tab-derniere').textContent = der && !isNaN(der) ? `Dernière récupération : ${der.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}. ${tabs.length} tableau${tabs.length > 1 ? 'x' : ''}.` : 'Pas encore de récupération depuis le Drive.';
     renderTableaux();
   }
+  // Planche contact : 3 rangées visibles, le reste défile dedans. Toucher un tableau ouvre sa fiche (en bas de l'écran).
+  const MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const dateCourte = (iso) => { const d = new Date(jourIso(iso) + 'T12:00:00Z'); return isNaN(d) ? '' : `${d.getUTCDate()} ${MOIS_C[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`; };
+  const dateLongue = (iso) => { const d = new Date(jourIso(iso) + 'T12:00:00Z'); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+  let tabOuvert = null;   // id du tableau dont la fiche est ouverte
   function renderTableaux() {
-    $('tab-liste').innerHTML = tabs.length ? tabs.map((x, k) => `<div class="tab-ligne${x.masque ? ' off' : ''}">
-        <img src="${esc(x.url)}" alt="" loading="lazy">
-        <div class="tab-champs">
-          <label class="field"><span>Date affichée</span><input class="inp" type="date" data-tdate="${k}" value="${esc(jourIso(x.date))}"></label>
-          <label class="priv-ok"><input type="checkbox" class="check" data-tvoir="${k}"${x.masque ? '' : ' checked'}> <span>Afficher sur le site</span></label>
-          <span class="tab-depot">${x.source === 'appareil' ? '📷 Ajouté depuis un appareil' : '📂 Déposé dans le Drive'} le ${esc(new Date(x.depot || x.date).toLocaleDateString('fr-FR'))}</span>
-          ${x.source === 'appareil' ? `<button type="button" class="btn tab-suppr" data-tsuppr="${k}">🗑 Retirer</button>` : ''}
-        </div></div>`).join('') : '<p class="hint">Aucun tableau pour l\'instant : touchez « 📷 Ajouter un tableau depuis le téléphone », ou déposez une photo nommée JJMMAA dans le dossier TABLEAUX du Drive.</p>';
+    $('tab-liste').innerHTML = tabs.length ? tabs.map((x) => `<button type="button" class="tab-vig${x.masque ? ' off' : ''}${x.id === tabOuvert ? ' sel' : ''}" data-tid="${esc(x.id)}" aria-label="Tableau du ${esc(dateCourte(x.date))}">
+        <img src="${esc(x.url)}" alt="" loading="lazy"><span class="tab-vig-date">${esc(dateCourte(x.date))}</span>${x.source === 'appareil' ? '<span class="tab-vig-ico" title="Ajouté depuis le téléphone">📷</span>' : ''}${x.masque ? '<span class="tab-vig-cache">Caché</span>' : ''}</button>`).join('')
+      : '<p class="hint">Aucun tableau pour l\'instant : touchez « 📷 Ajouter un tableau depuis le téléphone », ou déposez une photo nommée JJMMAA dans le dossier TABLEAUX du Drive.</p>';
+    hauteurPlanche();
+    if (tabOuvert) remplirFiche();
   }
-  $('tab-liste').addEventListener('change', (e) => {
-    const d = e.target.dataset;
-    if (d.tdate !== undefined && e.target.value) { tabs[+d.tdate].date = e.target.value + 'T12:00:00Z'; tabs[+d.tdate].manuel = true; }
-    if (d.tvoir !== undefined) { tabs[+d.tvoir].masque = !e.target.checked; renderTableaux(); }
+  // Hauteur = exactement 3 rangées de vignettes
+  function hauteurPlanche() {
+    const l = $('tab-liste'), v = l.querySelector('.tab-vig');
+    if (!v || !v.offsetHeight) { l.style.height = ''; majDefile(); return; }
+    const gap = parseFloat(getComputedStyle(l).rowGap) || 8;
+    l.style.height = (v.offsetHeight * 3 + gap * 2) + 'px';
+    majDefile();
+  }
+  function majDefile() {
+    const l = $('tab-liste'), plus = l.scrollHeight > l.clientHeight + 4;
+    const bas = l.scrollTop + l.clientHeight >= l.scrollHeight - 4;
+    $('tab-fondu').style.opacity = plus && !bas ? 1 : 0;
+    const v = l.querySelector('.tab-vig'), cols = v ? Math.max(1, Math.round(l.clientWidth / v.offsetWidth)) : 3;
+    const vus = v ? Math.ceil((l.scrollTop + l.clientHeight - 2) / (l.scrollHeight / Math.ceil(tabs.length / cols))) * cols : tabs.length;
+    const reste = Math.max(0, tabs.length - vus);
+    $('tab-defile').className = 'tab-defile' + (bas ? ' fin' : '');
+    $('tab-defile').innerHTML = !plus ? '' : bas || !reste ? '<span class="tab-fl-d">↓</span> C’est le plus ancien : remontez pour revenir aux récents'
+      : `<span class="tab-fl-d">↓</span> Faites glisser la planche : encore ${reste} tableau${reste > 1 ? 'x' : ''} plus ancien${reste > 1 ? 's' : ''}`;
+  }
+  $('tab-liste').addEventListener('scroll', majDefile, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(() => hauteurPlanche()).observe($('tab-liste'));
+
+  // ---- Fiche d'un tableau (monte du bas ; se ferme avec ✕, Échap ou en touchant à côté) ----
+  const fiche = document.createElement('div');
+  fiche.className = 'tab-fiche'; fiche.id = 'tab-fiche'; fiche.setAttribute('role', 'dialog'); fiche.setAttribute('aria-label', 'Réglages du tableau');
+  fiche.innerHTML = `<div class="tab-poignee"></div><button type="button" class="tab-x" aria-label="Fermer">✕</button>
+    <div class="tab-fiche-haut"><img id="tf-img" alt=""><div><b id="tf-titre"></b><small>Touchez ✕ ou à côté pour fermer</small></div></div>
+    <span class="tab-lbl">Date du tableau</span>
+    <label class="tab-jour"><span class="tab-jour-txt" id="tf-jour"></span><span class="tab-jour-ico">📅 Changer</span>
+      <input type="date" id="tf-date" aria-label="Choisir la date du tableau"></label>
+    <div class="tab-rapides"><button type="button" data-j="-1">‹ 1 jour</button><button type="button" data-j="1">1 jour ›</button><button type="button" data-j="hier">Hier</button><button type="button" data-j="auj">Aujourd'hui</button></div>
+    <p class="tab-auto" id="tf-auto"></p>
+    <label class="priv-ok tab-voir"><input type="checkbox" class="check" id="tf-voir"> <span>Afficher sur le site</span></label>
+    <button type="button" class="btn tab-suppr" id="tf-suppr">🗑 Retirer ce tableau du site</button>
+    <p class="tab-enreg" id="tf-enreg" role="status"></p>`;
+  document.body.appendChild(fiche);
+  const tfDate = fiche.querySelector('#tf-date');
+  const dateNative = tfDate.type === 'date';   // très vieux téléphone : champ texte visible à la place
+  if (!dateNative) { fiche.classList.add('sans-calendrier'); tfDate.placeholder = 'JJ/MM/AAAA'; }
+  const tabCourant = () => tabs.find((x) => x.id === tabOuvert);
+  function remplirFiche() {
+    const t = tabCourant(); if (!t) return fermerFiche();
+    fiche.querySelector('#tf-img').src = t.url;
+    fiche.querySelector('#tf-titre').textContent = 'Tableau du ' + dateCourte(t.date);
+    fiche.querySelector('#tf-jour').textContent = dateLongue(t.date);
+    tfDate.max = Api.today();
+    tfDate.value = dateNative ? jourIso(t.date) : jourIso(t.date).split('-').reverse().join('/');
+    fiche.querySelector('#tf-auto').innerHTML = (t.manuel ? 'Date choisie à la main : elle ne changera plus toute seule.'
+      : t.source === 'appareil' ? 'Date mise automatiquement : <b>jour de l\'ajout</b> (ou date du nom de la photo).'
+      : 'Date mise automatiquement : <b>lue dans le nom de la photo</b> (JJMMAA).')
+      + `<br>${t.source === 'appareil' ? '📷 Ajouté depuis le téléphone' : '📂 Déposé dans le Drive'} le ${esc(new Date(t.depot || t.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: '2-digit' }))}`;
+    fiche.querySelector('#tf-voir').checked = !t.masque;
+    fiche.querySelector('#tf-suppr').hidden = t.source !== 'appareil';
+  }
+  function ouvrirFiche(id) {
+    tabOuvert = id; fiche.querySelector('#tf-enreg').textContent = '';
+    remplirFiche(); fiche.classList.add('on');
+    $('tab-liste').querySelectorAll('.tab-vig').forEach((b) => b.classList.toggle('sel', b.dataset.tid === id));
+  }
+  function fermerFiche() {
+    if (!fiche.classList.contains('on')) return;
+    fiche.classList.remove('on'); tabOuvert = null;
+    $('tab-liste').querySelectorAll('.tab-vig.sel').forEach((b) => b.classList.remove('sel'));
+  }
+  $('tab-liste').addEventListener('click', (e) => { const b = e.target.closest('.tab-vig'); if (b) ouvrirFiche(b.dataset.tid); });
+  fiche.querySelector('.tab-x').onclick = fiche.querySelector('.tab-poignee').onclick = fermerFiche;
+  document.addEventListener('click', (e) => {
+    if (!fiche.classList.contains('on') || !e.target.isConnected || fiche.contains(e.target) || e.target.closest('.tab-vig')) return;
+    fermerFiche();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerFiche(); });
+  // Enregistrement automatique (un court instant après le dernier changement)
+  let tabMinuteur = null;
+  function enregistrerTableaux() {
+    const s = fiche.querySelector('#tf-enreg');
+    s.className = 'tab-enreg'; s.textContent = 'Enregistrement…';
+    clearTimeout(tabMinuteur);
+    tabMinuteur = setTimeout(async () => {
+      try {
+        await Api.saveInfos({ tableaux: JSON.stringify(tabs) });
+        s.textContent = 'Enregistré ✓';
+        const n = tabs.filter((x) => !x.masque).length;
+        note('tab-status', `${n} tableau${n > 1 ? 'x' : ''} sur le mur de l'accueil.`, 'ok');
+      } catch (err) {
+        console.error(err);
+        s.className = 'tab-enreg err'; s.textContent = "L'enregistrement a échoué : " + (err.message || err);
+      }
+    }, 350);
+  }
+  function changerDate(iso) {
+    const t = tabCourant(); if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    if (iso > Api.today()) iso = Api.today();   // un tableau ne peut pas être dans le futur
+    t.date = iso + 'T12:00:00Z'; t.manuel = true;
+    tabs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    renderTableaux(); enregistrerTableaux();
+  }
+  // Le calendrier du téléphone s'ouvre en touchant n'importe où sur la date (iPhone : roulettes, Android : calendrier)
+  fiche.querySelector('.tab-jour').addEventListener('click', () => { if (dateNative && tfDate.showPicker) { try { tfDate.showPicker(); } catch (e) { /* le navigateur l'ouvre lui-même */ } } });
+  tfDate.addEventListener('change', () => {
+    let v = tfDate.value.trim();
+    if (!dateNative) { const m = v.match(/^(\d{1,2})[\/.\-\s]?(\d{1,2})[\/.\-\s]?(\d{2}|\d{4})$/); if (!m) return; v = `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+    changerDate(v);
+  });
+  fiche.querySelector('.tab-rapides').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-j]'); const t = tabCourant(); if (!b || !t) return;
+    const j = b.dataset.j, d = new Date((j === 'auj' || j === 'hier' ? Api.today() : jourIso(t.date)) + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + (j === 'auj' ? 0 : j === 'hier' ? -1 : +j));
+    changerDate(d.toISOString().slice(0, 10));
+  });
+  fiche.querySelector('#tf-voir').addEventListener('change', (e) => {
+    const t = tabCourant(); if (!t) return;
+    t.masque = !e.target.checked; renderTableaux(); enregistrerTableaux();
+  });
+  fiche.querySelector('#tf-suppr').addEventListener('click', async () => {
+    const t = tabCourant(); if (!t || !confirm('Retirer ce tableau du site ?')) return;
+    tabs = tabs.filter((x) => x !== t); fermerFiche();
+    try { await Api.saveInfos({ tableaux: JSON.stringify(tabs) }); renderTableaux(); note('tab-status', 'Tableau retiré du site.', 'ok'); }
+    catch (err) { note('tab-status', "Le retrait a échoué : " + (err.message || err), 'err'); }
   });
   // Ajout direct depuis le téléphone (ou l'ordinateur) : en ligne tout de suite, daté d'aujourd'hui
   // (ou de la date du nom s'il est en JJMMAA). Ces tableaux ne dépendent pas du Drive.
@@ -715,20 +831,14 @@
       tabs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
       await Api.saveInfos({ tableaux: JSON.stringify(tabs) });
       renderTableaux();
-      const fin = `${N > 1 ? N + ' tableaux ajoutés' : 'Tableau ajouté'} et en ligne sur l'accueil ✓. Vous pouvez changer la date ci-dessous.`;
+      $('tab-liste').scrollTop = 0;
+      const fin = `${N > 1 ? N + ' tableaux ajoutés' : 'Tableau ajouté'} et en ligne sur l'accueil ✓. Touchez-le dans la planche pour changer sa date.`;
       note('tab-status', fin, 'ok'); progresFin(fin);
     } catch (err) {
       console.error(err);
       const m = `L'envoi du tableau ${n} sur ${N} a échoué : ` + (err.message || err);
       note('tab-status', m, 'err'); progresFin(m, false);
     }
-  });
-  $('tab-liste').addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-tsuppr]'); if (!b) return;
-    if (!confirm('Retirer ce tableau du site ?')) return;
-    tabs.splice(+b.dataset.tsuppr, 1);
-    try { await Api.saveInfos({ tableaux: JSON.stringify(tabs) }); renderTableaux(); note('tab-status', 'Tableau retiré du site.', 'ok'); }
-    catch (err) { note('tab-status', "Le retrait a échoué : " + (err.message || err), 'err'); }
   });
   $('tab-sync').addEventListener('click', async () => {
     $('tab-sync').disabled = true;
@@ -742,16 +852,6 @@
       note('tab-status', 'La récupération a échoué : ' + (err.message || err), 'err');
     }
     $('tab-sync').disabled = false;
-  });
-  $('save-tab').addEventListener('click', async () => {
-    try {
-      await Api.saveInfos({ tableaux: JSON.stringify(tabs) });
-      const n = tabs.filter((x) => !x.masque).length;
-      note('tab-status', `${n} tableau${n > 1 ? 'x' : ''} sur le mur de l'accueil.`, 'ok');
-    } catch (err) {
-      console.error(err);
-      note('tab-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
-    }
   });
 
   // ---------- Affiches (plusieurs possibles) ----------

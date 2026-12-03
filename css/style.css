@@ -1075,3 +1075,55 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .tab-appareil { margin-top: 4px; min-height: 52px; font-size: 16px; cursor: pointer; }
 .tab-astuce { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--dim); }
 .tab-suppr { align-self: flex-start; min-height: 36px; font-size: 13px; border-color: #c86a5e; color: #f2c3bb; }
+
+/* ---- Espace gérant : planche contact des tableaux (3 rangées visibles) + fiche qui monte du bas ---- */
+.tab-planche-aide { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
+.tab-zone { position: relative; margin-top: 8px; }
+.tab-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 8px; margin-top: 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; padding-right: 4px; scrollbar-color: #8a6a3a #140c08; scrollbar-width: thin; }
+.tab-liste::-webkit-scrollbar { width: 8px; }
+.tab-liste::-webkit-scrollbar-track { background: #140c08; border-radius: 999px; }
+.tab-liste::-webkit-scrollbar-thumb { background: #6b5030; border-radius: 999px; border: 2px solid #140c08; }
+.tab-liste > .hint { grid-column: 1 / -1; }
+.tab-vig { position: relative; display: block; height: 0; padding: 0 0 75%; border: 2px solid transparent; border-radius: 7px; overflow: hidden; background: #0d0805; cursor: pointer; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
+.tab-vig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tab-vig.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232, 196, 126, .25); }
+.tab-vig.off img { opacity: .4; filter: grayscale(.6); }
+.tab-vig-date { position: absolute; left: 4px; bottom: 4px; padding: 0 6px; border-radius: 4px; background: linear-gradient(180deg, #f0d293, #b8914f); color: #2b1d12; font: 700 10px var(--sans); white-space: nowrap; box-shadow: 0 2px 5px rgba(0, 0, 0, .5); }
+.tab-vig-ico { position: absolute; right: 4px; top: 3px; font-size: 12px; filter: drop-shadow(0 1px 2px #000); }
+.tab-vig-cache { position: absolute; left: 4px; top: 4px; padding: 0 6px; border-radius: 4px; background: rgba(20, 12, 8, .85); color: var(--muted); font: 700 10px var(--sans); }
+.tab-fondu { position: absolute; left: 0; right: 12px; bottom: 0; height: 44px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--bg, #1f140e)); transition: opacity .3s; }
+.tab-defile { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 18px; margin: 8px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.tab-fl-d { display: inline-block; color: var(--gold); animation: tab-descend 1.6s ease-in-out infinite; }
+.tab-defile.fin .tab-fl-d { animation: none; transform: rotate(180deg); }
+@keyframes tab-descend { 0%, 100% { transform: translateY(-2px); opacity: .5; } 50% { transform: translateY(3px); opacity: 1; } }
+
+.tab-fiche { position: fixed; left: 50%; bottom: 0; z-index: 60; width: min(100%, 520px); max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding: 14px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #25180f; border: 1px solid rgba(232, 196, 126, .5); border-bottom: 0; box-shadow: 0 -14px 40px rgba(0, 0, 0, .65); transform: translate(-50%, calc(100% + 40px)); visibility: hidden; transition: transform .35s cubic-bezier(.2, .7, .2, 1), visibility 0s .35s; }
+.tab-fiche.on { transform: translate(-50%, 0); visibility: visible; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.tab-poignee { width: 44px; height: 5px; border-radius: 3px; margin: 0 auto 12px; background: rgba(232, 196, 126, .5); cursor: pointer; }
+.tab-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(232, 196, 126, .45); background: rgba(20, 12, 8, .6); color: var(--gold); font-size: 17px; cursor: pointer; }
+.tab-fiche-haut { display: flex; gap: 12px; align-items: center; padding-right: 44px; }
+.tab-fiche-haut img { width: 116px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 2px solid #6b4220; }
+.tab-fiche-haut b { display: block; font-family: var(--serif, 'Cinzel', serif); font-size: 16px; color: var(--gold); }
+.tab-fiche-haut small { font-size: 12px; color: var(--dim); }
+.tab-lbl { display: block; margin: 14px 0 6px; font-size: 13px; color: var(--dim); }
+/* La date : un grand bouton ; le vrai champ date du téléphone est posé dessus, invisible, pour ouvrir son calendrier d'un seul toucher */
+.tab-jour { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--gold); background: #2f2216; cursor: pointer; }
+.tab-jour-txt { font: 700 16px var(--sans); color: var(--text, #f2e4cc); }
+.tab-jour-txt::first-letter { text-transform: uppercase; }
+.tab-jour-ico { flex: none; padding: 6px 10px; border-radius: 999px; background: rgba(232, 196, 126, .14); color: var(--gold); font: 700 13px var(--sans); }
+.tab-jour input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; color-scheme: dark; }
+.tab-jour input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.sans-calendrier .tab-jour { display: block; padding: 8px 12px; }
+.sans-calendrier .tab-jour-ico { display: none; }
+.sans-calendrier .tab-jour input { position: static; opacity: 1; height: 44px; margin-top: 6px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(217, 180, 108, .4); background: #1f140e; color: var(--text, #f2e4cc); }
+.tab-rapides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.tab-rapides button { min-height: 44px; padding: 0 4px; border-radius: 10px; border: 1px solid rgba(217, 180, 108, .4); background: rgba(217, 180, 108, .06); color: var(--text, #f2e4cc); font: 700 13px var(--sans); cursor: pointer; }
+.tab-rapides button:active { background: rgba(217, 180, 108, .25); }
+.tab-auto { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+.tab-auto b { color: var(--gold); }
+.tab-voir { margin-top: 14px; font-size: 15px; }
+.tab-fiche .tab-suppr { width: 100%; margin-top: 12px; }
+.tab-fiche .tab-suppr[hidden] { display: none; }
+.tab-enreg { min-height: 18px; margin: 10px 0 0; font-size: 13px; color: #9fd49f; text-align: center; }
+.tab-enreg.err { color: #f2c3bb; }
+@media (max-width: 370px) { .tab-rapides { gap: 5px; } .tab-rapides button { font-size: 11px; padding: 0 2px; } .tab-jour-txt { font-size: 15px; } .tab-fiche-haut img { width: 96px; } }

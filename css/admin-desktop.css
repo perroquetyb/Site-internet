@@ -97,7 +97,8 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .savebar .btn { max-width: 520px; }
 /* Mur des tableaux : carte sur toute la largeur, tableaux sur 2 colonnes */
 #panel-ambiance .v2-carte:has(#tab-liste) { grid-column: 1 / -1; }
-#panel-ambiance .tab-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#panel-ambiance .tab-liste { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+#panel-ambiance .tab-vig-date { font-size: 12px; padding: 1px 8px; left: 6px; bottom: 6px; }
 #panel-ambiance .tab-actions { max-width: 620px; }
 #panel-ambiance .tab-facons { flex-direction: row; }
 #panel-ambiance .tab-facon { flex: 1; }
