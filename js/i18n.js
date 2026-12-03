@@ -275,11 +275,20 @@ window.I18N = (() => {
   // Numéro de version affiché sur le site : « V.majeure.mineure » (règles de Johnny, 02/12/2026) :
   // la mineure augmente de 1 à chaque mise en ligne ; la majeure ne change que sur décision de Johnny,
   // et la mineure repart alors à 1 (2.1, 2.2… puis 3.1). Sans rapport avec les ?v=N des fichiers (cache).
-  const VERSION = '2.16';
+  const VERSION = '2.17';
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.getElementById('version-site');
     if (v) v.textContent = 'V.' + VERSION;
   });
+  // Numéro de version : un clic (ou Entrée) recharge la page
+  function recharger(e) {
+    const r = e.target.closest && e.target.closest('[data-recharger]');
+    if (!r) return;
+    e.preventDefault(); e.stopPropagation();
+    location.reload();
+  }
+  document.addEventListener('click', recharger, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') recharger(e); }, true);
   // Boutons FR / EN : on mémorise le choix puis on recharge la page dans la langue choisie.
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang]');

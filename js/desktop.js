@@ -23,10 +23,10 @@ window.Desktop = (() => {
     const h = document.createElement('header');
     h.className = 'v2 v2-menu' + (page === 'carte' ? ' v2-menu-fixe' : '');
     h.innerHTML = `<div class="v2-in">
-      <a class="v2-marque" href="index.html" aria-label="Le Perroquet, accueil"><img src="img/logo.webp" alt="" width="30" height="70"><span><b>LE PERROQUET</b><small data-i18n>COCKTAIL BAR</small></span></a>
+      <a class="v2-marque" href="index.html" aria-label="Le Perroquet, accueil"><img src="img/logo.webp" alt="" width="30" height="70"><span><b>LE PERROQUET</b><small><span data-i18n>COCKTAIL BAR</span>${window.I18N && I18N.version ? `<i class="v2-v" role="button" tabindex="0" data-recharger title="Recharger la page" aria-label="Version du site, recharger la page">V.${I18N.version}</i>` : ''}</small></span></a>
       <nav class="v2-liens" aria-label="Menu">${LIENS.map(([href, txt, cle]) => `<a href="${href}"${cle === page || (cle === 'carte' && page === 'carte' && !location.hash) ? ' aria-current="page"' : ''} data-i18n>${txt}</a>`).join('')}</nav>
       <div class="v2-droite">
-        <div class="v2-lang-bloc"><div class="v2-lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div>${window.I18N && I18N.version ? `<span class="v2-version-haut">V.${I18N.version}</span>` : ''}</div>
+        <div class="v2-lang-bloc"><div class="v2-lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div></div>
         <a class="v2-gerant" href="admin.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n>Espace gérant</span></a>
       </div></div>`;
     return h;

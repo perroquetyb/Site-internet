@@ -428,7 +428,11 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .barre-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; align-self: stretch; width: 100%; margin: -24px 0 -12px; }
 .barre-haut .lang { margin: 0; align-self: auto; }
 .lang-bloc { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-left: auto; }
-.version-site { font-size: 11px; letter-spacing: .04em; color: var(--muted); opacity: .75; }
+.brand .kicker { align-self: center; display: inline-flex; align-items: center; gap: 4px; }   /* COCKTAIL BAR + version centrés ensemble : la version tombe sous le Q */
+/* Version : petite pastille à droite de COCKTAIL BAR (sous le Q de PERROQUET) ; un clic recharge la page */
+.version-site { padding: 2px 7px; border-radius: 999px;
+  border: 1px solid rgba(217, 180, 108, .35); background: rgba(217, 180, 108, .06); color: #bfae93; font: 700 9.5px/1.2 Lato, sans-serif; letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
+.version-site:hover, .version-site:focus-visible { color: var(--gold); border-color: var(--gold); }
 .version-site:empty { display: none; }
 .installer { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px 0 6px; border-radius: 999px;
   border: 1px solid rgba(217, 180, 108, .55); background: linear-gradient(135deg, rgba(232, 196, 126, .18), rgba(232, 196, 126, .05)); color: var(--gold);

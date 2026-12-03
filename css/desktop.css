@@ -16,9 +16,12 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-menu .v2-in { height: var(--v2-menu); display: flex; align-items: center; gap: 28px; }
 .v2-marque { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: none; }
 .v2-marque img { height: 46px; width: auto; filter: drop-shadow(0 0 10px rgba(232, 196, 126, .25)); }
-.v2-marque span { display: flex; flex-direction: column; line-height: 1.1; }
+.v2-marque > span { display: flex; flex-direction: column; line-height: 1.1; }
 .v2-marque b { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 19px; letter-spacing: .14em; color: #e8c47e; }
-.v2-marque small { font-family: Cinzel, Georgia, serif; font-size: 10px; letter-spacing: .32em; color: #d9b46c; margin-top: 3px; }
+.v2-marque small { display: flex; align-items: center; gap: 6px; font-family: Cinzel, Georgia, serif; font-size: 10px; letter-spacing: .32em; color: #d9b46c; margin-top: 3px; }
+/* Version à droite de COCKTAIL BAR, sous le Q ; un clic recharge la page */
+.v2-v { font: normal 700 9px/1.2 Lato, sans-serif; letter-spacing: .04em; color: #bfae93; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .35); cursor: pointer; }
+.v2-v:hover, .v2-v:focus-visible { color: #e8c47e; border-color: #e8c47e; }
 .v2-liens { display: flex; gap: 6px; margin: 0 auto; }
 .v2-liens a { position: relative; padding: 10px 14px; text-decoration: none; color: #d8c6a8; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em; white-space: nowrap; transition: color .25s; }
 .v2-liens a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px; background: #e8c47e; transform: scaleX(0); transition: transform .35s; }
@@ -27,7 +30,6 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-droite { display: flex; align-items: center; gap: 14px; flex: none; }
 .v2-lang-bloc { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .v2-lang { display: flex; gap: 4px; }
-.v2-version-haut { font-size: 10px; letter-spacing: .04em; color: #bfae93; opacity: .8; line-height: 1; }
 .v2-lang button { min-width: 40px; min-height: 34px; border-radius: 999px; border: 1px solid rgba(217, 180, 108, .4); background: transparent; color: #d8c6a8; font: 13px Lato, sans-serif; cursor: pointer; }
 .v2-lang button.on { background: #e8c47e; border-color: #e8c47e; color: #1f140e; font-weight: 700; }
 .v2-resa { display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: 999px; background: #e8c47e; color: #1f140e; text-decoration: none; font: 700 14px Lato, sans-serif; letter-spacing: .02em;
@@ -218,7 +220,8 @@ html { scrollbar-color: #8a6a3a #140c08; }
 @media (max-width: 1399px) {
   .v2-in { padding: 0 20px; }
   .v2-menu .v2-in { gap: 14px; }
-  .v2-marque span { display: none; }
+  .v2-marque b { font-size: 15px; letter-spacing: .1em; }
+  .v2-marque small { font-size: 8.5px; letter-spacing: .26em; }
   .v2-liens { gap: 0; }
   .v2-liens a { padding: 10px 9px; font-size: 12.5px; letter-spacing: .04em; }
   .v2-liens a::after { left: 9px; right: 9px; }
