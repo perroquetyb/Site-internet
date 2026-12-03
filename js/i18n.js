@@ -264,7 +264,7 @@ window.I18N = (() => {
   // Numéro de version affiché sur le site : « V.majeure.mineure » (règles de Johnny, 02/12/2026) :
   // la mineure augmente de 1 à chaque mise en ligne ; la majeure ne change que sur décision de Johnny,
   // et la mineure repart alors à 1 (2.1, 2.2… puis 3.1). Sans rapport avec les ?v=N des fichiers (cache).
-  const VERSION = '2.7';
+  const VERSION = '2.8';
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.getElementById('version-site');
     if (v) v.textContent = 'V.' + VERSION;
