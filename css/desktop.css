@@ -93,7 +93,7 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-large .home .polas.n1 .pola { width: 40%; }
 /* Avis : sur trois colonnes */
 .v2-large .avis-scene { padding: 34px 40px 32px; }
-.v2-large .avis-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.v2-large .avis-liste { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }   /* pas de colonne vide s'il n'y a que 2 avis */
 .v2-large .avis > .duo { max-width: 560px; margin: 0 auto; width: 100%; }
 /* Ils en parlent, Horaires et Nous trouver : trois blocs de même hauteur sur une ligne (écran ≥ 1200 px).
    Plus étroit : Ils en parlent seul au-dessus (réduit), Horaires et Nous trouver côte à côte dessous. */
@@ -197,7 +197,15 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-ambiance .gal-item { flex-basis: calc((100% - 24px) / 3); }
 .v2-ambiance .gal-item:only-child { flex-basis: calc((100% - 24px) / 3); margin: 0 auto; }
 .v2-ambiance .priv-photos { --n: 6; margin-top: 24px; }
-.v2-ambiance .avis-scene { margin-top: 40px; }
+.v2-ambiance .avis-scene { margin-top: 40px; align-self: center; width: min(100%, 760px); padding: 22px 28px 24px; gap: 12px; }   /* plus compact et centré */
+.v2-ambiance .avis { gap: 12px; }
+.v2-ambiance .avis-note b { font-size: 26px; }
+.v2-ambiance .avis-carte { padding: 12px 14px; }
+.v2-ambiance .avis-carte blockquote { font-size: 14px; line-height: 1.5; margin-top: 8px; -webkit-line-clamp: 3; line-clamp: 3; }
+.v2-ambiance .avis-pp { width: 30px; height: 30px; font-size: 13px; }
+.v2-ambiance .avis > .duo { max-width: 420px; gap: 10px; }
+.v2-ambiance .avis .duo .btn { min-height: 44px; font-size: 14px; }
+.v2-ambiance .avis-spots .spot { width: 150px; }
 .v2-cote { padding: 8px 26px 26px; border-radius: 22px; background: rgba(20, 12, 8, .55); border: 1px solid rgba(217, 180, 108, .3);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
 .v2-cote h2 { margin-top: 18px !important; }
