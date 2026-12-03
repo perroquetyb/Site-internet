@@ -27,8 +27,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Le Perroquet">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=82">
-<link rel="stylesheet" href="css/desktop.css?v=82" media="(min-width: 1024px)">
+<link rel="stylesheet" href="css/style.css?v=84">
+<link rel="stylesheet" href="css/desktop.css?v=84" media="(min-width: 1024px)">
 <script type="application/ld+json" id="ld">
 {
   "@context": "https://schema.org",
@@ -103,6 +103,13 @@
     <div class="billets" id="billets"><span class="billet" style="--r:-3deg">Afro vibes</span><span class="billet" style="--r:2deg">Amapiano</span><span class="billet" style="--r:-1deg">Reggaeton</span><span class="billet" style="--r:3deg">Kizomba</span><span class="billet" style="--r:-2deg">Zouk</span><span class="billet" style="--r:1deg">Reggae</span><span class="billet" style="--r:-3deg">Rap FR &amp; Old School</span><span class="billet" style="--r:2deg" data-i18n>Variété française</span><span class="billet" style="--r:-1deg" data-i18n>Concerts live</span><span class="billet" style="--r:3deg">DJs</span><span class="billet" style="--r:-2deg" data-i18n>Cours de danse</span><span class="billet" style="--r:1deg">Good vibes</span></div>
     <div class="polas" id="polas" hidden></div>
   </section>
+  <section class="block tab-bloc" id="tableaux" aria-labelledby="t-tableaux" hidden>
+    <h2 id="t-tableaux" data-i18n>LE MUR DU PERROQUET</h2>
+    <p class="tab-craie" data-i18n>Promenez-vous dans nos souvenirs</p>
+    <div class="tab-mur" id="tab-mur"></div>
+    <p class="tab-aide"><span class="glisse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><b data-i18n>Glissez</b></span><span class="touche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/></svg><b data-i18n>Touchez pour agrandir</b></span></p>
+    <button type="button" class="tab-venir" id="tab-venir">✍️ <span data-i18n>Venez laisser votre mot</span></button>
+  </section>
 
   <section class="block avis-scene" id="bloc-avis" aria-labelledby="t-avis" hidden>
     <span class="avis-spots" aria-hidden="true"><span class="spot g"></span><span class="spot d"></span><span class="lampe g"></span><span class="lampe d"></span></span>
@@ -154,16 +161,17 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/demo-data.js?v=82"></script>
-<script src="js/api.js?v=82"></script>
-<script src="js/i18n.js?v=82"></script>
-<script src="js/galerie.js?v=82"></script>
-<script src="js/avis.js?v=82"></script>
-<script src="js/paquet.js?v=82"></script>
-<script src="js/agenda.js?v=82"></script>
-<script src="js/agenda-futur.js?v=82"></script>
-<script src="js/home.js?v=82"></script>
-<script src="js/installer.js?v=82"></script>
-<script src="js/desktop.js?v=82"></script>
+<script src="js/demo-data.js?v=84"></script>
+<script src="js/api.js?v=84"></script>
+<script src="js/i18n.js?v=84"></script>
+<script src="js/galerie.js?v=84"></script>
+<script src="js/avis.js?v=84"></script>
+<script src="js/paquet.js?v=84"></script>
+<script src="js/agenda.js?v=84"></script>
+<script src="js/agenda-futur.js?v=84"></script>
+<script src="js/tableaux.js?v=84"></script>
+<script src="js/home.js?v=84"></script>
+<script src="js/installer.js?v=84"></script>
+<script src="js/desktop.js?v=84"></script>
 </body>
 </html>

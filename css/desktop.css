@@ -172,3 +172,10 @@ html { scrollbar-color: #8a6a3a #140c08; }
   .v2-large .page.home, .v2-large .page.priv { padding-left: 28px; padding-right: 28px; }
   .v2-deux { gap: 32px; }
 }
+
+/* Mur des tableaux : plus grand sur ordinateur, choix de l'appli au centre de l'écran */
+.v2-large .tab-mur { width: 100%; margin: 0; }
+.v2-large .tab-fenetre { height: 440px; border-radius: 24px; }
+.v2-large .tab-tuile { width: 170px; }
+.venir-fond { align-items: center; }
+.venir { border-radius: 22px; border-bottom: 1px solid rgba(232, 196, 126, .4); }

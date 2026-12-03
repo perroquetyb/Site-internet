@@ -84,6 +84,7 @@
       $('billets').innerHTML = st.map((s, k) => `<span class="billet" style="--r:${['-3deg', '2deg', '-1deg', '3deg', '-2deg', '1deg'][k % 6]}">${esc(I18N.t(s))}</span>`).join('');
     }
   } catch (e) { /* billets par défaut */ }
+  if (window.Tableaux) Tableaux.afficher($('tableaux'), infos);
   const galerie = Galerie.lire(infos);
   let pols = [];
   try { pols = (JSON.parse(infos.polaroids || '[]') || []).filter((p) => p && p.url); } catch (e) { pols = []; }

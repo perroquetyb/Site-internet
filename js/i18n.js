@@ -13,6 +13,17 @@ window.I18N = (() => {
   const EN = {
     'COCKTAIL BAR': 'COCKTAIL BAR',
     'Accueil': 'Home',
+    'LE MUR DU PERROQUET': 'THE PERROQUET WALL',
+    'Promenez-vous dans nos souvenirs': 'Wander through our memories',
+    'Glissez': 'Drag',
+    'Touchez pour agrandir': 'Tap to enlarge',
+    'Venez laisser votre mot': 'Come and leave your mark',
+    'Venez écrire sur le tableau !': 'Come and write on the board!',
+    'Tableau du': 'Board from',
+    'Plans (iPhone)': 'Maps (iPhone)',
+    "Copier l'adresse": 'Copy the address',
+    'Adresse copiée ✓': 'Address copied ✓',
+    'Annuler': 'Cancel',
     'Se connecter': 'Log in',
     'Suivez-nous': 'Follow us',
     'Infos pratiques': 'Useful info',
@@ -264,7 +275,7 @@ window.I18N = (() => {
   // Numéro de version affiché sur le site : « V.majeure.mineure » (règles de Johnny, 02/12/2026) :
   // la mineure augmente de 1 à chaque mise en ligne ; la majeure ne change que sur décision de Johnny,
   // et la mineure repart alors à 1 (2.1, 2.2… puis 3.1). Sans rapport avec les ?v=N des fichiers (cache).
-  const VERSION = '2.8';
+  const VERSION = '2.9';
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.getElementById('version-site');
     if (v) v.textContent = 'V.' + VERSION;

@@ -349,6 +349,7 @@
     fillMoment();
     showAffiches(i);
     showGalerie(i);
+    showTableaux(i);
     showAvis(i);
     showAmbiance(i);
   }
@@ -652,6 +653,56 @@
     } catch (err) {
       console.error(err);
       note('gal-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
+    }
+  });
+
+  // ---------- Le mur des tableaux (photos du dossier TABLEAUX du Drive) ----------
+  // infos.tableaux : [{ id, url, depot, date, masque }] rempli par la fonction Supabase « tableaux-drive ».
+  // Le gérant peut seulement cacher un tableau ou corriger la date affichée.
+  let tabs = [];
+  const jourIso = (d) => String(d || '').slice(0, 10);
+  function showTableaux(i) {
+    try { tabs = JSON.parse(i.tableaux || '[]') || []; } catch (e) { tabs = []; }
+    tabs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const der = i.tableaux_derniere ? new Date(i.tableaux_derniere) : null;
+    $('tab-derniere').textContent = der && !isNaN(der) ? `Dernière récupération : ${der.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}. ${tabs.length} tableau${tabs.length > 1 ? 'x' : ''}.` : 'Pas encore de récupération depuis le Drive.';
+    renderTableaux();
+  }
+  function renderTableaux() {
+    $('tab-liste').innerHTML = tabs.length ? tabs.map((x, k) => `<div class="tab-ligne${x.masque ? ' off' : ''}">
+        <img src="${esc(x.url)}" alt="" loading="lazy">
+        <div class="tab-champs">
+          <label class="field"><span>Date affichée</span><input class="inp" type="date" data-tdate="${k}" value="${esc(jourIso(x.date))}"></label>
+          <label class="priv-ok"><input type="checkbox" class="check" data-tvoir="${k}"${x.masque ? '' : ' checked'}> <span>Afficher sur le site</span></label>
+          <span class="tab-depot">Déposé le ${esc(new Date(x.depot || x.date).toLocaleDateString('fr-FR'))}</span>
+        </div></div>`).join('') : '<p class="hint">Aucun tableau pour l\'instant : déposez des photos dans le dossier TABLEAUX du Drive, puis « Récupérer maintenant ».</p>';
+  }
+  $('tab-liste').addEventListener('change', (e) => {
+    const d = e.target.dataset;
+    if (d.tdate !== undefined && e.target.value) tabs[+d.tdate].date = e.target.value + 'T12:00:00Z';
+    if (d.tvoir !== undefined) { tabs[+d.tvoir].masque = !e.target.checked; renderTableaux(); }
+  });
+  $('tab-sync').addEventListener('click', async () => {
+    $('tab-sync').disabled = true;
+    note('tab-status', 'Récupération des photos du dossier TABLEAUX…', 'ok');
+    try {
+      const r = await Api.recupererTableaux();
+      showTableaux(await Api.infos());
+      note('tab-status', r && r.ajoutes != null ? `C'est à jour : ${r.ajoutes} nouveau${r.ajoutes > 1 ? 'x' : ''} tableau${r.ajoutes > 1 ? 'x' : ''}${r.retires ? `, ${r.retires} retiré${r.retires > 1 ? 's' : ''}` : ''}.` : 'C\'est à jour.', 'ok');
+    } catch (err) {
+      console.error(err);
+      note('tab-status', 'La récupération a échoué : ' + (err.message || err), 'err');
+    }
+    $('tab-sync').disabled = false;
+  });
+  $('save-tab').addEventListener('click', async () => {
+    try {
+      await Api.saveInfos({ tableaux: JSON.stringify(tabs) });
+      const n = tabs.filter((x) => !x.masque).length;
+      note('tab-status', `${n} tableau${n > 1 ? 'x' : ''} sur le mur de l'accueil.`, 'ok');
+    } catch (err) {
+      console.error(err);
+      note('tab-status', "L'enregistrement a échoué : " + (err.message || err), 'err');
     }
   });
 

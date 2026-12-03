@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=82">
-<link rel="stylesheet" href="css/admin-desktop.css?v=82" media="(min-width: 1024px)">
+<link rel="stylesheet" href="css/style.css?v=84">
+<link rel="stylesheet" href="css/admin-desktop.css?v=84" media="(min-width: 1024px)">
 </head>
 <body>
 <div class="page">
@@ -185,6 +185,17 @@
       <button class="btn gold" id="save-gal" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les photos</button>
       <div class="note" id="gal-status" role="status" hidden></div>
       <input type="file" id="gal-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+
+      <h2>LE MUR DES TABLEAUX</h2>
+      <p class="hint">Les photos des tableaux noirs viennent toutes seules du dossier <b>TABLEAUX</b> du Drive du Perroquet : déposez-y une photo, elle arrive sur l'accueil dans l'heure, avec sa date de dépôt. Ici, vous pouvez cacher un tableau ou corriger sa date.</p>
+      <div class="tab-actions">
+        <button class="btn" type="button" id="tab-sync">↻ Récupérer maintenant</button>
+        <a class="btn" id="tab-drive" href="https://drive.google.com/drive/folders/1gCNj87HU3Xorz9JZgs4zSavYfEghYfAu" target="_blank" rel="noopener">📂 Ouvrir le dossier TABLEAUX</a>
+      </div>
+      <p class="hint" id="tab-derniere"></p>
+      <div class="tab-liste" id="tab-liste"></div>
+      <button class="btn gold" id="save-tab" style="width:100%;min-height:52px;font-size:16px;margin-top:16px">Enregistrer les tableaux</button>
+      <div class="note" id="tab-status" role="status" hidden></div>
 
     </section>
 
@@ -364,12 +375,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/demo-data.js?v=82"></script>
-<script src="js/api.js?v=82"></script>
-<script src="js/qr.js?v=82"></script>
-<script src="js/stats.js?v=82"></script>
-<script src="js/drive.js?v=82"></script>
-<script src="js/admin.js?v=82"></script>
-<script src="js/admin-desktop.js?v=82"></script>
+<script src="js/demo-data.js?v=84"></script>
+<script src="js/api.js?v=84"></script>
+<script src="js/qr.js?v=84"></script>
+<script src="js/stats.js?v=84"></script>
+<script src="js/drive.js?v=84"></script>
+<script src="js/admin.js?v=84"></script>
+<script src="js/admin-desktop.js?v=84"></script>
 </body>
 </html>

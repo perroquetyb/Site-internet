@@ -210,6 +210,14 @@ window.Api = (() => {
     if (!live) return demo().stats || [];
     return check(await sb.from('stats_jour').select('*').order('jour'));
   }
+  // Mur des tableaux : demande à la fonction Supabase de relire tout de suite le dossier TABLEAUX du Drive.
+  async function recupererTableaux() {
+    if (!live) return { ajoutes: 0, retires: 0, demo: true };
+    const { data, error } = await sb.functions.invoke('tableaux-drive', { body: {} });
+    if (error) throw error;
+    if (data && data.erreur) throw new Error(data.erreur);
+    return data;
+  }
   async function actualiserStats() {
     if (!live) return;
     check(await sb.rpc('actualiser_stats'));
@@ -296,7 +304,7 @@ window.Api = (() => {
     saveProduits: (rows, del) => saveTable('produits', rows, del),
     saveCocktails: (rows, del) => saveTable('cocktails', rows, del),
     reglages, saveReglages, infos, saveInfos, evenements, saveEvenements, today,
-    reservations, saveReservation, deleteReservation, creneauxReserves, demandePrivatisation, traduire, statsJours, actualiserStats,
+    reservations, saveReservation, deleteReservation, creneauxReserves, demandePrivatisation, traduire, statsJours, actualiserStats, recupererTableaux,
     uploadPhoto, session, login, logout
   };
 })();
