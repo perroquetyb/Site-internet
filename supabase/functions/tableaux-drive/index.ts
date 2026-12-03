@@ -16,6 +16,27 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 
 type Tableau = { id: string; url: string; depot: string; date: string; masque?: boolean };
 
+// Date écrite dans le nom de la photo (« Tableau du 9 janvier », « 9 mai 2026 », « 17/07 »…).
+// Sans année : la dernière date de ce jour-là qui précède le dépôt. Sinon, la date de dépôt est gardée.
+const MOIS: Record<string, number> = { janvier: 0, janv: 0, fevrier: 1, fevr: 1, fev: 1, mars: 2, avril: 3, avr: 3, mai: 4, juin: 5, juillet: 6, juil: 6,
+  aout: 7, septembre: 8, sept: 8, octobre: 9, oct: 9, novembre: 10, nov: 10, decembre: 11, dec: 11 };
+function dateDuNom(nom: string, depot: string): string | null {
+  const s = nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let j = 0, m = -1, a = 0;
+  const t = s.match(/(\d{1,2})(?:er)?\s+([a-z]+)\.?(?:\s+(\d{4}|\d{2}))?/);
+  if (t && MOIS[t[2]] !== undefined) { j = +t[1]; m = MOIS[t[2]]; a = t[3] ? +t[3] : 0; }
+  else {
+    const c = s.match(/(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?/);
+    if (!c) return null;
+    j = +c[1]; m = +c[2] - 1; a = c[3] ? +c[3] : 0;
+  }
+  if (j < 1 || j > 31 || m < 0 || m > 11) return null;
+  if (a && a < 100) a += 2000;
+  const ref = new Date(depot);
+  if (!a) { a = ref.getUTCFullYear(); if (Date.UTC(a, m, j, 12) > ref.getTime() + 864e5) a--; }
+  return new Date(Date.UTC(a, m, j, 12)).toISOString();
+}
+
 // Jeton d'accès Google à partir de la clé du compte de service (JWT signé RS256)
 async function jetonGoogle(sa: { client_email: string; private_key: string }) {
   const b64url = (b: ArrayBuffer | string) => {
@@ -100,9 +121,15 @@ Deno.serve(async (req) => {
         const { error } = await sb.storage.from('photos').upload(chemin, octets, { contentType: 'image/jpeg', upsert: true });
         if (error) throw new Error(error.message);
         const url = sb.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
-        liste.push({ id: f.id, url, depot: f.createdTime, date: f.createdTime, masque: false });
+        liste.push({ id: f.id, url, depot: f.createdTime, date: dateDuNom(f.name, f.createdTime) || f.createdTime, masque: false });
         ajoutes++;
       } catch (e) { erreurs.push(`${f.name} : ${(e as Error).message}`); }
+    }
+    // Tableaux déjà là dont la date n'a pas été corrigée par le gérant : date tirée du nom s'il y en a une
+    const parId = new Map(fichiers.map((f) => [f.id, f]));
+    for (const t of liste) {
+      const f = parId.get(t.id);
+      if (f && t.date === t.depot) { const d = dateDuNom(f.name, f.createdTime); if (d) t.date = d; }
     }
     // Photos retirées du Drive
     const retirees = liste.filter((t) => !auDrive.has(t.id));

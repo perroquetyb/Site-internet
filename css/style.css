@@ -1048,3 +1048,13 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .tab-champs .field span { font-size: 12px; color: var(--dim); }
 .tab-champs .priv-ok { margin: 0; font-size: 14px; }
 .tab-depot { font-size: 12px; color: var(--dim); }
+/* Mur des tableaux, mode « rangée » (moins de 15 tableaux) : chacun une fois, en grand */
+.tab-mur.rangee .tab-fenetre { height: auto; padding: 16px 0 22px; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.tab-mur.rangee .tab-plan { position: relative; display: flex; gap: 22px; padding: 0 28px; width: max-content; }
+.tab-mur.rangee .tab-tuile { position: relative; flex: none; width: 240px; }
+.tab-mur.rangee .tab-cadre { padding: 7px; }
+.tab-mur.rangee .tab-date { font-size: 12px; padding: 2px 9px; left: 12px; bottom: 12px; }
+.tab-mur.rangee .tab-doigt { animation-name: tab-trajet-h; }
+@keyframes tab-trajet-h { 0% { transform: translate(50px, 0); opacity: 0; } 10% { opacity: 1; } 60% { transform: translate(-50px, 0); opacity: 1; } 75%, 100% { transform: translate(-50px, 0); opacity: 0; } }
+.tab-mur.rangee.tient .tab-astuces { display: none; }
+.tab-mur.rangee.tient .tab-fenetre { -webkit-mask: none; mask: none; cursor: default; }

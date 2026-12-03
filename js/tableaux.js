@@ -24,25 +24,59 @@ window.Tableaux = (() => {
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
   }
 
-  // Mur : un bloc de tuiles répété 3 × 3 autour de la zone visible pour donner l'illusion d'un mur sans fin.
+  // Sous ce nombre de tableaux, un mur infini répéterait trop visiblement les mêmes : on les montre en rangée.
+  const SEUIL = 15;
+  const ouvrirListe = (liste, i) => window.Galerie && Galerie.ouvrir(liste.map((v) => ({ url: v.url, legende: t('Tableau du') + ' ' + dateCourte(v.date) })), i);
+  const tuile = (x, i, extra = '', style = '', lazy = false) => `<button type="button" class="tab-tuile" data-i="${i}" ${extra} aria-label="${esc(t('Tableau du') + ' ' + dateCourte(x.date))}" style="${style}">
+        <span class="tab-cadre"><img src="${esc(x.url)}" alt="" loading="${lazy ? 'lazy' : 'eager'}" decoding="async" draggable="false"></span>
+        <span class="tab-date">${esc(dateCourte(x.date))}</span></button>`;
+
+  // Peu de tableaux : chacun une seule fois, en grand, sur une rangée qu'on fait glisser de gauche à droite.
+  function rangee(conteneur, liste) {
+    conteneur.classList.add('rangee');
+    conteneur.innerHTML = `<div class="tab-fenetre"><div class="tab-plan">${liste.map((x, i) => tuile(x, i, '', `--r:${((i * 37) % 5) - 2}deg`)).join('')}</div></div>
+      <div class="tab-astuces" aria-hidden="true">
+        <span class="tab-fl g"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="tab-fl d"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></span>
+        <span class="tab-doigt"></span>
+      </div>`;
+    const f = conteneur.querySelector('.tab-fenetre'), p = conteneur.querySelector('.tab-plan');
+    let x = 0, vx = 0, drag = false, px = 0, chemin = 0, visee = null;
+    const bornes = () => { const min = Math.min(0, f.clientWidth - p.scrollWidth); return [min, 0]; };
+    const pose = () => { const [min, max] = bornes(); x = Math.max(min, Math.min(max, x)); p.style.transform = `translateX(${x}px)`; };
+    // Si tout tient dans la largeur, on centre et on retire les astuces
+    const ajuste = () => { const libre = f.clientWidth - p.scrollWidth; conteneur.classList.toggle('tient', libre >= 0); p.style.marginLeft = libre > 0 ? libre / 2 + 'px' : '0'; pose(); };
+    f.addEventListener('pointerdown', (e) => { drag = true; px = e.clientX; vx = 0; chemin = 0; visee = e.target.closest('.tab-tuile'); f.setPointerCapture(e.pointerId); });
+    f.addEventListener('pointermove', (e) => { if (!drag) return; vx = e.clientX - px; chemin += Math.abs(vx); x += vx; px = e.clientX; pose(); if (chemin > 10) conteneur.classList.add('vu'); });
+    f.addEventListener('pointerup', () => { drag = false; if (chemin < 8 && visee) { vx = 0; ouvrirListe(liste, +visee.dataset.i); } visee = null; });
+    f.addEventListener('pointercancel', () => { drag = false; visee = null; });
+    f.addEventListener('keydown', (e) => { const d = { ArrowLeft: 120, ArrowRight: -120 }[e.key]; if (d) { e.preventDefault(); x += d; pose(); conteneur.classList.add('vu'); } });
+    f.addEventListener('click', (e) => { if (e.detail === 0) { const b = e.target.closest('.tab-tuile'); if (b) ouvrirListe(liste, +b.dataset.i); } });
+    (function elan() { if (!drag && Math.abs(vx) > .1) { x += vx; vx *= .92; pose(); } requestAnimationFrame(elan); })();
+    addEventListener('resize', ajuste);
+    p.querySelectorAll('img').forEach((im) => im.addEventListener('load', ajuste));
+    ajuste();
+  }
+
+  // Beaucoup de tableaux : un bloc de tuiles mélangées, répété 3 × 3 autour de la zone visible (mur sans fin).
   function mur(conteneur, liste) {
     const n = liste.length;
+    if (n < SEUIL) return rangee(conteneur, liste);
     const COLS = Math.max(3, Math.min(6, Math.ceil(Math.sqrt(n * 1.6))));
     const ROWS = Math.ceil(n / COLS);
     const grand = matchMedia('(min-width: 1024px)').matches;   // tuiles plus grandes sur ordinateur (desktop.css)
     const W = grand ? 182 : 144, H = grand ? 148 : 118;
     const BW = COLS * W, BH = ROWS * H + 34;
     let html = '';
-    // Bloc complet (dernière ligne remplie en reprenant les premiers tableaux) : pas de trou dans le mur
-    const bloc = Array.from({ length: COLS * ROWS }, (_, k) => k % n);
+    // Bloc complet et mélangé (toujours le même mélange) : pas de trou, et pas deux fois le même tableau côte à côte
+    const ordre = liste.map((_, i) => i);
+    for (let i = n - 1, g = 7; i > 0; i--) { g = (g * 9301 + 49297) % 233280; const j = Math.floor((g / 233280) * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+    const bloc = Array.from({ length: COLS * ROWS }, (_, k) => ordre[k % n]);
     for (let by = -1; by <= 1; by++) for (let bx = -1; bx <= 1; bx++) bloc.forEach((i, k) => {
       const x = liste[i];
       const c = k % COLS, r = Math.floor(k / COLS);
       const rot = ((k * 37) % 7) - 3;
-      html += `<button type="button" class="tab-tuile" data-i="${i}" tabindex="${bx || by ? -1 : 0}" aria-label="${esc(t('Tableau du') + ' ' + dateCourte(x.date))}"
-        style="left:${bx * BW + c * W}px;top:${by * BH + r * H + (c % 2) * 34}px;--r:${rot}deg">
-        <span class="tab-cadre"><img src="${esc(x.url)}" alt="" loading="${bx || by ? 'lazy' : 'eager'}" decoding="async" draggable="false"></span>
-        <span class="tab-date">${esc(dateCourte(x.date))}</span></button>`;
+      html += tuile(x, i, `tabindex="${bx || by ? -1 : 0}"`, `left:${bx * BW + c * W}px;top:${by * BH + r * H + (c % 2) * 34}px;--r:${rot}deg`, !!(bx || by));
     });
     conteneur.innerHTML = `<div class="tab-fenetre"><div class="tab-plan">${html}</div></div>
       <div class="tab-astuces" aria-hidden="true">
@@ -59,7 +93,7 @@ window.Tableaux = (() => {
       x = ((x % BW) + BW) % BW - BW; y = ((y % BH) + BH) % BH - BH;
       p.style.transform = `translate(${x + BW}px, ${y + BH - BH / 2}px)`;
     };
-    const ouvrir = (i) => window.Galerie && Galerie.ouvrir(liste.map((v) => ({ url: v.url, legende: t('Tableau du') + ' ' + dateCourte(v.date) })), i);
+    const ouvrir = (i) => ouvrirListe(liste, i);
     f.addEventListener('pointerdown', (e) => {
       drag = true; px = e.clientX; py = e.clientY; vx = vy = 0; chemin = 0;
       visee = e.target.closest('.tab-tuile'); f.setPointerCapture(e.pointerId);
@@ -125,6 +159,8 @@ window.Tableaux = (() => {
     const liste = lire(infos);
     if (!section || !liste.length) return false;
     mur(section.querySelector('#tab-mur'), liste);
+    // Légende de l'aide : en rangée on ne glisse que de gauche à droite
+    if (liste.length < SEUIL) section.querySelector('.tab-aide .glisse svg').innerHTML = '<path d="M3 12h18M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>';
     section.querySelector('#tab-venir').addEventListener('click', venir);
     section.hidden = false;
     return true;

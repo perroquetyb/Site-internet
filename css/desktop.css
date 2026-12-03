@@ -179,3 +179,5 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-large .tab-tuile { width: 170px; }
 .venir-fond { align-items: center; }
 .venir { border-radius: 22px; border-bottom: 1px solid rgba(232, 196, 126, .4); }
+.v2-large .tab-mur.rangee .tab-fenetre { height: auto; }
+.v2-large .tab-mur.rangee .tab-tuile { width: 300px; }
