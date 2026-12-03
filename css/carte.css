@@ -6,7 +6,12 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--deep);color:var(--text);font-family:Lato,system-ui,sans-serif;font-size:16px;line-height:1.5;overflow-x:hidden;min-height:100vh}
+body{background:var(--deep);color:var(--text);font-family:Lato,system-ui,sans-serif;font-size:16px;line-height:1.5;min-height:100vh}
+/* Garde-fou : rien ne peut dépasser sur les côtés, la page ne glisse jamais de gauche à droite (doigt posé, mauvais glissé).
+   « clip » ne casse pas les éléments collants ; les vieux navigateurs prennent « hidden » sur html. */
+html { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
+body { overflow-x: clip; max-width: 100%; }
+
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,var(--bg),var(--deep) 70%)}
 #halo{position:fixed;left:50%;top:0;width:140vmax;height:140vmax;margin-left:-70vmax;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,rgba(232,196,126,.10),rgba(232,196,126,.03) 55%,transparent 75%);
@@ -186,6 +191,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-grad
 .top .wrap{position:relative}
 .lang{position:absolute;right:12px;top:10px;display:flex;gap:4px;z-index:2}
 .lang button{min-width:34px;min-height:28px;border-radius:999px;border:1px solid rgba(184,145,79,.5);background:transparent;color:var(--dim);font:700 11px Lato,sans-serif;cursor:pointer}
+/* La recherche et les filtres suffisent : plus de ligne d'onglets Boissons / Cocktails / Sans alcool */
+.top .tabs{display:none}
+.top .brand{padding-bottom:8px}
+/* Petit bouton « ‹ Site » à gauche du perroquet */
+.retour{position:absolute;left:12px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 10px 0 8px;border-radius:999px;border:1px solid rgba(184,145,79,.5);color:var(--dim);font:700 11px Lato,sans-serif;letter-spacing:.04em;text-decoration:none}
+.retour span{font-size:15px;line-height:1;margin-top:-2px}
+.retour:hover{color:var(--gold);border-color:var(--gold)}
 .lang button.on{background:var(--gold);color:var(--deep);border-color:var(--gold)}
 .legal a{color:var(--dim)}
 /* À la une : happy hour + cocktail du moment */
@@ -197,7 +209,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-grad
 .une-n{display:block;font-family:Cinzel,serif;font-weight:700;font-size:18px}
 .une-p{display:block;color:var(--gold);font-weight:700}
 /* Petits téléphones : le nom du bar ne passe plus sous les boutons FR / EN. */
-@media (max-width:420px){.brand{justify-content:flex-start;padding-right:84px}.brand span{letter-spacing:.14em;font-size:16px}}
+@media (max-width:420px){.brand{justify-content:center;padding-left:72px;padding-right:84px}.brand span{letter-spacing:.14em;font-size:16px}}
 @media (max-width:350px){.brand{gap:8px}.brand img{height:28px}.brand span{letter-spacing:.08em;font-size:14px}.tab{font-size:11.5px;letter-spacing:.04em}}
 
 /* Badges des cocktails */

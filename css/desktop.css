@@ -67,7 +67,7 @@ html { scrollbar-color: #8a6a3a #140c08; }
 /* Éléments du mobile remplacés par le menu et le pied de page */
 .v2-large .barre-haut, .v2-large .home > .socials, .v2-large .home > .admin-zone, .v2-large .home > .foot-links, .v2-large .home > .legal,
 .v2-large .priv-top, .v2-large .priv > .legal, .v2-large .doc > a.btn:first-child,
-.v2-large .top .lang, .v2-large .top .brand, .v2-large main.wrap > .legal { display: none !important; }
+.v2-large .top .lang, .v2-large .top .brand, .v2-large .top .retour, .v2-large main.wrap > .legal { display: none !important; }
 
 /* ---------- Pages au format large ---------- */
 .v2-large .page { max-width: var(--v2-max); }
@@ -95,16 +95,52 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-large .avis-scene { padding: 34px 40px 32px; }
 .v2-large .avis-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .v2-large .avis > .duo { max-width: 560px; margin: 0 auto; width: 100%; }
-/* Horaires et plan côte à côte */
-.v2-infos { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: start; }
-.v2-infos > .block { padding: 26px; border-radius: 20px; background: rgba(20, 12, 8, .35); border: 1px solid rgba(217, 180, 108, .18); height: 100%; }
-.v2-infos:has(> #horaires[hidden]) { grid-template-columns: minmax(0, 760px); justify-content: center; }
-.v2-infos #plan { display: grid; grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: auto auto 1fr; gap: 14px 20px; align-content: start; }
-.v2-infos #plan > h2 { grid-column: 1 / -1; }
-.v2-infos #plan .map { grid-column: 1; grid-row: 2 / span 2; height: 230px; }
-.v2-infos #plan .address { grid-column: 2; grid-row: 2; font-size: 15px; }
-.v2-infos #plan .duo .btn { min-height: 48px; font-size: 15px; }
-.v2-infos #plan .duo { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; align-content: start; gap: 10px; }
+/* Ils en parlent, Horaires et Nous trouver : trois blocs de même hauteur sur une ligne (écran ≥ 1200 px).
+   Plus étroit : Ils en parlent seul au-dessus (réduit), Horaires et Nous trouver côte à côte dessous. */
+.v2-infos { width: 100%; display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }
+.v2-infos > * { flex: 1 1 0; min-width: 0; margin: 0; }
+.v2-infos > [hidden] { display: none !important; }
+.v2-infos > .block:not(.avis-scene) { padding: 22px 22px 24px; border-radius: 20px; background: rgba(20, 12, 8, .35); border: 1px solid rgba(217, 180, 108, .18); }
+.v2-infos #horaires { display: flex; flex-direction: column; gap: 12px; }
+.v2-infos #horaires .btn { margin-top: auto; }
+.v2-large .home .v2-infos h2 { font-size: 18px; margin: 0; }
+/* Ils en parlent, version réduite */
+.v2-infos #bloc-avis { padding: 22px 18px 24px; gap: 10px; }
+.v2-infos .avis { gap: 10px; }
+.v2-infos .avis-note b { font-size: 24px; }
+.v2-infos .avis-note { font-size: 13px; }
+.v2-infos .avis-liste { grid-template-columns: 1fr; gap: 8px; }
+.v2-infos .avis-carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 10px 12px; }
+.v2-infos .avis-carte .avis-auteur { grid-row: 1; grid-column: 1; margin: 0; gap: 8px; }
+.v2-infos .avis-carte > .avis-et { grid-row: 1; grid-column: 2; font-size: 12px; letter-spacing: 1px; }
+.v2-infos .avis-carte blockquote, .v2-infos .avis-lire { grid-column: 1 / -1; }
+.v2-infos .avis-pp { width: 26px; height: 26px; font-size: 12px; }
+.v2-infos .avis-auteur b { font-size: 13px; }
+.v2-infos .avis-carte blockquote { margin: 6px 0 0; font-size: 13px; line-height: 1.45; -webkit-line-clamp: 3; line-clamp: 3; }
+.v2-infos .avis-lire { margin-top: 4px; font-size: 11.5px; }
+.v2-infos .avis > .duo { max-width: none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.v2-infos .avis .duo .btn { min-height: 42px; padding: 0 6px; font-size: 13px; }
+.v2-infos .avis-spots .spot { width: 130px; }
+.v2-infos .avis-spots .lampe.g { left: 28px; }
+.v2-infos .avis-spots .lampe.d { right: 28px; }
+/* Nous trouver en colonne : plan en haut, adresse, puis les deux boutons côte à côte */
+.v2-infos #plan { display: flex; flex-direction: column; gap: 12px; }
+.v2-infos #plan .map { width: 100%; height: 190px; margin: 0; }
+.v2-infos #plan .address { font-size: 14px; margin: 0; }
+.v2-infos #plan .duo { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.v2-infos #plan .duo .btn { min-height: 44px; font-size: 14px; }
+@media (max-width: 1199px) {
+  .v2-infos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .v2-infos #bloc-avis { grid-column: 1 / -1; justify-self: center; width: min(100%, 760px); }
+  .v2-infos:has(> #horaires[hidden]) #plan, .v2-infos:has(> #plan[hidden]) #horaires { grid-column: 1 / -1; }
+  .v2-infos .avis-liste { grid-template-columns: 1fr 1fr; }
+  .v2-infos .avis > .duo { max-width: 420px; width: 100%; margin: 0 auto; }
+  .v2-infos #plan { flex-grow: 1.4; display: grid; grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto auto 1fr; gap: 12px 18px; align-content: start; }
+  .v2-infos #plan > h2 { grid-column: 1 / -1; }
+  .v2-infos #plan .map { grid-column: 1; grid-row: 2 / span 2; height: 220px; }
+  .v2-infos #plan .address { grid-column: 2; grid-row: 2; }
+  .v2-infos #plan .duo { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; align-content: start; margin-top: 0; }
+}
 
 /* Carte des boissons */
 .v2-large .top .wrap, .v2-large main.wrap { max-width: var(--v2-max); padding: 0 32px; }
@@ -112,8 +148,14 @@ html { scrollbar-color: #8a6a3a #140c08; }
 /* Les rubriques coulent sur deux colonnes ; titres, recherche et « à la une » restent sur toute la largeur */
 .v2-large #carte { column-count: 2; column-gap: 64px; }
 .v2-large #carte > .band, .v2-large #carte > .outils, .v2-large #carte > .une, .v2-large #carte > .msg { column-span: all; }
-.v2-large #carte > .sec { break-inside: avoid; display: inline-block; width: 100%; }
-.v2-large #carte .card { break-inside: avoid; }
+/* Les rubriques se partagent entre les 2 colonnes (même une seule rubrique filtrée), sans couper une ligne,
+   une fiche cocktail, ni séparer un titre de ce qui le suit */
+.v2-large #carte > .sec { display: block; width: 100%; break-inside: auto; }
+.v2-large #carte .sec-head, .v2-large #carte .sub { break-after: avoid; break-inside: avoid; }
+.v2-large #carte .row, .v2-large #carte .card { break-inside: avoid; }
+/* Les 2 colonnes commencent à la même hauteur : pas de marge au-dessus de la première rubrique affichée (après un filtre aussi) */
+.v2-large #carte > .sec:not(.cache):not(.sec:not(.cache) ~ .sec) .sec-head,
+.v2-large #carte > .band:not(.cache) + .sec .sec-head { margin-top: 0; }
 /* Recherche et filtres de la carte : panneau flottant, recherche à gauche, filtres à droite sur la même ligne */
 .v2-large #carte > .outils { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: center; gap: 10px 20px;
   margin: 14px 0 10px; padding: 14px 18px; border-radius: 22px;
@@ -149,7 +191,13 @@ html { scrollbar-color: #8a6a3a #140c08; }
 .v2-princ h1 { text-align: left; font-size: 34px; margin-top: 30px; }
 .v2-princ .priv-sub, .v2-princ .priv-intro { text-align: left; }
 .v2-princ .priv-occ, .v2-princ .priv-atouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.v2-princ .priv-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Ambiance : galerie (3 photos entières à la fois), cocktails sur une ligne, avis — pleine largeur */
+.v2-ambiance { width: 100%; max-width: 1104px; margin: 40px auto 0; display: flex; flex-direction: column; }
+.v2-ambiance #t-gal { margin-top: 0; }
+.v2-ambiance .gal-item { flex-basis: calc((100% - 24px) / 3); }
+.v2-ambiance .gal-item:only-child { flex-basis: calc((100% - 24px) / 3); margin: 0 auto; }
+.v2-ambiance .priv-photos { --n: 6; margin-top: 24px; }
+.v2-ambiance .avis-scene { margin-top: 40px; }
 .v2-cote { padding: 8px 26px 26px; border-radius: 22px; background: rgba(20, 12, 8, .55); border: 1px solid rgba(217, 180, 108, .3);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
 .v2-cote h2 { margin-top: 18px !important; }

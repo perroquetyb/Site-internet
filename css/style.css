@@ -17,6 +17,11 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
+/* Garde-fou : rien ne peut dépasser sur les côtés, la page ne glisse jamais de gauche à droite (doigt posé, mauvais glissé).
+   « clip » ne casse pas les éléments collants ; les vieux navigateurs prennent « hidden » sur html. */
+html { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
+body { overflow-x: clip; max-width: 100%; }
+
 body {
   margin: 0;
   background: var(--deep);
@@ -516,7 +521,8 @@ textarea.inp { height: auto; min-height: 70px; padding: 10px; resize: vertical; 
 .feature .k { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold2); }
 .feature .n { font-family: var(--serif); font-weight: 700; font-size: 18px; margin-top: 2px; }
 .feature .p { color: var(--gold); font-weight: 700; margin-top: 2px; }
-.foot-links { display: flex; justify-content: center; gap: 16px; font-size: 13px; }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 13px; text-align: center; }
+.foot-links a { white-space: nowrap; }
 .foot-links a { color: var(--dim); }
 
 /* Mentions légales */
@@ -552,7 +558,7 @@ details.resa .warn { grid-column: 1 / -1; font-size: 13px; color: #f2c3bb; margi
 .resa-form .duo { margin-top: 6px; }
 
 /* Page « Privatiser le bar » */
-.priv { padding: 24px 20px 40px; display: flex; flex-direction: column; background: radial-gradient(120% 40% at 50% 0%, #3a2416 0%, var(--bg) 60%); }
+.priv { padding: 24px 24px 40px; display: flex; flex-direction: column; background: radial-gradient(120% 40% at 50% 0%, #3a2416 0%, var(--bg) 60%); }
 .priv-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .priv h1 { margin: 26px 0 10px; font-family: var(--serif); font-size: 24px; letter-spacing: .08em; color: var(--gold); text-align: center; line-height: 1.25; }
 .priv h2 { font-family: var(--serif); font-size: 18px; letter-spacing: .1em; color: var(--gold); text-align: center; margin: 24px 0 10px; }
@@ -757,18 +763,20 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 .priv-sub { margin: -4px 0 12px; text-align: center; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold2); }
 .priv-photo { display: block; width: 100%; height: auto; margin-top: 18px; border-radius: 14px; border: 1px solid rgba(217, 180, 108, .35); }
 .priv h2 { margin-top: 34px; }
+.priv .avis-scene { margin: 34px 0 10px; }   /* même respiration qu'avant un titre de section */
+.home .avis-scene { margin: 0; }   /* même écart que les autres blocs de l'accueil */
 .priv-occ, .priv-atouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .priv-occ li, .priv-atouts li { padding: 12px 14px; border-radius: 10px; background: rgba(217, 180, 108, .07); border: 1px solid rgba(217, 180, 108, .22); display: flex; flex-direction: column; gap: 2px; }
 .priv-occ li[hidden], .priv-atouts li[hidden] { display: none; }
 .priv-occ b, .priv-atouts b { color: var(--gold); font-weight: 700; }
 .priv-occ span, .priv-atouts span { color: var(--muted); font-size: 14px; line-height: 1.5; }
-.priv-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.priv-photos { --n: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }   /* dernière rangée centrée */
 .priv-photos[hidden] { display: none; }
-.priv-photos figure { margin: 0; }
+.priv-photos figure { margin: 0; width: calc((100% - (var(--n) - 1) * 8px) / var(--n)); }
 .priv-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
 .priv-photos figcaption { font-size: 11px; color: var(--dim); text-align: center; margin-top: 4px; }
 .priv-formules { white-space: pre-line; color: var(--muted); line-height: 1.6; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(217, 180, 108, .22); margin: 0; }
-.priv #sur-mesure { margin-top: 14px; font-size: 14px; }
+.priv #sur-mesure { margin: 14px 0 0; font-size: 14px; }
 .priv-faq details { border-bottom: 1px solid rgba(217, 180, 108, .15); padding: 12px 0; }
 .priv-faq details[hidden] { display: none; }
 .priv-faq summary { cursor: pointer; color: var(--text); font-weight: 700; }

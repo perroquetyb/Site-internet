@@ -78,16 +78,19 @@ window.Desktop = (() => {
     if (page === 'index') {
       const g = regrouper('v2-hero-g', ['.logo-img', '.brand', '#open', '#message', '.ctas', '#happy', '#moment', '#contact'].map((s) => $(s)));
       if (g) regrouper('v2-hero', [g, $('#agenda')], g);
-      regrouper('v2-infos', [$('#horaires'), $('#plan')]);
+      // « Ils en parlent », Horaires et Nous trouver sur une même ligne (Ils en parlent seul au-dessus si l'écran est étroit)
+      regrouper('v2-infos', [$('#bloc-avis'), $('#horaires'), $('#plan')]);
     }
     if (page === 'privatisation') {
+      // Photos, cocktails et avis : sur toute la largeur, sous la présentation et le formulaire
+      const ambiance = regrouper('v2-ambiance', ['#t-gal', '#galerie', '#photos', '#bloc-avis'].map((s) => $(s)));
       const cote = regrouper('v2-cote', ['#demande', '#dispo', '#form', '#done'].map((s) => $(s)));
       const debut = $('.priv h1'), fin = $('.priv-faq');
       if (cote && debut) {
         const princ = [];
         for (let e = debut; e && e !== cote; e = e.nextElementSibling) princ.push(e);
         const p = regrouper('v2-princ', princ);
-        if (p) regrouper('v2-deux', [p, cote], p);
+        if (p) { const deux = regrouper('v2-deux', [p, cote], p); if (ambiance && deux) deux.after(ambiance); }
       }
       if (fin) fin.previousElementSibling && fin.previousElementSibling.tagName === 'H2' && regrouper('v2-faq', [fin.previousElementSibling, fin]);
     }

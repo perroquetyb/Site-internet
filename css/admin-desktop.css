@@ -53,7 +53,7 @@ html { scrollbar-color: #8a6a3a #140c08; }
 #panel-prix .grid-head { grid-template-columns: minmax(0, 1fr) 110px 60px 52px; }
 
 /* Rubriques en cartes (regroupées par admin-desktop.js) */
-.v2-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.v2-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }   /* cartes d’une même rangée à la même hauteur */
 .v2-cartes > :not(.v2-carte) { grid-column: 1 / -1; }
 .v2-carte { min-width: 0; padding: 4px 22px 22px; border-radius: 18px; background: rgba(20, 12, 8, .38); border: 1px solid rgba(217, 180, 108, .2); }
 .v2-carte > h2:first-child { margin-top: 18px; }
