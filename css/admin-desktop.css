@@ -99,3 +99,6 @@ html { scrollbar-color: #8a6a3a #140c08; }
 #panel-ambiance .v2-carte:has(#tab-liste) { grid-column: 1 / -1; }
 #panel-ambiance .tab-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #panel-ambiance .tab-actions { max-width: 620px; }
+#panel-ambiance .tab-facons { flex-direction: row; }
+#panel-ambiance .tab-facon { flex: 1; }
+#panel-ambiance .tab-appareil { margin-top: auto; }

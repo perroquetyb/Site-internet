@@ -664,6 +664,12 @@
   function showTableaux(i) {
     try { tabs = JSON.parse(i.tableaux || '[]') || []; } catch (e) { tabs = []; }
     tabs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    let refus = [];
+    try { refus = JSON.parse(i.tableaux_refuses || '[]') || []; } catch (e) { refus = []; }
+    $('tab-refus').hidden = !refus.length;
+    $('tab-refus').innerHTML = refus.length ? `<b>⛔ ${refus.length} photo${refus.length > 1 ? 's' : ''} pas mise${refus.length > 1 ? 's' : ''} sur le site</b>
+      <ul>${refus.map((r) => `<li><span class="tab-nom">${esc(r.nom)}</span> : ${r.raison === 'format' ? 'le fichier n’est pas une photo lisible. Remplacez-la par une vraie photo.' : 'mal nommée. Renommez-la dans le Drive avec sa date en 6 chiffres <b>JJMMAA</b> (ex. 090526).'}</li>`).join('')}</ul>
+      <span>Une fois renommée, elle arrive sur le site à la récupération suivante (ou « ↻ Récupérer maintenant »).</span>` : '';
     const der = i.tableaux_derniere ? new Date(i.tableaux_derniere) : null;
     $('tab-derniere').textContent = der && !isNaN(der) ? `Dernière récupération : ${der.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}. ${tabs.length} tableau${tabs.length > 1 ? 'x' : ''}.` : 'Pas encore de récupération depuis le Drive.';
     renderTableaux();
@@ -674,13 +680,55 @@
         <div class="tab-champs">
           <label class="field"><span>Date affichée</span><input class="inp" type="date" data-tdate="${k}" value="${esc(jourIso(x.date))}"></label>
           <label class="priv-ok"><input type="checkbox" class="check" data-tvoir="${k}"${x.masque ? '' : ' checked'}> <span>Afficher sur le site</span></label>
-          <span class="tab-depot">Déposé le ${esc(new Date(x.depot || x.date).toLocaleDateString('fr-FR'))}</span>
-        </div></div>`).join('') : '<p class="hint">Aucun tableau pour l\'instant : déposez des photos dans le dossier TABLEAUX du Drive, puis « Récupérer maintenant ».</p>';
+          <span class="tab-depot">${x.source === 'appareil' ? '📷 Ajouté depuis un appareil' : '📂 Déposé dans le Drive'} le ${esc(new Date(x.depot || x.date).toLocaleDateString('fr-FR'))}</span>
+          ${x.source === 'appareil' ? `<button type="button" class="btn tab-suppr" data-tsuppr="${k}">🗑 Retirer</button>` : ''}
+        </div></div>`).join('') : '<p class="hint">Aucun tableau pour l\'instant : touchez « 📷 Ajouter un tableau depuis le téléphone », ou déposez une photo nommée JJMMAA dans le dossier TABLEAUX du Drive.</p>';
   }
   $('tab-liste').addEventListener('change', (e) => {
     const d = e.target.dataset;
-    if (d.tdate !== undefined && e.target.value) tabs[+d.tdate].date = e.target.value + 'T12:00:00Z';
+    if (d.tdate !== undefined && e.target.value) { tabs[+d.tdate].date = e.target.value + 'T12:00:00Z'; tabs[+d.tdate].manuel = true; }
     if (d.tvoir !== undefined) { tabs[+d.tvoir].masque = !e.target.checked; renderTableaux(); }
+  });
+  // Ajout direct depuis le téléphone (ou l'ordinateur) : en ligne tout de suite, daté d'aujourd'hui
+  // (ou de la date du nom s'il est en JJMMAA). Ces tableaux ne dépendent pas du Drive.
+  const dateJJMMAA = (nom) => {
+    const m = String(nom || '').trim().replace(/\.[a-z0-9]{2,5}$/i, '').match(/^(\d{2})(\d{2})(\d{2})$/);
+    if (!m) return null;
+    const d = new Date(Date.UTC(2000 + +m[3], +m[2] - 1, +m[1], 12));
+    return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1 ? d.toISOString() : null;
+  };
+  $('tab-file').addEventListener('change', async () => {
+    const fichiers = [...$('tab-file').files];
+    $('tab-file').value = '';
+    if (!fichiers.length) return;
+    const N = fichiers.length;
+    let n = 0;
+    try {
+      for (const f of fichiers) {
+        n++;
+        progres(`Envoi du tableau ${n} sur ${N}…`, n - 1, N);
+        const url = await Api.uploadPhoto(f, 1600, (e) => progres(e === 'conversion' ? `Conversion de la photo ${n} sur ${N}…` : `Envoi du tableau ${n} sur ${N}…`, n - 1, N));
+        const maintenant = new Date().toISOString();
+        const aujourdhui = Api.today() + 'T12:00:00Z';
+        tabs.push({ id: 'appareil-' + Date.now() + '-' + n, url, depot: maintenant, date: dateJJMMAA(f.name) || aujourdhui, masque: false, source: 'appareil' });
+      }
+      tabs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      await Api.saveInfos({ tableaux: JSON.stringify(tabs) });
+      renderTableaux();
+      const fin = `${N > 1 ? N + ' tableaux ajoutés' : 'Tableau ajouté'} et en ligne sur l'accueil ✓. Vous pouvez changer la date ci-dessous.`;
+      note('tab-status', fin, 'ok'); progresFin(fin);
+    } catch (err) {
+      console.error(err);
+      const m = `L'envoi du tableau ${n} sur ${N} a échoué : ` + (err.message || err);
+      note('tab-status', m, 'err'); progresFin(m, false);
+    }
+  });
+  $('tab-liste').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-tsuppr]'); if (!b) return;
+    if (!confirm('Retirer ce tableau du site ?')) return;
+    tabs.splice(+b.dataset.tsuppr, 1);
+    try { await Api.saveInfos({ tableaux: JSON.stringify(tabs) }); renderTableaux(); note('tab-status', 'Tableau retiré du site.', 'ok'); }
+    catch (err) { note('tab-status', "Le retrait a échoué : " + (err.message || err), 'err'); }
   });
   $('tab-sync').addEventListener('click', async () => {
     $('tab-sync').disabled = true;
@@ -688,7 +736,7 @@
     try {
       const r = await Api.recupererTableaux();
       showTableaux(await Api.infos());
-      note('tab-status', r && r.ajoutes != null ? `C'est à jour : ${r.ajoutes} nouveau${r.ajoutes > 1 ? 'x' : ''} tableau${r.ajoutes > 1 ? 'x' : ''}${r.retires ? `, ${r.retires} retiré${r.retires > 1 ? 's' : ''}` : ''}.` : 'C\'est à jour.', 'ok');
+      note('tab-status', r && r.ajoutes != null ? `C'est à jour : ${r.ajoutes} nouveau${r.ajoutes > 1 ? 'x' : ''} tableau${r.ajoutes > 1 ? 'x' : ''}${r.retires ? `, ${r.retires} retiré${r.retires > 1 ? 's' : ''}` : ''}${r.refuses ? `, ${r.refuses} photo${r.refuses > 1 ? 's' : ''} refusée${r.refuses > 1 ? 's' : ''} (voir en rouge)` : ''}.` : 'C\'est à jour.', r && r.refuses ? 'err' : 'ok');
     } catch (err) {
       console.error(err);
       note('tab-status', 'La récupération a échoué : ' + (err.message || err), 'err');

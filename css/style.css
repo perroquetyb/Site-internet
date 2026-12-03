@@ -1058,3 +1058,20 @@ details.resa .web { grid-column: 1 / -1; font-size: 13px; color: var(--gold); ma
 @keyframes tab-trajet-h { 0% { transform: translate(50px, 0); opacity: 0; } 10% { opacity: 1; } 60% { transform: translate(-50px, 0); opacity: 1; } 75%, 100% { transform: translate(-50px, 0); opacity: 0; } }
 .tab-mur.rangee.tient .tab-astuces { display: none; }
 .tab-mur.rangee.tient .tab-fenetre { -webkit-mask: none; mask: none; cursor: default; }
+/* Mur des tableaux (gérant) : règle de nommage et photos refusées */
+.tab-regle { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(232, 196, 126, .55); background: rgba(232, 196, 126, .08); font-size: 14px; line-height: 1.45; color: var(--muted); }
+.tab-regle > b { color: var(--gold); }
+.tab-regle .tab-ex { font-family: ui-monospace, Consolas, monospace; font-size: 15px; letter-spacing: .12em; padding: 0 6px; border-radius: 4px; background: rgba(0, 0, 0, .35); color: #fff3cf; }
+.tab-refus { margin: 8px 0 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid #c86a5e; background: rgba(200, 106, 94, .12); font-size: 14px; line-height: 1.45; color: #f2c3bb; }
+.tab-refus[hidden] { display: none; }
+.tab-refus > b { color: #ffb1a8; }
+.tab-refus ul { margin: 6px 0; padding-left: 18px; }
+.tab-refus .tab-nom { font-family: ui-monospace, Consolas, monospace; color: #fff; }
+/* Mur des tableaux (gérant) : deux façons d'ajouter */
+.tab-facons { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 6px; }
+.tab-facon { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(232, 196, 126, .45); background: rgba(232, 196, 126, .07); font-size: 14px; line-height: 1.45; color: var(--muted); }
+.tab-facon > b { color: var(--gold); font-size: 15px; }
+.tab-facon .tab-ex { font-family: ui-monospace, Consolas, monospace; font-size: 15px; letter-spacing: .12em; padding: 0 6px; border-radius: 4px; background: rgba(0, 0, 0, .35); color: #fff3cf; }
+.tab-appareil { margin-top: 4px; min-height: 52px; font-size: 16px; cursor: pointer; }
+.tab-astuce { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--dim); }
+.tab-suppr { align-self: flex-start; min-height: 36px; font-size: 13px; border-color: #c86a5e; color: #f2c3bb; }

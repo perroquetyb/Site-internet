@@ -2,8 +2,10 @@
 // - Appelée chaque heure par la base (voir maj-13-tableaux.sql) et par le bouton « Récupérer maintenant » du gérant.
 // - Lit le dossier avec un « compte robot » Google (compte de service) à qui le dossier est partagé en lecture seule.
 // - Chaque nouvelle photo est réduite (1600 px), rangée dans le stockage « photos/tableaux/ », et ajoutée à
-//   infos.tableaux avec sa date de dépôt dans le Drive. Une photo retirée du Drive disparaît du site.
-// - Ce que le gérant a réglé (tableau caché, date corrigée) est conservé.
+//   infos.tableaux avec la date de son nom (JJMMAA). Une photo mal nommée ou illisible est signalée dans
+//   infos.tableaux_refuses. Une photo retirée du Drive disparaît du site.
+// - Ce que le gérant a réglé (tableau caché, date corrigée) est conservé, ainsi que les tableaux qu'il a ajoutés
+//   directement depuis son téléphone (source « appareil »).
 // Secret nécessaire dans Supabase (Edge Functions > Secrets) : GOOGLE_SA_JSON = le fichier JSON de la clé du compte robot.
 // Elle n'accepte aucun contenu de l'extérieur ; au plus une récupération par minute.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -14,27 +16,19 @@ const LARGEUR = 1600;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-type Tableau = { id: string; url: string; depot: string; date: string; masque?: boolean };
+type Tableau = { id: string; url: string; depot: string; date: string; masque?: boolean; manuel?: boolean; source?: string };
+type Refus = { nom: string; raison: 'nom' | 'format' };
 
-// Date écrite dans le nom de la photo (« Tableau du 9 janvier », « 9 mai 2026 », « 17/07 »…).
-// Sans année : la dernière date de ce jour-là qui précède le dépôt. Sinon, la date de dépôt est gardée.
-const MOIS: Record<string, number> = { janvier: 0, janv: 0, fevrier: 1, fevr: 1, fev: 1, mars: 2, avril: 3, avr: 3, mai: 4, juin: 5, juillet: 6, juil: 6,
-  aout: 7, septembre: 8, sept: 8, octobre: 9, oct: 9, novembre: 10, nov: 10, decembre: 11, dec: 11 };
-function dateDuNom(nom: string, depot: string): string | null {
-  const s = nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  let j = 0, m = -1, a = 0;
-  const t = s.match(/(\d{1,2})(?:er)?\s+([a-z]+)\.?(?:\s+(\d{4}|\d{2}))?/);
-  if (t && MOIS[t[2]] !== undefined) { j = +t[1]; m = MOIS[t[2]]; a = t[3] ? +t[3] : 0; }
-  else {
-    const c = s.match(/(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?/);
-    if (!c) return null;
-    j = +c[1]; m = +c[2] - 1; a = c[3] ? +c[3] : 0;
-  }
-  if (j < 1 || j > 31 || m < 0 || m > 11) return null;
-  if (a && a < 100) a += 2000;
-  const ref = new Date(depot);
-  if (!a) { a = ref.getUTCFullYear(); if (Date.UTC(a, m, j, 12) > ref.getTime() + 864e5) a--; }
-  return new Date(Date.UTC(a, m, j, 12)).toISOString();
+// Règle de nommage (décision de Johnny, 03/12/2026) : le nom de la photo, sans son extension, doit être
+// exactement 6 chiffres collés JJMMAA (ex. 090526 = 9 mai 2026). Sinon la photo est refusée et signalée au gérant.
+function dateDuNom(nom: string): string | null {
+  const base = nom.trim().replace(/\.[a-z0-9]{2,5}$/i, '').trim();
+  const m = base.match(/^(\d{2})(\d{2})(\d{2})$/);
+  if (!m) return null;
+  const j = +m[1], mo = +m[2], a = 2000 + +m[3];
+  const d = new Date(Date.UTC(a, mo - 1, j, 12));
+  if (d.getUTCFullYear() !== a || d.getUTCMonth() !== mo - 1 || d.getUTCDate() !== j) return null;   // ex. 310226 refusé
+  return d.toISOString();
 }
 
 // Jeton d'accès Google à partir de la clé du compte de service (JWT signé RS256)
@@ -95,7 +89,8 @@ Deno.serve(async (req) => {
     const fichiers: { id: string; name: string; createdTime: string; mimeType: string; thumbnailLink?: string }[] = [];
     let page = '';
     do {
-      const q = encodeURIComponent(`'${DOSSIER}' in parents and trashed = false and mimeType contains 'image/'`);
+      // Tous les fichiers du dossier (PNG, JPEG, HEIC, WEBP… ou sans extension), sauf les sous-dossiers
+      const q = encodeURIComponent(`'${DOSSIER}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'`);
       const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1000&fields=nextPageToken,files(id,name,createdTime,mimeType,thumbnailLink)${page ? '&pageToken=' + page : ''}`,
         { headers: { Authorization: `Bearer ${jeton}` } });
       const j = await r.json();
@@ -114,33 +109,38 @@ Deno.serve(async (req) => {
     // Nouvelles photos
     let ajoutes = 0;
     const erreurs: string[] = [];
+    const refus: Refus[] = [];
     for (const f of fichiers.filter((x) => !dejaLa.has(x.id))) {
+      const date = dateDuNom(f.name);
+      if (!date) { refus.push({ nom: f.name, raison: 'nom' }); continue; }
       try {
         const octets = await photoReduite(f, jeton);
         const chemin = `tableaux/${f.id}.jpg`;
         const { error } = await sb.storage.from('photos').upload(chemin, octets, { contentType: 'image/jpeg', upsert: true });
         if (error) throw new Error(error.message);
         const url = sb.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
-        liste.push({ id: f.id, url, depot: f.createdTime, date: dateDuNom(f.name, f.createdTime) || f.createdTime, masque: false });
+        liste.push({ id: f.id, url, depot: f.createdTime, date, masque: false });
         ajoutes++;
-      } catch (e) { erreurs.push(`${f.name} : ${(e as Error).message}`); }
+      } catch (e) { refus.push({ nom: f.name, raison: 'format' }); erreurs.push(`${f.name} : ${(e as Error).message}`); }
     }
-    // Tableaux déjà là dont la date n'a pas été corrigée par le gérant : date tirée du nom s'il y en a une
+    // Tableaux déjà là : si la photo a été renommée dans le Drive, sa date suit le nom (sauf date corrigée à la main)
     const parId = new Map(fichiers.map((f) => [f.id, f]));
     for (const t of liste) {
       const f = parId.get(t.id);
-      if (f && t.date === t.depot) { const d = dateDuNom(f.name, f.createdTime); if (d) t.date = d; }
+      if (f && !t.manuel) { const d = dateDuNom(f.name); if (d) t.date = d; }
     }
-    // Photos retirées du Drive
-    const retirees = liste.filter((t) => !auDrive.has(t.id));
+    // Photos retirées du Drive (les tableaux ajoutés depuis un téléphone, source « appareil », ne dépendent pas du Drive)
+    const duDrive = (t: Tableau) => t.source !== 'appareil';
+    const retirees = liste.filter((t) => duDrive(t) && !auDrive.has(t.id));
     if (retirees.length) await sb.storage.from('photos').remove(retirees.map((t) => `tableaux/${t.id}.jpg`));
-    liste = liste.filter((t) => auDrive.has(t.id)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    liste = liste.filter((t) => !duDrive(t) || auDrive.has(t.id)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
     await sb.from('infos').upsert([
       { cle: 'tableaux', valeur: JSON.stringify(liste) },
       { cle: 'tableaux_derniere', valeur: new Date().toISOString() },
+      { cle: 'tableaux_refuses', valeur: JSON.stringify(refus) },
     ]);
-    return json({ ok: true, ajoutes, retires: retirees.length, total: liste.length, erreurs });
+    return json({ ok: true, ajoutes, retires: retirees.length, total: liste.length, refuses: refus.length, erreurs });
   } catch (e) {
     return json({ erreur: (e as Error).message }, 500);
   }
