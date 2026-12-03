@@ -570,12 +570,12 @@
     if (pl) { pl.scrollTop = haut; pl.addEventListener('scroll', galDefile, { passive: true }); galHauteur(); if (window.ResizeObserver) new ResizeObserver(galHauteur).observe(pl); }
     if (galFiche !== null) remplirGalFiche();
   }
-  // Planche des photos : exactement 3 rangées visibles, le reste défile dedans
+  // Planche des photos : exactement 2 rangées visibles (téléphone et ordinateur), le reste défile dedans
   function galHauteur() {
     const l = document.getElementById('gal-planche'); if (!l) return;
     const v = l.querySelector('.tab-vig'); if (!v || !v.offsetHeight) return;
     const gap = parseFloat(getComputedStyle(l).rowGap) || 8;
-    l.style.height = (v.offsetHeight * 3 + gap * 2) + 'px';
+    l.style.height = (v.offsetHeight * 2 + gap) + 'px';
     galDefile();
   }
   function galDefile() {
