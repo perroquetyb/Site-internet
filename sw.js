@@ -1,10 +1,10 @@
 // Carte disponible sans réseau : on essaie toujours Internet d'abord, et on garde une copie
 // de la dernière version reçue pour la montrer si le réseau ne répond pas.
-const CACHE = 'perroquet-v87';
+const CACHE = 'perroquet-v88';
 const SUPABASE = 'https://ypmdfyuqafjjtzobfvgo.supabase.co';
-const BASE = ['./', 'index.html', 'boissons.html', 'privatisation.html', 'soirees.html', 'mentions-legales.html', 'css/style.css?v=87', 'css/carte.css?v=87', 'css/desktop.css?v=87', 'js/desktop.js?v=87',
-  'js/config.js?v=4', 'js/demo-data.js?v=87', 'js/api.js?v=87', 'js/i18n.js?v=87', 'js/home.js?v=87', 'js/tableaux.js?v=87', 'js/carte.js?v=87',
-  'js/privatisation.js?v=87', 'js/agenda.js?v=87', 'js/agenda-futur.js?v=87', 'js/soirees.js?v=87', 'js/galerie.js?v=87', 'js/avis.js?v=87', 'js/paquet.js?v=87', 'js/installer.js?v=87', 'manifest.webmanifest', 'img/icon-192.png', 'img/logo.webp', 'img/favicon.png'];
+const BASE = ['./', 'index.html', 'boissons.html', 'privatisation.html', 'soirees.html', 'mentions-legales.html', 'css/style.css?v=88', 'css/carte.css?v=88', 'css/desktop.css?v=88', 'js/desktop.js?v=88',
+  'js/config.js?v=4', 'js/demo-data.js?v=88', 'js/api.js?v=88', 'js/i18n.js?v=88', 'js/home.js?v=88', 'js/tableaux.js?v=88', 'js/carte.js?v=88',
+  'js/privatisation.js?v=88', 'js/agenda.js?v=88', 'js/agenda-futur.js?v=88', 'js/soirees.js?v=88', 'js/galerie.js?v=88', 'js/avis.js?v=88', 'js/paquet.js?v=88', 'js/installer.js?v=88', 'manifest.webmanifest', 'img/icon-192.png', 'img/logo.webp', 'img/favicon.png'];
 
 // Une même page peut s'appeler /boissons.html ou /boissons (adresses « propres » de l'hébergeur) :
 // on range les deux sous la même clé.

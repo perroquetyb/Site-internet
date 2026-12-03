@@ -76,7 +76,8 @@ html { scrollbar-color: #8a6a3a #140c08; }
 /* Ambiance : les 4 cartes de soirées sur une ligne, photos en grille */
 #panel-ambiance .gal-jours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #panel-ambiance .gal-jour-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
-#panel-ambiance .gal-jour-detail > h3, #panel-ambiance .gal-jour-detail > .add { grid-column: 1 / -1; }
+#panel-ambiance .gal-jour-detail > h3, #panel-ambiance .gal-jour-detail > .add, #panel-ambiance .gal-jour-detail > .tab-planche-aide, #panel-ambiance .gal-jour-detail > .tab-zone, #panel-ambiance .gal-jour-detail > .tab-defile, #panel-ambiance .gal-jour-detail > .gal-vide { grid-column: 1 / -1; }
+#panel-ambiance .gal-planche { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 #panel-ambiance .pola-cadres { max-width: 760px; }
 
 /* Résas : bilan et filtres en haut, réservations sur deux colonnes */
